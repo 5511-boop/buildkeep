@@ -448,6 +448,8 @@ details > summary.linkish{padding-block:10px;width:fit-content}
 .pf{width:100%;border-collapse:collapse;font-size:14px}.pf th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}.pf td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}.pf tr.tot td{font-weight:700;border-top:2px solid var(--ink)}.pf .bad{color:var(--crit);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header class="top">
@@ -529,7 +531,6 @@ details > summary.linkish{padding-block:10px;width:fit-content}
       </div>
       <div class="panel" style="margin-top:18px;padding:16px">
         <div class="task-title">Feedback</div>
-        <div class="task-meta">See something you'd change, or something missing? Email <a href="mailto:support.buildkeeppro@gmail.com?subject=BuildKeep%20feedback">support.buildkeeppro@gmail.com</a>. We read every email and answer within one business day.</div>
       </div>
     </section>
 
@@ -1404,9 +1405,9 @@ if(typeof module !== "undefined" && module.exports) module.exports = {PK_PM_RULE
   }
   function showDbErr(e){
     const n = $("#dbErr");
-    n.textContent = e && e.code === "quota_exceeded" ? "This account's storage is full. Remove old records, or email support.buildkeeppro@gmail.com."
+    n.textContent = e && e.code === "quota_exceeded" ? "This account's storage is full. Remove old records."
       : e && e.code === "forbidden" ? "Your role doesn't allow that change."
-      : e && e.code === "location_limit" ? "Your plan doesn't include another location. Email support.buildkeeppro@gmail.com to add one."
+      : e && e.code === "location_limit" ? "Your plan doesn't include another location."
       : e && e.code === "suspended" ? "This BuildKeep account is paused, so changes can't be saved."
       : !fileMode ? "Couldn't save that change. Check your connection and try again." : "Couldn't save that change in this browser. Try again, and download a backup under Settings (top right).";
     n.hidden = false; setTimeout(() => n.hidden = true, 6000);
@@ -2851,7 +2852,7 @@ Reply with only JSON: {"items":[{"title":"","category":"law|code","intervalDays"
         $("#siteFormTitle").textContent = "Your locations";
         // only the Administrator buys more locations; other managers are pointed to them
         $("#siteLimit").innerHTML = myRole() === "admin"
-          ? `Your plan includes ${max === 1 ? "one location" : max + " locations"}, and ${max === 1 ? "it's" : "they're all"} set up. To add another building or home, email <a href="mailto:support.buildkeeppro@gmail.com?subject=Add%20a%20location">support.buildkeeppro@gmail.com</a> and we'll add it to your plan.`
+          ? `Your plan includes ${max === 1 ? "one location" : max + " locations"}, and ${max === 1 ? "it's" : "they're all"} set up.`
           : `Your plan includes ${max === 1 ? "one location" : max + " locations"}, and ${max === 1 ? "it's" : "they're all"} set up. To add another, ask your Administrator.`;
       }else if(!ui.editSite) $("#siteFormTitle").textContent = "Add a location";
     }
@@ -3060,7 +3061,7 @@ Reply with only JSON: {"items":[{"title":"","category":"law|code","intervalDays"
     const max = inWeb && web.me && web.me.company && web.me.company.maxSites ? web.me.company.maxSites : Infinity, nSites = keep.sites.size;
     if(nSites > max){
       ui.restore = null;
-      box.innerHTML = `<div class="notice err">This backup has ${nSites} locations but your plan includes ${max}. Email <a href="mailto:support.buildkeeppro@gmail.com?subject=Add%20locations">support.buildkeeppro@gmail.com</a> to add locations, then restore again.</div>`;
+      box.innerHTML = `<div class="notice err">This backup has ${nSites} locations but your plan includes ${max}.</div>`;
       return;
     }
     box.innerHTML = `<div class="notice" id="restoreProg">Restoring… 0 of ${total}</div>`;
@@ -3082,7 +3083,7 @@ Reply with only JSON: {"items":[{"title":"","category":"law|code","intervalDays"
       box.innerHTML = `<div class="notice">Restored ${done} records from the backup.</div>`;
     }catch(err){
       box.innerHTML = err && err.code === "location_limit"
-        ? `<div class="notice err">This backup has more locations than your plan includes. Email <a href="mailto:support.buildkeeppro@gmail.com?subject=Add%20locations">support.buildkeeppro@gmail.com</a> to add locations, then restore again.</div>`
+        ? `<div class="notice err">This backup has more locations than your plan includes.</div>`
         : `<div class="notice err">The restore stopped partway${err && err.code ? ` (${esc(err.code)})` : ""}. Your backup file is fine. Try the restore again.</div>`;
     }
   }

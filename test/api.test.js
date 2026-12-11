@@ -683,7 +683,7 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     const first = (await s.call("PUT", "/api/docs/equipment/big1", { data: blob(30000) })).status;
     r = await s.call("PUT", "/api/docs/equipment/big2", { data: blob(30000) });
     check("each customer's storage has a limit: a save past it is refused with quota_exceeded", first === 200 && r.status === 413 && r.body.code === "quota_exceeded"
-      && r.body.message === "This account's storage is full. Remove old records or contact support.buildkeeppro@gmail.com.", { first, s: r.status, b: r.body });
+      && r.body.message === "This account's storage is full. Remove old records to make room.", { first, s: r.status, b: r.body });
     const shrink = (await s.call("PUT", "/api/docs/equipment/big1", { data: blob(10000) })).status;
     const fits = (await s.call("PUT", "/api/docs/equipment/big2", { data: blob(30000) })).status;
     await s.call("DELETE", "/api/docs/equipment/big1");

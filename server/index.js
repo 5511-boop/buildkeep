@@ -89,7 +89,7 @@ const DOC_MAX = 1024 * 1024;           // one record (one piece of equipment wit
 const COMPANY_MAX_DOCS = 20000;
 // Storage per customer, counted in bytes of saved records: 50 MB unless STORAGE_LIMIT_MB says otherwise.
 const STORAGE_LIMIT = (v => (Number.isFinite(v) && v > 0 ? v : 50) * 1024 * 1024)(Number(process.env.STORAGE_LIMIT_MB));
-const STORAGE_FULL = "This account's storage is full. Remove old records or contact support.buildkeeppro@gmail.com.";
+const STORAGE_FULL = "This account's storage is full. Remove old records to make room.";
 const AI_BODY_MAX = 16 * 1024 * 1024;  // up to 5 photos, already shrunk by the page
 const AI_IMG_MAX = 5;
 
@@ -361,7 +361,7 @@ async function putDoc(req, res, me, coll, id){
   if(coll === "sites" && !prev){
     const n = Q.get("SELECT COUNT(*) AS n FROM docs WHERE company_id = ? AND coll = 'sites'", me.company_id).n;
     const max = Math.max(1, Number(me.max_sites) || 1);
-    if(n >= max) return U.fail(req, res, 403, "location_limit", D.isDemo(me.company_id) ? `The demo holds up to ${max} locations. In your own account, each building is added to your plan.` : `Your plan includes ${max === 1 ? "one location" : max + " locations"}. To add another, email support.buildkeeppro@gmail.com.`);
+    if(n >= max) return U.fail(req, res, 403, "location_limit", D.isDemo(me.company_id) ? `The demo holds up to ${max} locations. In your own account, each building is added to your plan.` : `Your plan includes ${max === 1 ? "one location" : max + " locations"}.`);
   }
   const only = allowedSites(me);
   if(only){
