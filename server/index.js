@@ -205,7 +205,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const fileCache = new Map();
 const zlib = require("node:zlib");
 const crypto = require("node:crypto");
-const MARKETING = new Set(["landing.html", "terms.html", "privacy.html", "custom.html", "welcome.html", "demo.html"]);   // pages that carry the Google Ads tag
+const MARKETING = new Set(["landing.html", "terms.html", "privacy.html", "custom.html", "welcome.html", "demo.html", "signup.html"]);   // pages that carry the Google Ads tag
 // immutable: a versioned file (/img/name.webp?v=<hash>); its address changes whenever it does, so browsers and Cloudflare keep it a year
 function serveFile(req, res, file, status = 200, immutable = false){
   let f = fileCache.get(file);
@@ -390,7 +390,7 @@ async function putDoc(req, res, me, coll, id){
   const txt = JSON.stringify(data);
   if(txt.length > DOC_MAX) return U.fail(req, res, 413, "quota_exceeded", "That record is too large to save.");
   // a live demo is kept small: it's thrown away after a day
-  const demo = D.isDemo(me.company_id), full = demo ? "The demo is full. Start a free trial to keep going in your own account." : STORAGE_FULL;
+  const demo = D.isDemo(me.company_id), full = demo ? "The demo is full. Create a free account to keep going." : STORAGE_FULL;
   if(!prev && Q.get("SELECT COUNT(*) AS n FROM docs WHERE company_id = ?", me.company_id).n >= (demo ? D.MAX_DOCS : COMPANY_MAX_DOCS)) return U.fail(req, res, 413, "quota_exceeded", full);
   // a save that doesn't grow the account always goes through, so people can trim records even when storage is full
   const newBytes = Buffer.byteLength(txt), oldBytes = prev ? Buffer.byteLength(prev.data) : 0;
@@ -760,6 +760,32 @@ async function welcome(req, res){
   openFromCheckout(req, s, sid);
   return U.send(req, res, 200, welcomeReply(req, Q.get("SELECT id, name, trial_until, created_at FROM companies WHERE stripe_session = ?", sid)));
 }
+// ---------- free signup: anyone can open an account ----------
+// Free accounts have everything except AI (which costs the server's owner money; turn it on per customer in the console).
+// Emails that already have a sign-in are refused, so nobody can get a link into someone else's account.
+const signupLimit = U.limiter(5, 60 * 60 * 1000);
+const FREE_NOTE = "Free signup";
+const FREE_MAX_SITES = 10, FREE_PER_DAY = 50;   // the daily cap keeps a flood of signups from filling the disk
+async function signup(req, res){
+  const b = await U.readJson(req, 2000);
+  const name = U.cleanText(b.company, 80), adminName = U.cleanText(b.name, 80), email = U.cleanEmail(b.email);
+  if(!name || !adminName) return U.fail(req, res, 400, "bad_request", "Enter your name and your business or building name.");
+  if(!U.validEmail(email)) return U.fail(req, res, 400, "bad_request", "Enter a valid email address.");
+  if(!signupLimit("ip:" + U.clientIp(req))) return U.fail(req, res, 429, "rate_limited", "Too many tries. Wait a while, then try again.");
+  if(Q.get("SELECT 1 AS x FROM users WHERE email = ?", email)) return U.fail(req, res, 409, "exists", "That email already has a BuildKeep account. Sign in instead.");
+  const dayAgo = new Date(Date.now() - 86400000).toISOString();
+  if(Q.get("SELECT COUNT(*) AS n FROM companies WHERE notes LIKE ? AND created_at >= ?", FREE_NOTE + "%", dayAgo).n >= FREE_PER_DAY) return U.fail(req, res, 503, "busy", "We've had a lot of signups today. Try again tomorrow.");
+  const id = A.newId();
+  const out = Q.tx(() => {
+    const made = createCustomer(req, { id, name, email, adminName, allowance: 0, rate: 19, maxSites: FREE_MAX_SITES, aiMode: "off", trial: false, notes: FREE_NOTE + " " + A.now().slice(0, 10) });
+    Q.run("UPDATE companies SET ai_allowed = 0 WHERE id = ?", id);
+    return made;
+  });
+  console.log("[buildkeep] Free signup: " + name);
+  AL.send("New free account: " + name, adminName + " · " + email, { tags: ["tada"], click: publicUrl(req) + "/admin" });
+  return U.send(req, res, 200, { ok: true, link: out.link });
+}
+
 // ---------- Stripe webhook: billing changes after signup ----------
 // Stripe posts events here (set the endpoint up in Stripe and its signing secret in STRIPE_WEBHOOK_SECRET). Events are
 // matched to a customer by their Stripe customer id (saved at online signup, or entered in the Master Console); events
@@ -1027,6 +1053,7 @@ async function api(req, res, url){
   if(p === "/api/link" && m === "POST") return linkUse(req, res);
   if(p === "/api/welcome" && m === "POST") return welcome(req, res);
   if(p === "/api/demo" && m === "POST") return startDemo(req, res, me);
+  if(p === "/api/signup" && m === "POST") return signup(req, res);
   if(!me) return U.fail(req, res, 401, "signed_out", "Sign in again.");
   if(p === "/api/me" && m === "GET") return meInfo(req, res, me);
   // printable log forms for a building type: for customers, not during a free trial (like the other downloads)
@@ -1071,7 +1098,7 @@ async function api(req, res, url){
 }
 
 const PAGES = { "/manifest.webmanifest": "manifest.webmanifest", "/sw.js": "sw.js", "/icon-192.png": "icon-192.png", "/icon-512.png": "icon-512.png",
-  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/welcome": "welcome.html", "/home": "landing.html", "/demo": "demo.html" };
+  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/welcome": "welcome.html", "/home": "landing.html", "/demo": "demo.html", "/signup": "signup.html" };
 
 async function handle(req, res){
   try{

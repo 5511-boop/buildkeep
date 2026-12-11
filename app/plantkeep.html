@@ -3459,7 +3459,7 @@ Reply with only JSON: {"items":[{"title":"","intervalDays":30,"minutes":30,"cate
     if(isDemo()){
       b.hidden = false;
       b.innerHTML = `<div><b>You're in the BuildKeep demo.</b> This sample office building is yours to try: tap Done on today's tasks, open a machine's PM plan, add equipment, look through the logs and the capital plan. Nobody else sees it, and it's deleted after a day.</div>
-        <div class="demo-acts"><a class="btn sm" href="/home#pricing">Start your free trial</a><button class="btn ghost sm" type="button" id="demoLeave" data-ro-ok>Leave the demo</button></div>`;
+        <div class="demo-acts"><a class="btn sm" href="/signup">Create your free account</a><button class="btn ghost sm" type="button" id="demoLeave" data-ro-ok>Leave the demo</button></div>`;
       return;
     }
     b.hidden = left === null;
@@ -5272,7 +5272,7 @@ Rules:
     if(isDemo()){
       box.innerHTML = `<div><div class="task-title">Live demo</div>
         <div class="task-meta">You're trying BuildKeep with a sample office building. In your own account you'd sign in with your email, invite your team, turn on AI for data plates and plans, and download reports and backups.</div>
-        <div class="form-foot" style="margin-top:8px"><a class="btn sm" href="/home#pricing">Start your free trial</a><button class="btn ghost sm" type="button" id="wOut" data-ro-ok>Leave the demo</button></div></div>`;
+        <div class="form-foot" style="margin-top:8px"><a class="btn sm" href="/signup">Create your free account</a><button class="btn ghost sm" type="button" id="wOut" data-ro-ok>Leave the demo</button></div></div>`;
       return;
     }
     box.innerHTML = `<div><div class="task-title">Signed in</div>
