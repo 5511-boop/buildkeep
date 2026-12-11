@@ -4,7 +4,7 @@ Preventive maintenance for in-house maintenance engineers. Enter your buildings 
 
 ![BuildKeep's Today screen](public/img/app-today-desktop.webp)
 
-- **Hosted:** [buildkeeppro.com](https://buildkeeppro.com) (we handle setup, backups and updates)
+- **Hosted, free:** [buildkeeppro.com](https://buildkeeppro.com) (we handle setup, backups and updates)
 - **Demo:** [buildkeeppro.com/demo](https://buildkeeppro.com/demo)
 - **Self-hosted:** free, see [Run it on your own computer](#run-it-on-your-own-computer)
 
@@ -15,7 +15,6 @@ It's one Node.js server with no outside packages, a SQLite database on one disk,
 The pages include BuildKeep's own details. Replace them with yours before letting anyone sign up:
 
 - Support email addresses (search for `buildkeeppro`)
-- Stripe payment links (search for `buy.stripe.com`), or payments will go to BuildKeep
 - The Google Ads tag (search for `AW-`)
 - The privacy policy and terms in `public/`
 
