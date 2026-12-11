@@ -1,0 +1,129 @@
+{
+ "version": 1,
+ "general": [
+  {
+   "title": "Smoke alarm test (all rooms and common areas)",
+   "intervalDays": 30,
+   "minutes": 90,
+   "category": "code",
+   "basis": "Most lodging rules and fire codes call for smoke alarms to be tested regularly; monthly is the usual schedule. Test each guest room, hallway, laundry, mechanical room and kitchen area.",
+   "condition": "Confirm your state's lodging rules with the fire marshal. Easiest done room by room on your monthly room rounds.",
+   "source": null
+  },
+  {
+   "title": "Fire extinguisher monthly visual check",
+   "intervalDays": 30,
+   "minutes": 30,
+   "category": "code",
+   "basis": "NFPA 10, which the fire code adopts, calls for a check at least every 30 days: in place, unobstructed, gauge in the green, pin and seal intact, tag initialed and dated. The yearly service is separate and on the Contractor tab.",
+   "condition": "Confirm your city's adopted fire code with the fire marshal.",
+   "source": null
+  },
+  {
+   "title": "Emergency and exit lighting 30-second test",
+   "intervalDays": 30,
+   "minutes": 30,
+   "category": "code",
+   "basis": "The fire code requires a monthly test of battery emergency lights and exit signs for at least 30 seconds (hold the test button), with written records.",
+   "condition": "Confirm your city's adopted fire code with the fire marshal.",
+   "source": null
+  },
+  {
+   "title": "Emergency lighting 90-minute annual test",
+   "intervalDays": 365,
+   "minutes": 120,
+   "category": "code",
+   "basis": "The fire code also requires a 90-minute test once a year on battery power (turn off the circuit feeding them), with written records.",
+   "condition": "Confirm your city's adopted fire code with the fire marshal.",
+   "source": null
+  }
+ ],
+ "states": {
+  "MO": [
+   {
+    "title": "Smoke detector test (all rooms and common areas)",
+    "intervalDays": 30,
+    "minutes": 90,
+    "category": "law",
+    "basis": "Missouri's lodging rules say smoke detectors must be tested at least monthly, with batteries changed as needed. Detectors are required in every guest room, hallway, laundry, mechanical room and kitchen area.",
+    "condition": "Easiest done room by room on your monthly room rounds (like filter cleaning). Record it here once every room has been tested that month.",
+    "source": {
+     "label": "Missouri DHSS lodging rules: Fire Safety",
+     "url": "https://health.mo.gov/providers/manuals/governing-lodging-establishments/fire-safety"
+    }
+   },
+   {
+    "title": "Fire extinguisher monthly visual check",
+    "intervalDays": 30,
+    "minutes": 30,
+    "category": "code",
+    "basis": "The International Fire Code requires extinguishers to be kept to NFPA 10, which calls for a check at least every 30 days: in place, unobstructed, gauge in the green, pin and seal intact, tag initialed and dated. The yearly service is separate and on the Contractor tab.",
+    "condition": "Confirm your city's adopted fire code with the fire marshal.",
+    "source": null
+   },
+   {
+    "title": "Emergency and exit lighting 30-second test",
+    "intervalDays": 30,
+    "minutes": 30,
+    "category": "code",
+    "basis": "The fire code requires a monthly test of battery emergency lights and exit signs for at least 30 seconds (hold the test button), with written records kept for the fire marshal.",
+    "condition": "Confirm your city's adopted fire code with the fire marshal.",
+    "source": null
+   },
+   {
+    "title": "Emergency lighting 90-minute annual test",
+    "intervalDays": 365,
+    "minutes": 120,
+    "category": "code",
+    "basis": "The fire code also requires a 90-minute test once a year on battery power (turn off the circuit feeding them), with written records kept.",
+    "condition": "Confirm your city's adopted fire code with the fire marshal.",
+    "source": null
+   }
+  ]
+ },
+ "byType": {
+  "warehouse": [
+   {
+    "title": "Forklift pre-shift inspection record",
+    "intervalDays": 1,
+    "minutes": 15,
+    "category": "law",
+    "basis": "OSHA's powered industrial truck standard (29 CFR 1910.178) requires each truck to be examined before it is put in service, at least daily, and a truck with a defect to be taken out of service. Keep the checklists.",
+    "condition": "Only if you use forklifts or other powered trucks. Verify with OSHA or your state plan.",
+    "requires": "materialHandling"
+   }
+  ],
+  "manufacturing": [
+   {
+    "title": "Forklift pre-shift inspection record",
+    "intervalDays": 1,
+    "minutes": 15,
+    "category": "law",
+    "basis": "OSHA's powered industrial truck standard (29 CFR 1910.178) requires each truck to be examined before it is put in service, at least daily, and a truck with a defect to be taken out of service. Keep the checklists.",
+    "condition": "Only if you use forklifts or other powered trucks. Verify with OSHA or your state plan.",
+    "requires": "materialHandling"
+   }
+  ],
+  "retail": [
+   {
+    "title": "Forklift pre-shift inspection record",
+    "intervalDays": 1,
+    "minutes": 15,
+    "category": "law",
+    "basis": "OSHA's powered industrial truck standard (29 CFR 1910.178) requires each truck to be examined before it is put in service, at least daily, and a truck with a defect to be taken out of service. Keep the checklists.",
+    "condition": "Only if you use forklifts or other powered trucks. Verify with OSHA or your state plan.",
+    "requires": "materialHandling"
+   }
+  ],
+  "gas-station": [
+   {
+    "title": "Monthly fuel tank walk-through inspection",
+    "intervalDays": 30,
+    "minutes": 30,
+    "category": "law",
+    "basis": "Federal underground storage tank rules require a monthly walk-through of spill buckets and release detection equipment, with records kept for a year or more.",
+    "condition": "Only if you have underground fuel tanks. Verify with your state's tank program."
+   }
+  ]
+ }
+}

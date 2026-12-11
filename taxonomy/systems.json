@@ -1,0 +1,449 @@
+{
+ "version": 1,
+ "systems": [
+  {
+   "id": "hvac",
+   "label": "HVAC",
+   "assetTypes": [
+    {
+     "id": "ptac",
+     "label": "PTAC / through-the-wall unit",
+     "match": "\\bptac|\\bpthp|packaged terminal|through[- ]the[- ]wall|wall unit|room a/?c\\b|room air",
+     "priority": 10
+    },
+    {
+     "id": "rtu",
+     "label": "Rooftop unit / air handler",
+     "match": "roof ?top|\\brtu\\b|package(d)? (unit|hvac|heat pump|gas|a/?c)|air handler|\\bahu\\b|make[- ]?up air|\\bmau\\b",
+     "priority": 10
+    },
+    {
+     "id": "chiller",
+     "label": "Chiller",
+     "match": "chiller",
+     "priority": 10
+    },
+    {
+     "id": "cooling-tower",
+     "label": "Cooling tower",
+     "match": "cooling tower",
+     "priority": 10
+    },
+    {
+     "id": "split",
+     "label": "Split system / mini-split / furnace",
+     "match": "mini[- ]?split|ductless|split system|heat pump|condensing unit|furnace|\\bhvac\\b|a/?c unit|air condition",
+     "priority": 40
+    },
+    {
+     "id": "fan",
+     "label": "Exhaust or supply fan",
+     "match": "exhaust fan|supply fan|roof fan|ventilation fan|inline fan|\\bfan\\b",
+     "priority": 45
+    },
+    {
+     "id": "boiler",
+     "label": "Boiler",
+     "match": "boiler",
+     "priority": 20
+    }
+   ]
+  },
+  {
+   "id": "plumbing",
+   "label": "Plumbing",
+   "assetTypes": [
+    {
+     "id": "tankless",
+     "label": "Tankless water heater",
+     "match": "tankless|on[- ]?demand water|instantaneous water",
+     "priority": 10
+    },
+    {
+     "id": "water-heater",
+     "label": "Water heater",
+     "match": "water heater|hot water heater|\\bhwh\\b|domestic hot water|\\bdhw\\b|storage heater",
+     "priority": 11
+    },
+    {
+     "id": "sump",
+     "label": "Sump / sewage ejector pump",
+     "match": "sump|ejector|sewage pump|lift station",
+     "priority": 10
+    },
+    {
+     "id": "backflow",
+     "label": "Backflow preventer",
+     "match": "backflow",
+     "priority": 10
+    },
+    {
+     "id": "pump",
+     "label": "Pump / circulator / booster",
+     "match": "\\bpump\\b|circulator|booster",
+     "priority": 90
+    }
+   ]
+  },
+  {
+   "id": "electrical",
+   "label": "Electrical",
+   "assetTypes": [
+    {
+     "id": "panel",
+     "label": "Panel / switchgear / transformer",
+     "match": "switchgear|breaker panel|transformer|\\bpanel\\b",
+     "priority": 60
+    }
+   ]
+  },
+  {
+   "id": "fire-life-safety",
+   "label": "Fire / life safety",
+   "assetTypes": [
+    {
+     "id": "fire-pump",
+     "label": "Fire pump",
+     "match": "fire pump",
+     "priority": 5
+    },
+    {
+     "id": "fire-alarm",
+     "label": "Fire alarm panel",
+     "match": "fire alarm",
+     "priority": 10
+    },
+    {
+     "id": "sprinkler",
+     "label": "Sprinkler system",
+     "match": "sprinkler",
+     "priority": 10
+    },
+    {
+     "id": "extinguisher",
+     "label": "Fire extinguisher",
+     "match": "extinguisher",
+     "priority": 10
+    },
+    {
+     "id": "exit-lighting",
+     "label": "Emergency / exit lighting",
+     "match": "emergency light|exit (sign|light)",
+     "priority": 10
+    }
+   ]
+  },
+  {
+   "id": "elevators",
+   "label": "Elevators / vertical transport",
+   "assetTypes": [
+    {
+     "id": "elevator",
+     "label": "Elevator",
+     "match": "elevator|\\blift\\b",
+     "priority": 10
+    },
+    {
+     "id": "escalator",
+     "label": "Escalator / moving walk",
+     "match": "escalator|moving walk",
+     "priority": 10
+    }
+   ]
+  },
+  {
+   "id": "refrigeration",
+   "label": "Refrigeration",
+   "assetTypes": [
+    {
+     "id": "walk-in",
+     "label": "Walk-in cooler / freezer",
+     "match": "walk[- ]in",
+     "priority": 5
+    },
+    {
+     "id": "reach-in",
+     "label": "Reach-in refrigerator / freezer",
+     "match": "refrigerator|fridge|freezer|reach[- ]in|cooler",
+     "priority": 20
+    },
+    {
+     "id": "ice-machine",
+     "label": "Ice machine",
+     "match": "ice (machine|maker)|hoshizaki|manitowoc|scotsman|ice-o-matic|follett",
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "label": "Kitchen",
+   "assetTypes": [
+    {
+     "id": "dishwasher",
+     "label": "Commercial dishwasher",
+     "match": "dish ?washer|dishmachine|dish machine",
+     "priority": 10
+    },
+    {
+     "id": "hood",
+     "label": "Exhaust hood / suppression",
+     "match": "grease hood|kitchen hood|suppression",
+     "priority": 10
+    },
+    {
+     "id": "fryer-oven",
+     "label": "Fryer / oven / range",
+     "match": "fryer|oven|range|griddle|steamer",
+     "priority": 30
+    }
+   ]
+  },
+  {
+   "id": "laundry",
+   "label": "Laundry",
+   "assetTypes": [
+    {
+     "id": "washer",
+     "label": "Commercial washer",
+     "match": "washer[- ]?extractor|\\bwasher\\b|washing machine",
+     "priority": 30
+    },
+    {
+     "id": "dryer",
+     "label": "Commercial dryer",
+     "match": "dryer",
+     "priority": 30
+    }
+   ]
+  },
+  {
+   "id": "pool-spa",
+   "label": "Pool / spa",
+   "assetTypes": [
+    {
+     "id": "pool-heater",
+     "label": "Pool / spa heater",
+     "match": "(pool|spa).*heater|heater.*(pool|spa)|heat pump.*pool",
+     "priority": 4
+    },
+    {
+     "id": "pool-pump",
+     "label": "Pool / spa pump and filter",
+     "match": "(pool|spa|hot tub).*(pump|filter)|(pump|filter).*(pool|spa)|whisperflo|superflo|intelliflo|super pump|max-flo",
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "id": "roofing-envelope",
+   "label": "Roofing / envelope",
+   "assetTypes": [
+    {
+     "id": "roof",
+     "label": "Roof / roof drains",
+     "match": "\\broof\\b(?! ?top| fan)|drain|gutter",
+     "priority": 70
+    }
+   ]
+  },
+  {
+   "id": "grounds",
+   "label": "Grounds / exterior",
+   "assetTypes": [
+    {
+     "id": "irrigation",
+     "label": "Irrigation",
+     "match": "irrigation|sprinkler head|backflow.*irrigation",
+     "priority": 8
+    },
+    {
+     "id": "lot",
+     "label": "Parking lot / lighting / signage",
+     "match": "parking|signage|\\bsign\\b|pole light",
+     "priority": 60
+    }
+   ]
+  },
+  {
+   "id": "security-access",
+   "label": "Security / access control",
+   "assetTypes": [
+    {
+     "id": "access",
+     "label": "Access control / cameras",
+     "match": "access control|card reader|camera|cctv|door lock|automatic door",
+     "priority": 30
+    }
+   ]
+  },
+  {
+   "id": "lighting",
+   "label": "Lighting",
+   "assetTypes": [
+    {
+     "id": "lighting",
+     "label": "Light fixtures / controls",
+     "match": "light fixture|lighting|lamp|\\bled\\b",
+     "priority": 70
+    }
+   ]
+  },
+  {
+   "id": "water-treatment",
+   "label": "Water treatment",
+   "assetTypes": [
+    {
+     "id": "softener",
+     "label": "Water softener",
+     "match": "softener",
+     "priority": 10
+    },
+    {
+     "id": "ro",
+     "label": "RO / filtration / chemical feed",
+     "match": "reverse osmosis|\\bro\\b|chemical feed|filtration",
+     "priority": 20
+    }
+   ]
+  },
+  {
+   "id": "compressed-air",
+   "label": "Compressed air",
+   "assetTypes": [
+    {
+     "id": "air-compressor",
+     "label": "Air compressor / dryer / receiver",
+     "match": "air compressor|compressor|air receiver",
+     "priority": 50
+    }
+   ]
+  },
+  {
+   "id": "production",
+   "label": "Production / process machinery",
+   "assetTypes": [
+    {
+     "id": "line",
+     "label": "Production line / machine",
+     "match": "conveyor line|production|press|cnc|mixer|packaging machine",
+     "priority": 60
+    }
+   ]
+  },
+  {
+   "id": "fuel",
+   "label": "Fuel systems",
+   "assetTypes": [
+    {
+     "id": "ust",
+     "label": "Underground tank / leak detection",
+     "match": "\\bust\\b|leak detection|underground tank|fuel tank",
+     "priority": 5
+    },
+    {
+     "id": "dispenser",
+     "label": "Fuel dispenser",
+     "match": "dispenser|fuel pump",
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "id": "material-handling",
+   "label": "Material handling",
+   "assetTypes": [
+    {
+     "id": "forklift",
+     "label": "Forklift / lift truck",
+     "match": "forklift|lift truck|pallet jack",
+     "priority": 10
+    },
+    {
+     "id": "conveyor",
+     "label": "Conveyor",
+     "match": "conveyor",
+     "priority": 20
+    },
+    {
+     "id": "dock-leveler",
+     "label": "Dock leveler / dock door",
+     "match": "dock leveler|dock door|overhead door|dock",
+     "priority": 20
+    }
+   ]
+  },
+  {
+   "id": "generators",
+   "label": "Generators / backup power",
+   "assetTypes": [
+    {
+     "id": "generator",
+     "label": "Generator",
+     "match": "generator|genset",
+     "priority": 10
+    },
+    {
+     "id": "ups",
+     "label": "UPS / transfer switch",
+     "match": "\\bups\\b|transfer switch|battery backup",
+     "priority": 10
+    }
+   ]
+  },
+  {
+   "id": "it-low-voltage",
+   "label": "IT / low-voltage",
+   "assetTypes": [
+    {
+     "id": "network",
+     "label": "Network / phones / AV",
+     "match": "network|switch rack|wifi|telephone|phone system|\\bav\\b",
+     "priority": 60
+    }
+   ]
+  },
+  {
+   "id": "fitness",
+   "label": "Fitness / recreation",
+   "assetTypes": [
+    {
+     "id": "fitness",
+     "label": "Fitness equipment",
+     "match": "treadmill|elliptical|exercise bike|stationary bike|spin bike|rowing machine|rower|fitness|cardio|weight machine|stair ?climber",
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "id": "vehicles",
+   "label": "Vehicles",
+   "assetTypes": [
+    {
+     "id": "road-vehicle",
+     "label": "Car, truck or van",
+     "match": "$^",
+     "priority": 100
+    },
+    {
+     "id": "utility-vehicle",
+     "label": "Golf cart or utility vehicle",
+     "match": "$^",
+     "priority": 100
+    }
+   ]
+  },
+  {
+   "id": "other",
+   "label": "Other",
+   "assetTypes": [
+    {
+     "id": "other",
+     "label": "Other / uncategorized",
+     "match": "$^",
+     "priority": 100
+    }
+   ]
+  }
+ ]
+}

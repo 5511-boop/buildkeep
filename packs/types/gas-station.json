@@ -1,0 +1,73 @@
+{
+ "typeId": "gas-station",
+ "version": 1,
+ "tier": "full",
+ "note": "A starting list. Delete what you don't have, change quantities, and add the rest. Nothing is added until you pick it.",
+ "equipment": [
+  {
+   "name": "Rooftop HVAC unit",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Split system or mini-split",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Water heater",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Reach-in refrigerator or freezer",
+   "qty": 1,
+   "requires": "refrigeration"
+  },
+  {
+   "name": "Walk-in cooler",
+   "qty": 1,
+   "requires": "refrigeration"
+  },
+  {
+   "name": "Ice machine",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Fuel dispenser",
+   "qty": 4,
+   "requires": "fuelDispensing"
+  },
+  {
+   "name": "Automatic door",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Exhaust or supply fan",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Generator",
+   "qty": 1,
+   "requires": "generator"
+  },
+  {
+   "name": "Fire sprinkler riser and valves",
+   "qty": 1,
+   "requires": "fireSprinklers"
+  },
+  {
+   "name": "Light fixtures",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Access control or cameras",
+   "qty": 1,
+   "requires": null
+  }
+ ]
+}

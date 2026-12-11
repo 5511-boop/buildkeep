@@ -1,0 +1,272 @@
+{
+ "version": 1,
+ "attributes": {
+  "pool": "Has a pool or spa",
+  "kitchen": "Has a commercial kitchen",
+  "elevators": "Has elevators",
+  "boilerPlant": "Has a boiler plant",
+  "generator": "Has a generator",
+  "refrigeration": "Has refrigeration",
+  "laundry": "Has laundry equipment",
+  "fireSprinklers": "Has fire sprinklers",
+  "productionMachinery": "Has production machinery",
+  "compressedAir": "Has compressed air",
+  "loadingDocks": "Has loading docks",
+  "firePump": "Has a fire pump",
+  "fuelDispensing": "Has fuel dispensing",
+  "materialHandling": "Has forklifts or conveyors"
+ },
+ "types": [
+  {
+   "id": "hotel",
+   "label": "Hotel / lodging",
+   "attributes": [
+    "pool",
+    "kitchen",
+    "elevators",
+    "boilerPlant",
+    "generator",
+    "refrigeration",
+    "laundry",
+    "fireSprinklers"
+   ],
+   "labels": {
+    "unit": "room",
+    "units": "rooms",
+    "area": "guest areas"
+   },
+   "packTier": "full"
+  },
+  {
+   "id": "manufacturing",
+   "label": "Manufacturing plant",
+   "attributes": [
+    "productionMachinery",
+    "compressedAir",
+    "boilerPlant",
+    "loadingDocks",
+    "generator",
+    "firePump",
+    "refrigeration",
+    "fireSprinklers"
+   ],
+   "labels": {
+    "unit": "line",
+    "units": "production lines",
+    "area": "production floor"
+   },
+   "packTier": "basic",
+   "scope": "SITE LIMITS: this is an industrial plant. Do not write tasks for production machinery guarding, presses or robots, energy isolation beyond switching off at the equipment's own disconnect, confined spaces, hot work or process safety systems. Keep tasks to cleaning, visual checks, lubrication the manual calls for, and logging readings.",
+   "aiHints": "OSHA general industry items such as powered industrial trucks, machine guarding, lockout/tagout programs and emergency lighting, plus state boiler and pressure vessel rules"
+  },
+  {
+   "id": "retail",
+   "label": "Retail store",
+   "attributes": [
+    "refrigeration",
+    "loadingDocks",
+    "generator",
+    "fireSprinklers",
+    "kitchen",
+    "elevators"
+   ],
+   "labels": {
+    "unit": "aisle",
+    "units": "aisles",
+    "area": "sales floor"
+   },
+   "packTier": "full",
+   "aiHints": "fire and life-safety items for a store, plus powered industrial truck rules if it has a warehouse or dock"
+  },
+  {
+   "id": "gas-station",
+   "label": "Gas station / convenience",
+   "attributes": [
+    "fuelDispensing",
+    "refrigeration",
+    "kitchen",
+    "generator",
+    "fireSprinklers"
+   ],
+   "labels": {
+    "unit": "bay",
+    "units": "bays",
+    "area": "sales floor"
+   },
+   "packTier": "full",
+   "scope": "SITE LIMITS: this site stores and sells fuel. Do not write tasks that open tank, piping, dispenser or vapor-recovery components, or that need a fuel-service certification. Visual leak and condition checks only.",
+   "aiHints": "underground and aboveground fuel tank, release detection and dispenser requirements (federal tank rules plus the state tank program), plus fire and health department items for the store"
+  },
+  {
+   "id": "school",
+   "label": "School",
+   "attributes": [
+    "kitchen",
+    "pool",
+    "elevators",
+    "boilerPlant",
+    "generator",
+    "fireSprinklers"
+   ],
+   "labels": {
+    "unit": "classroom",
+    "units": "classrooms",
+    "area": "classrooms and halls"
+   },
+   "packTier": "full",
+   "aiHints": "state school building, fire drill and fire marshal requirements, plus kitchen and pool health rules if present"
+  },
+  {
+   "id": "apartment",
+   "label": "Apartment building",
+   "attributes": [
+    "pool",
+    "elevators",
+    "boilerPlant",
+    "generator",
+    "laundry",
+    "fireSprinklers"
+   ],
+   "labels": {
+    "unit": "apartment",
+    "units": "apartments",
+    "area": "common areas"
+   },
+   "packTier": "full",
+   "aiHints": "state and local rental housing inspections, elevator, boiler and fire pump requirements, and pool rules if present"
+  },
+  {
+   "id": "home",
+   "label": "Home (house)",
+   "attributes": [],
+   "labels": {
+    "unit": "room",
+    "units": "rooms",
+    "area": "rooms"
+   },
+   "packTier": "basic",
+   "residence": true,
+   "aiHints": "a private single-family home looked after by its owner; only what a homeowner should do or hire out (HVAC service, water heater flushing, smoke and CO alarm tests, gutters, chimney), never commercial code inspections",
+   "scope": "This is a private home maintained by its owner, not a commercial property. Keep tasks to safe homeowner maintenance; anything electrical, gas or refrigerant goes to a licensed pro."
+  },
+  {
+   "id": "apartment-unit",
+   "label": "Apartment or condo (one unit)",
+   "attributes": [],
+   "labels": {
+    "unit": "room",
+    "units": "rooms",
+    "area": "rooms"
+   },
+   "packTier": "basic",
+   "residence": true,
+   "aiHints": "a single apartment or condo unit looked after by the person who lives there; only what a resident may do (filters, smoke and CO alarm tests, cleaning vents and drains) and what to report to the landlord or HOA, never building-wide systems",
+   "scope": "This is one apartment or condo unit, kept up by the resident. Keep tasks to what a resident may safely do; repairs to building systems, wiring, gas or plumbing behind walls go to the landlord, HOA or a licensed pro."
+  },
+  {
+   "id": "office",
+   "label": "Office / high-rise",
+   "attributes": [
+    "elevators",
+    "boilerPlant",
+    "generator",
+    "firePump",
+    "fireSprinklers",
+    "refrigeration"
+   ],
+   "labels": {
+    "unit": "suite",
+    "units": "suites",
+    "area": "tenant floors"
+   },
+   "packTier": "full",
+   "aiHints": "high-rise fire and life-safety rules, elevator and boiler certificates, and fire pump requirements if present"
+  },
+  {
+   "id": "hospital",
+   "label": "Hospital / clinic",
+   "attributes": [
+    "elevators",
+    "boilerPlant",
+    "generator",
+    "firePump",
+    "kitchen",
+    "refrigeration",
+    "fireSprinklers"
+   ],
+   "labels": {
+    "unit": "room",
+    "units": "rooms",
+    "area": "patient areas"
+   },
+   "packTier": "basic",
+   "scope": "SITE LIMITS: this is a hospital or clinic. Do not write tasks for medical gas, patient-care or life-support equipment, infection-control water systems, isolation rooms, or the emergency power system beyond visual checks. Facilities leadership sets those procedures.",
+   "aiHints": "state health department and licensing rules for healthcare buildings, fire and life-safety (NFPA 101, 99 and 110 where adopted), elevator, boiler and emergency generator requirements"
+  },
+  {
+   "id": "warehouse",
+   "label": "Warehouse / distribution",
+   "attributes": [
+    "loadingDocks",
+    "refrigeration",
+    "generator",
+    "firePump",
+    "fireSprinklers",
+    "materialHandling"
+   ],
+   "labels": {
+    "unit": "bay",
+    "units": "bays",
+    "area": "warehouse floor"
+   },
+   "packTier": "full",
+   "aiHints": "fire protection and storage rules, powered industrial truck rules, and dock equipment requirements"
+  },
+  {
+   "id": "restaurant",
+   "label": "Restaurant",
+   "attributes": [
+    "kitchen",
+    "refrigeration",
+    "generator",
+    "fireSprinklers"
+   ],
+   "labels": {
+    "unit": "station",
+    "units": "stations",
+    "area": "dining room"
+   },
+   "packTier": "full",
+   "aiHints": "health department inspections, hood and suppression requirements, grease interceptor rules and fire code items"
+  },
+  {
+   "id": "worship",
+   "label": "Place of worship",
+   "attributes": [
+    "kitchen",
+    "elevators",
+    "boilerPlant",
+    "generator",
+    "fireSprinklers"
+   ],
+   "labels": {
+    "unit": "room",
+    "units": "rooms",
+    "area": "sanctuary and halls"
+   },
+   "packTier": "full",
+   "aiHints": "fire and life-safety items for an assembly occupancy, plus elevator and boiler requirements if present"
+  },
+  {
+   "id": "other",
+   "label": "Other / custom",
+   "attributes": [],
+   "labels": {
+    "unit": "area",
+    "units": "areas",
+    "area": "building areas"
+   },
+   "packTier": "full"
+  }
+ ]
+}

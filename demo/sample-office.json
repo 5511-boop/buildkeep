@@ -1,0 +1,1660 @@
+{
+ "about": "Sample building for the live demo. Made by tools/demo-seed.js; dates are moved forward from madeOn when a demo opens.",
+ "madeOn": "2026-10-13",
+ "collections": {
+  "sites": [
+   {
+    "id": "mv6qzsw02stny793",
+    "data": {
+     "name": "Riverside Office Center",
+     "address": "",
+     "city": "Springfield",
+     "state": "MO",
+     "notes": "",
+     "builtYear": null,
+     "schema": 2,
+     "typeId": "office",
+     "templateId": null,
+     "attributes": {
+      "fireSprinklers": true,
+      "firePump": false,
+      "generator": true,
+      "elevators": true,
+      "boilerPlant": true
+     },
+     "attributesInferred": false,
+     "jurisdiction": {
+      "state": "MO",
+      "locality": "Springfield"
+     },
+     "createdAt": "2026-10-13T14:00:00.000Z"
+    }
+   }
+  ],
+  "equipment": [
+   {
+    "id": "mv6qzsw01vd2r7cy",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Exhaust fan",
+     "make": "Greenheck",
+     "model": "G-103",
+     "serial": "",
+     "location": "Roof",
+     "qty": 3,
+     "notes": "",
+     "installYear": 2014,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "status": "ready",
+     "plan": {
+      "identified": "Exhaust or supply fan (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-ymlc1",
+        "title": "Check belts and pulleys",
+        "intervalDays": 90,
+        "who": "In-house",
+        "minutes": 15,
+        "tools": "wrench set",
+        "steps": [
+         "Lock out power at the disconnect",
+         "Check belt wear and tension",
+         "Check the pulleys line up",
+         "Adjust or replace the belt (skip on direct-drive fans)"
+        ],
+        "why": "A broken belt stops ventilation without anyone noticing.",
+        "months": [],
+        "lastDone": "2026-09-05",
+        "history": [
+         {
+          "date": "2026-09-05",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t1-z1y81",
+        "title": "Clean the fan wheel and grease bearings",
+        "intervalDays": 180,
+        "who": "In-house",
+        "minutes": 30,
+        "tools": "brush, shop vac, grease gun",
+        "steps": [
+         "Lock out power",
+         "Brush and vacuum the fan wheel and housing",
+         "Grease the bearings if they have fittings (don't overfill)",
+         "Restore power and check it runs quietly"
+        ],
+        "why": "A dirty wheel loses airflow and vibrates.",
+        "months": [],
+        "lastDone": "2026-03-29",
+        "history": [
+         {
+          "date": "2026-03-29",
+          "by": "TM"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "history": [],
+     "error": "",
+     "systemId": "hvac",
+     "assetTypeId": "fan",
+     "criticality": "routine",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": "Roof"
+     },
+     "builtAt": "2026-10-13",
+     "life": {
+      "typicalYears": 15,
+      "lowYears": 12,
+      "highYears": 20,
+      "costLow": 1500,
+      "costHigh": 6000,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   },
+   {
+    "id": "mv6qzsw024czekcv",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Boiler",
+     "make": "",
+     "model": "",
+     "serial": "",
+     "location": "",
+     "qty": 1,
+     "notes": "",
+     "installYear": null,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "systemId": "hvac",
+     "assetTypeId": "boiler",
+     "criticality": "critical",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": ""
+     },
+     "source": "pack",
+     "status": "ready",
+     "history": [],
+     "error": "",
+     "builtAt": "2026-10-13",
+     "contractor": {
+      "items": [],
+      "vendors": [],
+      "notWorth": [],
+      "state": "MO",
+      "builtAt": "2026-10-13",
+      "rules": 2,
+      "verified": true
+     },
+     "plan": {
+      "identified": "Boiler (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-ki8lj",
+        "title": "Check pressure, temperature and leaks",
+        "intervalDays": 7,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "flashlight",
+        "steps": [
+         "Read the pressure and temperature gauges and compare them with normal",
+         "Look for leaks at pumps, valves and joints",
+         "Listen for banging, whistling or pump noise",
+         "Write down the readings"
+        ],
+        "why": "Catching a pressure or leak change early prevents a shutdown.",
+        "months": [],
+        "lastDone": "2026-10-11",
+        "history": [
+         {
+          "date": "2026-10-11",
+          "by": "JR"
+         }
+        ]
+       },
+       {
+        "id": "t1-j7nd2",
+        "title": "Check the flame and burner area",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "flashlight",
+        "steps": [
+         "Look through the sight glass: the flame should be steady",
+         "Check the area around the boiler is clear of storage",
+         "Make sure combustion air openings are not blocked",
+         "Note any soot, odor or unusual noise"
+        ],
+        "why": "Poor combustion wastes fuel and can make carbon monoxide.",
+        "months": [],
+        "lastDone": "2026-09-28",
+        "history": [
+         {
+          "date": "2026-09-28",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t2-bj9an",
+        "title": "Test the low-water cutoff",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "bucket",
+        "steps": [
+         "Only if your boiler has a low-water cutoff with a test button or blowdown valve",
+         "Follow the manufacturer's test steps",
+         "Confirm the burner shuts off, then resets",
+         "Record the test"
+        ],
+        "why": "The low-water cutoff keeps the boiler from firing dry.",
+        "months": [],
+        "lastDone": "2026-09-20",
+        "history": [
+         {
+          "date": "2026-09-20",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t3-p7c5y",
+        "title": "Check circulator pumps",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "",
+        "steps": [
+         "Feel that each running pump is warm, not hot",
+         "Listen for grinding or rattling",
+         "Look for leaks at the pump seals and flanges",
+         "Oil the motor if it has oil ports and the manufacturer calls for it"
+        ],
+        "why": "A failed pump means no heat to the rooms it serves.",
+        "months": [],
+        "lastDone": "2026-10-04",
+        "history": [
+         {
+          "date": "2026-10-04",
+          "by": "JR"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "life": {
+      "typicalYears": 25,
+      "lowYears": 20,
+      "highYears": 30,
+      "costLow": 15000,
+      "costHigh": 40000,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   },
+   {
+    "id": "mv6qzsw05bach33u",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Fire sprinkler riser and valves",
+     "make": "",
+     "model": "",
+     "serial": "",
+     "location": "",
+     "qty": 1,
+     "notes": "",
+     "installYear": null,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "systemId": "fire-life-safety",
+     "assetTypeId": "sprinkler",
+     "criticality": "critical",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": ""
+     },
+     "source": "pack",
+     "status": "ready",
+     "history": [],
+     "error": "",
+     "builtAt": "2026-10-13",
+     "contractor": {
+      "items": [],
+      "vendors": [],
+      "notWorth": [],
+      "state": "MO",
+      "builtAt": "2026-10-13",
+      "rules": 2,
+      "verified": true
+     },
+     "plan": {
+      "identified": "Fire sprinkler riser and valves (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-e3ouz",
+        "title": "Monthly visual check of valves and gauges",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 20,
+        "tools": "flashlight, logbook",
+        "steps": [
+         "Check each control valve is open and locked or sealed; do not close any",
+         "Read the system gauges and compare them to normal",
+         "Look for leaks, corrosion or damage at the riser",
+         "Check the fire department connection caps are in place and the connection is not blocked",
+         "Write findings in the log"
+        ],
+        "why": "A closed valve or low gauge reading means the system will not work in a fire. Report it right away.",
+        "months": [],
+        "lastDone": "2026-09-25",
+        "practice": "code",
+        "history": [
+         {
+          "date": "2026-09-25",
+          "by": "TM"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "life": {
+      "typicalYears": 25,
+      "lowYears": 20,
+      "highYears": 40,
+      "costLow": 2000,
+      "costHigh": 8000,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   },
+   {
+    "id": "mv6qzsw06zmoo0kf",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Sump pump",
+     "make": "Zoeller",
+     "model": "M267",
+     "serial": "",
+     "location": "Elevator pit",
+     "qty": 1,
+     "notes": "",
+     "installYear": 2018,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "status": "ready",
+     "plan": {
+      "identified": "Sump or sewage ejector pump (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-t5pbj",
+        "title": "Test the pump and float",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "bucket of water",
+        "steps": [
+         "Pour water into the pit until the float rises",
+         "Check the pump starts and empties the pit",
+         "Check it shuts off",
+         "Test the high-water alarm if there is one"
+        ],
+        "why": "You find out a sump pump failed when the basement floods.",
+        "months": [],
+        "lastDone": "2026-09-17",
+        "history": [
+         {
+          "date": "2026-09-17",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t1-pa4cl",
+        "title": "Clean the pit and check the check valve",
+        "intervalDays": 180,
+        "who": "In-house",
+        "minutes": 30,
+        "tools": "gloves, shop vac",
+        "steps": [
+         "Unplug the pump",
+         "Remove debris from the pit",
+         "Check the check valve holds (no water running back)",
+         "Plug in and test again"
+        ],
+        "why": "Debris jams the float and wears out the pump.",
+        "months": [],
+        "lastDone": "2026-08-03",
+        "history": [
+         {
+          "date": "2026-08-03",
+          "by": "JR"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "history": [],
+     "error": "",
+     "systemId": "plumbing",
+     "assetTypeId": "sump",
+     "criticality": "routine",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": "Elevator pit"
+     },
+     "builtAt": "2026-10-13",
+     "life": {
+      "typicalYears": 10,
+      "lowYears": 7,
+      "highYears": 12,
+      "costLow": 1500,
+      "costHigh": 5000,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   },
+   {
+    "id": "mv6qzsw07bwrl2ta",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Water heater",
+     "make": "A.O. Smith",
+     "model": "BTH-199",
+     "serial": "",
+     "location": "Mechanical room",
+     "qty": 1,
+     "notes": "",
+     "installYear": 2013,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "status": "ready",
+     "plan": {
+      "identified": "Water heater (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-j8aqc",
+        "title": "Check for leaks, corrosion and venting",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "flashlight",
+        "steps": [
+         "Look at the tank base, fittings and the relief valve discharge pipe for drips or rust",
+         "Check the vent connector joints are tight and sloped up to the chimney or vent",
+         "On gas units, check the burner flame is steady and mostly blue",
+         "Note any gas smell and shut the gas off if you smell it"
+        ],
+        "why": "Small leaks and loose vents are cheap to fix early and dangerous to ignore.",
+        "months": [],
+        "lastDone": "2026-10-13",
+        "history": [
+         {
+          "date": "2026-10-13",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t1-vhjge",
+        "title": "Drain and flush sediment",
+        "intervalDays": 180,
+        "who": "In-house",
+        "minutes": 45,
+        "tools": "garden hose, bucket, gloves",
+        "steps": [
+         "Turn the gas control to Pilot or Vacation, or switch off the power",
+         "Attach a hose to the drain valve and run it to a floor drain",
+         "Open the drain valve and flush until the water runs clear (the water is hot)",
+         "Close the drain valve and remove the hose",
+         "Restore the gas setting or power and check for leaks"
+        ],
+        "why": "Sediment insulates the bottom of the tank, wastes fuel and shortens tank life.",
+        "months": [],
+        "lastDone": "2026-09-07",
+        "history": [
+         {
+          "date": "2026-09-07",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t2-ccpo9",
+        "title": "Test the temperature and pressure relief valve",
+        "intervalDays": 365,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "bucket, gloves",
+        "steps": [
+         "Make sure the discharge pipe runs to a safe drain or bucket",
+         "Lift the test lever for a few seconds and let it snap back",
+         "Confirm water flows and then stops fully",
+         "If it keeps dripping or won't open, replace the valve"
+        ],
+        "why": "This valve keeps the tank from bursting if the controls fail.",
+        "months": [],
+        "lastDone": "2026-04-22",
+        "history": [
+         {
+          "date": "2026-04-22",
+          "by": "JR"
+         }
+        ]
+       },
+       {
+        "id": "t3-55j3q",
+        "title": "Check the thermostat setting and tap temperature",
+        "intervalDays": 90,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "probe thermometer",
+        "steps": [
+         "Run hot water at a nearby fixture for a minute",
+         "Measure the temperature at the tap",
+         "Compare it with your target and any mixing valve setting",
+         "Adjust the thermostat or mixing valve if needed and record the reading"
+        ],
+        "why": "Too hot scalds guests; too cold means complaints and bacteria risk.",
+        "months": [],
+        "lastDone": "2026-07-06",
+        "history": [
+         {
+          "date": "2026-07-06",
+          "by": "TM"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "history": [],
+     "error": "",
+     "systemId": "plumbing",
+     "assetTypeId": "water-heater",
+     "criticality": "routine",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": "Mechanical room"
+     },
+     "builtAt": "2026-10-13",
+     "life": {
+      "typicalYears": 10,
+      "lowYears": 8,
+      "highYears": 12,
+      "costLow": 5000,
+      "costHigh": 12000,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   },
+   {
+    "id": "mv6qzsw09r9zdpsk",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Automatic door",
+     "make": "Stanley",
+     "model": "Dura-Glide",
+     "serial": "",
+     "location": "Main entrance",
+     "qty": 1,
+     "notes": "",
+     "installYear": 2017,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "status": "ready",
+     "plan": {
+      "identified": "Automatic door (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-wmybp",
+        "title": "Clean sensors and tracks, check operation",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 20,
+        "tools": "rags, mild cleaner, vacuum, flashlight",
+        "steps": [
+         "Wipe the sensors and photo-eyes clean",
+         "Vacuum and clear the track of grit",
+         "Walk through and confirm the door opens and closes smoothly and reverses on contact",
+         "Check the safety signs and decals are readable",
+         "Report any door that does not reverse; tag it out of service"
+        ],
+        "why": "Doors that do not stop on contact injure people; the yearly certified inspection is a contractor visit.",
+        "months": [],
+        "lastDone": "2026-10-04",
+        "history": [
+         {
+          "date": "2026-10-04",
+          "by": "TM"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "history": [],
+     "error": "",
+     "systemId": "security-access",
+     "assetTypeId": "access",
+     "criticality": "routine",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": "Main entrance"
+     },
+     "builtAt": "2026-10-13",
+     "life": {
+      "typicalYears": 15,
+      "lowYears": 10,
+      "highYears": 20,
+      "costLow": 3000,
+      "costHigh": 8000,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   },
+   {
+    "id": "mv6qzsw0cmnrywqs",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Rooftop unit",
+     "make": "Trane",
+     "model": "YSC090",
+     "serial": "",
+     "location": "Roof",
+     "qty": 4,
+     "notes": "",
+     "installYear": 2014,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "status": "ready",
+     "plan": {
+      "identified": "Rooftop HVAC unit (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-3rcsb",
+        "title": "Replace the air filters",
+        "intervalDays": 90,
+        "who": "In-house",
+        "minutes": 20,
+        "tools": "filters (size on the old ones), marker",
+        "steps": [
+         "Turn off the unit at the disconnect",
+         "Remove the filter access panel",
+         "Swap in new filters with the airflow arrows pointing the right way",
+         "Write the date on the frame",
+         "Close the panel and restore power"
+        ],
+        "why": "Clogged filters cut airflow and freeze or overheat the unit.",
+        "months": [],
+        "lastDone": "2026-08-24",
+        "history": [
+         {
+          "date": "2026-08-24",
+          "by": "JR"
+         }
+        ]
+       },
+       {
+        "id": "t1-4oq03",
+        "title": "Clean the condenser coil",
+        "intervalDays": 365,
+        "who": "In-house",
+        "minutes": 45,
+        "tools": "garden hose, coil cleaner, fin comb",
+        "steps": [
+         "Turn off power at the disconnect and lock it out",
+         "Remove the coil guards if needed",
+         "Spray coil cleaner and rinse from the inside out",
+         "Straighten bent fins",
+         "Restore power and check it runs"
+        ],
+        "why": "A dirty coil raises head pressure and power bills.",
+        "months": [
+         3,
+         4
+        ],
+        "lastDone": "2025-12-14",
+        "history": [
+         {
+          "date": "2025-12-14",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t2-iuey0",
+        "title": "Clear the condensate drain and pan",
+        "intervalDays": 90,
+        "who": "In-house",
+        "minutes": 15,
+        "tools": "shop vac, pan tablets",
+        "steps": [
+         "Turn the unit off",
+         "Vacuum out the drain line from the outlet",
+         "Clean the drain pan and add a pan tablet",
+         "Check water flows out freely"
+        ],
+        "why": "A clogged drain leaks through the ceiling below.",
+        "months": [
+         4,
+         7
+        ],
+        "lastDone": "2026-09-10",
+        "history": [
+         {
+          "date": "2026-09-10",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t3-f2riq",
+        "title": "Check belts and pulleys",
+        "intervalDays": 90,
+        "who": "In-house",
+        "minutes": 15,
+        "tools": "wrench set, belt gauge",
+        "steps": [
+         "Lock out power",
+         "Check the blower belt for cracks, glazing and tension",
+         "Check the pulleys line up",
+         "Replace or adjust the belt if needed (skip on direct-drive units)"
+        ],
+        "why": "A slipping or broken belt means no airflow.",
+        "months": [],
+        "lastDone": "2026-08-17",
+        "history": [
+         {
+          "date": "2026-08-17",
+          "by": "JR"
+         }
+        ]
+       },
+       {
+        "id": "t4-9r1kg",
+        "title": "Check the heating section before winter",
+        "intervalDays": 365,
+        "who": "In-house",
+        "minutes": 30,
+        "tools": "flashlight",
+        "steps": [
+         "Lock out power and open the heat section",
+         "Look for rust, soot or cracks around the burners or heat strips",
+         "Check the flue is clear",
+         "Restore power and run a heating cycle"
+        ],
+        "why": "Finding a heating problem in the fall avoids a no-heat call in winter.",
+        "months": [
+         9,
+         10
+        ],
+        "lastDone": "2026-08-11",
+        "history": [
+         {
+          "date": "2026-08-11",
+          "by": "TM"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "history": [],
+     "error": "",
+     "systemId": "hvac",
+     "assetTypeId": "rtu",
+     "criticality": "routine",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": "Roof"
+     },
+     "builtAt": "2026-10-13",
+     "life": {
+      "typicalYears": 15,
+      "lowYears": 12,
+      "highYears": 20,
+      "costLow": 8000,
+      "costHigh": 20000,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   },
+   {
+    "id": "mv6qzsw0cqvhf0hv",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Ice machine",
+     "make": "Hoshizaki",
+     "model": "KM-515MAJ",
+     "serial": "",
+     "location": "Break room",
+     "qty": 1,
+     "notes": "",
+     "installYear": 2021,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "status": "ready",
+     "plan": {
+      "identified": "Ice machine (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-0v38z",
+        "title": "Clean and sanitize the ice machine",
+        "intervalDays": 180,
+        "who": "In-house",
+        "minutes": 60,
+        "tools": "manufacturer-approved cleaner and sanitizer, gloves, brushes",
+        "steps": [
+         "Empty the bin and turn the machine to its clean cycle",
+         "Run the cleaner through as the manufacturer directs",
+         "Remove and scrub the removable parts",
+         "Run the sanitizer cycle and wipe the bin",
+         "Discard the first batch of ice"
+        ],
+        "why": "Scale and slime cause slow ice, bad taste and health inspection findings.",
+        "months": [],
+        "lastDone": "2026-10-13",
+        "history": [
+         {
+          "date": "2026-10-13",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t1-u1zq3",
+        "title": "Clean the condenser",
+        "intervalDays": 90,
+        "who": "In-house",
+        "minutes": 15,
+        "tools": "soft brush, shop vac",
+        "steps": [
+         "Turn the power off",
+         "Brush and vacuum the condenser fins (air-cooled units)",
+         "Clear anything blocking airflow around the machine",
+         "Turn the power back on"
+        ],
+        "why": "A dirty condenser overheats the compressor and slows ice making.",
+        "months": [],
+        "lastDone": "2026-08-09",
+        "history": [
+         {
+          "date": "2026-08-09",
+          "by": "JR"
+         }
+        ]
+       },
+       {
+        "id": "t2-hk4fq",
+        "title": "Replace the water filter cartridge",
+        "intervalDays": 180,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "new cartridge, towel",
+        "steps": [
+         "Shut off the water to the filter",
+         "Swap in the new cartridge and write the date on it",
+         "Turn the water back on and check for leaks",
+         "Flush per the filter maker"
+        ],
+        "why": "A spent filter lets scale build up fast.",
+        "months": [],
+        "lastDone": "2026-08-28",
+        "history": [
+         {
+          "date": "2026-08-28",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t3-n89z7",
+        "title": "Check the bin, drain and door",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 5,
+        "tools": "flashlight",
+        "steps": [
+         "Check the bin drain runs freely",
+         "Look at the door gasket and hinge",
+         "Check the area is clean and dry",
+         "Note any leaks"
+        ],
+        "why": "Clogged drains and bad gaskets cause melt and mess.",
+        "months": [],
+        "lastDone": "2026-09-27",
+        "history": [
+         {
+          "date": "2026-09-27",
+          "by": "TM"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "history": [],
+     "error": "",
+     "systemId": "refrigeration",
+     "assetTypeId": "ice-machine",
+     "criticality": "routine",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": "Break room"
+     },
+     "builtAt": "2026-10-13",
+     "life": {
+      "typicalYears": 8,
+      "lowYears": 7,
+      "highYears": 10,
+      "costLow": 3500,
+      "costHigh": 7000,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   },
+   {
+    "id": "mv6qzsw0d1lilnja",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Elevator",
+     "make": "",
+     "model": "",
+     "serial": "",
+     "location": "",
+     "qty": 1,
+     "notes": "",
+     "installYear": null,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "systemId": "elevators",
+     "assetTypeId": "elevator",
+     "criticality": "critical",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": ""
+     },
+     "source": "pack",
+     "status": "ready",
+     "history": [],
+     "error": "",
+     "builtAt": "2026-10-13",
+     "contractor": {
+      "items": [],
+      "vendors": [],
+      "notWorth": [],
+      "state": "MO",
+      "builtAt": "2026-10-13",
+      "rules": 2,
+      "verified": true
+     },
+     "plan": {
+      "identified": "Elevator (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-if8jf",
+        "title": "Test the cab emergency phone",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 5,
+        "tools": "",
+        "steps": [
+         "Press the emergency call button in the cab",
+         "Confirm it connects and the monitoring service answers",
+         "Tell them it's a test",
+         "Record the test"
+        ],
+        "why": "The phone is how a trapped guest gets help.",
+        "months": [],
+        "lastDone": "2026-09-19",
+        "history": [
+         {
+          "date": "2026-09-19",
+          "by": "JR"
+         }
+        ]
+       },
+       {
+        "id": "t1-98cc8",
+        "title": "Check the cab, doors and buttons",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "",
+        "steps": [
+         "Ride to every floor",
+         "Check it levels with each floor",
+         "Check the door reopens when the edge is blocked",
+         "Check the lights, buttons and inspection certificate"
+        ],
+        "why": "Doors and leveling problems are the most common elevator injuries.",
+        "months": [],
+        "lastDone": "2026-10-03",
+        "history": [
+         {
+          "date": "2026-10-03",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t2-zyfly",
+        "title": "Check the machine room is clear and locked",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 5,
+        "tools": "",
+        "steps": [
+         "Make sure nothing is stored in the machine room",
+         "Check it's locked and the lights work",
+         "Look for oil leaks or water",
+         "Report anything to the elevator contractor"
+        ],
+        "why": "Storage in the machine room is a code violation and a fire risk.",
+        "months": [],
+        "lastDone": "2026-09-25",
+        "history": [
+         {
+          "date": "2026-09-25",
+          "by": "TM"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "life": {
+      "typicalYears": 25,
+      "lowYears": 20,
+      "highYears": 30,
+      "costLow": 80000,
+      "costHigh": 200000,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   },
+   {
+    "id": "mv6qzsw0mwslpzbf",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Parking lot light",
+     "make": "Lithonia",
+     "model": "DSX1",
+     "serial": "",
+     "location": "Parking lot",
+     "qty": 12,
+     "notes": "",
+     "installYear": 2019,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "status": "ready",
+     "plan": {
+      "identified": "Light fixtures (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-cumt4",
+        "title": "Walk the building and replace dead lamps",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 45,
+        "tools": "ladder, spare lamps, gloves",
+        "steps": [
+         "Walk the building inside and out and note every fixture that is out or flickering",
+         "Replace lamps or drivers you can reach safely from a ladder",
+         "Never work on live wiring; switch the circuit off first",
+         "Report anything needing a lift or a roof access to your contractor"
+        ],
+        "why": "Dark corners are a safety and liability problem.",
+        "months": [],
+        "lastDone": "2026-09-16",
+        "history": [
+         {
+          "date": "2026-09-16",
+          "by": "JR"
+         }
+        ]
+       },
+       {
+        "id": "t1-l114n",
+        "title": "Clean lenses and check for damage",
+        "intervalDays": 180,
+        "who": "In-house",
+        "minutes": 60,
+        "tools": "ladder, rags, cleaner",
+        "steps": [
+         "Switch the fixture off and let it cool",
+         "Wipe the lens and housing clean",
+         "Check for water inside, cracks and loose mounts",
+         "Replace broken lenses or note them for repair"
+        ],
+        "why": "Dirty lenses can lose a lot of light.",
+        "months": [],
+        "lastDone": "2026-07-30",
+        "history": [
+         {
+          "date": "2026-07-30",
+          "by": "TM"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "history": [],
+     "error": "",
+     "systemId": "grounds",
+     "assetTypeId": "lot",
+     "criticality": "routine",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": "Parking lot"
+     },
+     "builtAt": "2026-10-13",
+     "life": {
+      "typicalYears": 15,
+      "lowYears": 10,
+      "highYears": 20,
+      "costLow": 150,
+      "costHigh": 1200,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   },
+   {
+    "id": "mv6qzsw0yqq6ea1h",
+    "data": {
+     "siteId": "mv6qzsw02stny793",
+     "name": "Generator",
+     "make": "",
+     "model": "",
+     "serial": "",
+     "location": "",
+     "qty": 1,
+     "notes": "",
+     "installYear": null,
+     "createdAt": "2026-10-13T14:00:00.000Z",
+     "systemId": "generators",
+     "assetTypeId": "generator",
+     "criticality": "critical",
+     "place": {
+      "building": "",
+      "floor": "",
+      "area": ""
+     },
+     "source": "pack",
+     "status": "ready",
+     "history": [],
+     "error": "",
+     "builtAt": "2026-10-13",
+     "contractor": {
+      "items": [],
+      "vendors": [],
+      "notWorth": [],
+      "state": "MO",
+      "builtAt": "2026-10-13",
+      "rules": 2,
+      "verified": true
+     },
+     "plan": {
+      "identified": "Generator (BuildKeep's built-in plan)",
+      "confidence": "medium",
+      "specs": [],
+      "caution": "This is BuildKeep's standard plan for this type of equipment. Check the steps against the manufacturer's manual and adjust the intervals for your property.",
+      "tasks": [
+       {
+        "id": "t0-n0nou",
+        "title": "Weekly visual check",
+        "intervalDays": 7,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "flashlight",
+        "steps": [
+         "Check oil and coolant levels",
+         "Look for leaks under the unit",
+         "Check the battery charger shows normal",
+         "Check the control is in Auto"
+        ],
+        "why": "Most generator failures are dead batteries and leaks nobody saw.",
+        "months": [],
+        "lastDone": "2026-10-08",
+        "history": [
+         {
+          "date": "2026-10-08",
+          "by": "TM"
+         }
+        ]
+       },
+       {
+        "id": "t1-lbrlv",
+        "title": "Run it under load",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 45,
+        "tools": "",
+        "steps": [
+         "Follow your transfer switch's test procedure",
+         "Run it for at least 30 minutes with load",
+         "Watch for warning lights and unusual noise",
+         "Return it to Auto and record the run"
+        ],
+        "why": "Regular runs keep it ready and are required for emergency generators.",
+        "months": [],
+        "lastDone": "2026-10-13",
+        "history": [
+         {
+          "date": "2026-10-13",
+          "by": "JR"
+         }
+        ]
+       },
+       {
+        "id": "t2-qlcko",
+        "title": "Check the battery and connections",
+        "intervalDays": 30,
+        "who": "In-house",
+        "minutes": 10,
+        "tools": "wire brush, voltmeter",
+        "steps": [
+         "Check the battery voltage",
+         "Clean corrosion off the terminals",
+         "Check the cables are tight",
+         "Record the reading"
+        ],
+        "why": "A weak battery means no start when the power goes out.",
+        "months": [],
+        "lastDone": "2026-09-28",
+        "history": [
+         {
+          "date": "2026-09-28",
+          "by": "TM"
+         }
+        ]
+       }
+      ],
+      "skipped": [],
+      "source": "built-in"
+     },
+     "life": {
+      "typicalYears": 25,
+      "lowYears": 20,
+      "highYears": 30,
+      "costLow": 20000,
+      "costHigh": 60000,
+      "costPer": "unit",
+      "basis": "BuildKeep's built-in typical range for this type of equipment. Enter your own quote when you have one.",
+      "estimated": true,
+      "source": "table"
+     }
+    }
+   }
+  ],
+  "contractor": [
+   {
+    "id": "mv6qzsw02stny793",
+    "data": {
+     "items": [
+      {
+       "title": "Fire extinguisher annual service",
+       "category": "code",
+       "intervalDays": 365,
+       "vendor": "Fire extinguisher company",
+       "basis": "NFPA 10, adopted by most fire codes, requires a yearly maintenance inspection of every extinguisher by a certified company. Your own monthly visual checks don't replace it.",
+       "condition": "Confirm your state's lodging rules and your city's fire code with the fire marshal.",
+       "source": null,
+       "id": "m0-v44rd",
+       "lastDone": "2026-05-27",
+       "history": [
+        {
+         "date": "2026-05-27",
+         "by": "TM",
+         "note": "Report on file"
+        }
+       ],
+       "dismissed": false
+      },
+      {
+       "title": "Fire alarm system annual test",
+       "category": "code",
+       "intervalDays": 365,
+       "vendor": "Fire alarm company",
+       "basis": "NFPA 72, adopted by most fire codes, requires fire alarm systems, including hardwired smoke detectors, to be tested yearly by a qualified company.",
+       "condition": "Only if the building has a fire alarm system. Confirm the schedule with your fire marshal.",
+       "source": null,
+       "id": "m1-3w1kj",
+       "lastDone": "2025-11-08",
+       "history": [
+        {
+         "date": "2025-11-08",
+         "by": "TM",
+         "note": "Report on file"
+        }
+       ],
+       "dismissed": false
+      },
+      {
+       "title": "Fire sprinkler inspection and test",
+       "category": "code",
+       "intervalDays": 365,
+       "vendor": "Fire sprinkler company",
+       "basis": "NFPA 25 calls for regular inspections and a yearly test of sprinkler systems by a qualified company.",
+       "condition": "Only if the building is sprinklered. Many fire codes also require quarterly inspections; ask your fire marshal.",
+       "source": null,
+       "id": "m2-9td68",
+       "lastDone": null,
+       "history": [],
+       "dismissed": false
+      },
+      {
+       "title": "Fire sprinkler backflow assembly test",
+       "category": "law",
+       "intervalDays": 365,
+       "vendor": "Certified backflow tester",
+       "basis": "Water suppliers generally require a yearly test of backflow assemblies by a certified tester. The fire line assembly is usually the big one.",
+       "condition": "Only if the fire line has a backflow assembly. Your water supplier's notice shows the due date.",
+       "source": null,
+       "id": "m3-sb1ph",
+       "lastDone": "2026-06-25",
+       "history": [
+        {
+         "date": "2026-06-25",
+         "by": "TM",
+         "note": "Report on file"
+        }
+       ],
+       "dismissed": false
+      },
+      {
+       "title": "Domestic water backflow assembly test",
+       "category": "law",
+       "intervalDays": 365,
+       "vendor": "Certified backflow tester",
+       "basis": "Water suppliers generally require a yearly test of any backflow assembly they list, such as on boiler makeup, pool fill or laundry lines.",
+       "condition": "Only for assemblies your water supplier lists.",
+       "source": null,
+       "id": "m4-ggsuw",
+       "lastDone": "2026-04-20",
+       "history": [
+        {
+         "date": "2026-04-20",
+         "by": "TM",
+         "note": "Report on file"
+        }
+       ],
+       "dismissed": false
+      },
+      {
+       "title": "Elevator inspection",
+       "category": "law",
+       "intervalDays": 365,
+       "vendor": "State or licensed elevator inspector",
+       "basis": "Most states require elevators to be inspected by a state or licensed inspector, usually once a year, with the certificate posted.",
+       "condition": "Only if you have an elevator. Your state's elevator office sets the schedule.",
+       "source": null,
+       "id": "m5-8hnoo",
+       "lastDone": "2026-02-13",
+       "history": [
+        {
+         "date": "2026-02-13",
+         "by": "TM",
+         "note": "Report on file"
+        }
+       ],
+       "dismissed": false
+      },
+      {
+       "title": "Boiler inspection",
+       "category": "law",
+       "intervalDays": 365,
+       "vendor": "State or insurance boiler inspector",
+       "basis": "Many states require boilers to be inspected on a schedule by a state or insurance inspector, with the certificate posted.",
+       "condition": "Only if your state inspects boilers of your size. Check with the state boiler office.",
+       "source": null,
+       "id": "m6-zsp1g",
+       "lastDone": "2026-07-25",
+       "history": [
+        {
+         "date": "2026-07-25",
+         "by": "TM",
+         "note": "Report on file"
+        }
+       ],
+       "dismissed": false
+      },
+      {
+       "title": "Kitchen hood cleaning and suppression system inspection",
+       "category": "code",
+       "intervalDays": 180,
+       "vendor": "Hood cleaning company and fire suppression company",
+       "basis": "The fire code requires grease hoods over commercial cooking to be cleaned on a schedule set by cooking volume, and the suppression system to be inspected every six months.",
+       "condition": "Only if you have a commercial grease hood.",
+       "source": null,
+       "id": "m7-sfi4a",
+       "lastDone": "2026-08-02",
+       "history": [
+        {
+         "date": "2026-08-02",
+         "by": "TM",
+         "note": "Report on file"
+        }
+       ],
+       "dismissed": false
+      }
+     ],
+     "notWorth": [
+      "Monthly extinguisher inspection contracts. The monthly visual check is in-house; only the annual service needs the company.",
+      "Replacing extinguishers the vendor calls \"old\" when they still pass. Replace only at the required hydrotest or when one fails inspection.",
+      "Separate trip charges for backflow and sprinkler testing. Book them on the same visit."
+     ],
+     "verified": true,
+     "general": true,
+     "state": "MO",
+     "builtAt": "2026-10-13",
+     "vendors": []
+    }
+   }
+  ],
+  "logs": [
+   {
+    "id": "mv6qzsw02stny793",
+    "data": {
+     "items": [
+      {
+       "title": "Smoke alarm test (all rooms and common areas)",
+       "intervalDays": 30,
+       "minutes": 90,
+       "category": "code",
+       "basis": "Most lodging rules and fire codes call for smoke alarms to be tested regularly; monthly is the usual schedule. Test each guest room, hallway, laundry, mechanical room and kitchen area.",
+       "condition": "Confirm your state's lodging rules with the fire marshal. Easiest done room by room on your monthly room rounds.",
+       "source": null,
+       "id": "g0-1ky4",
+       "entries": [
+        {
+         "date": "2026-10-07",
+         "result": "OK",
+         "by": "TM",
+         "note": "Every suite and the corridors tested"
+        },
+        {
+         "date": "2026-09-07",
+         "result": "OK",
+         "by": "JR",
+         "note": "Replaced battery in suite 214"
+        },
+        {
+         "date": "2026-08-08",
+         "result": "OK",
+         "by": "TM",
+         "note": "All tested"
+        },
+        {
+         "date": "2026-07-09",
+         "result": "OK",
+         "by": "JR",
+         "note": "Every suite and the corridors tested"
+        },
+        {
+         "date": "2026-06-09",
+         "result": "OK",
+         "by": "TM",
+         "note": "Replaced battery in suite 214"
+        }
+       ],
+       "createdAt": "2026-10-13"
+      },
+      {
+       "title": "Fire extinguisher monthly visual check",
+       "intervalDays": 30,
+       "minutes": 30,
+       "category": "code",
+       "basis": "NFPA 10, which the fire code adopts, calls for a check at least every 30 days: in place, unobstructed, gauge in the green, pin and seal intact, tag initialed and dated. The yearly service is separate and on the Contractor tab.",
+       "condition": "Confirm your city's adopted fire code with the fire marshal.",
+       "source": null,
+       "id": "g1-pyf5",
+       "entries": [
+        {
+         "date": "2026-10-07",
+         "result": "OK",
+         "by": "TM",
+         "note": "All 24 checked, tags initialed"
+        },
+        {
+         "date": "2026-09-07",
+         "result": "Issue found",
+         "by": "JR",
+         "note": "Cart blocking the unit by stair B, moved it"
+        },
+        {
+         "date": "2026-08-08",
+         "result": "OK",
+         "by": "TM",
+         "note": "All 24 checked"
+        },
+        {
+         "date": "2026-07-09",
+         "result": "OK",
+         "by": "JR",
+         "note": "Moved unit in lobby back to its hanger"
+        },
+        {
+         "date": "2026-06-09",
+         "result": "OK",
+         "by": "TM",
+         "note": "All 24 checked, tags initialed"
+        }
+       ],
+       "createdAt": "2026-10-13"
+      },
+      {
+       "title": "Emergency and exit lighting 30-second test",
+       "intervalDays": 30,
+       "minutes": 30,
+       "category": "code",
+       "basis": "The fire code requires a monthly test of battery emergency lights and exit signs for at least 30 seconds (hold the test button), with written records.",
+       "condition": "Confirm your city's adopted fire code with the fire marshal.",
+       "source": null,
+       "id": "g2-2f9m",
+       "entries": [
+        {
+         "date": "2026-10-07",
+         "result": "OK",
+         "by": "TM",
+         "note": "All 31 fixtures lit on battery"
+        },
+        {
+         "date": "2026-09-07",
+         "result": "OK",
+         "by": "JR",
+         "note": "Exit sign by stair A replaced"
+        },
+        {
+         "date": "2026-08-08",
+         "result": "OK",
+         "by": "TM",
+         "note": "All 31 fixtures OK"
+        },
+        {
+         "date": "2026-07-09",
+         "result": "OK",
+         "by": "JR",
+         "note": "All 31 fixtures lit on battery"
+        },
+        {
+         "date": "2026-06-09",
+         "result": "OK",
+         "by": "TM",
+         "note": "Exit sign by stair A replaced"
+        }
+       ],
+       "createdAt": "2026-10-13"
+      },
+      {
+       "title": "Emergency lighting 90-minute annual test",
+       "intervalDays": 365,
+       "minutes": 120,
+       "category": "code",
+       "basis": "The fire code also requires a 90-minute test once a year on battery power (turn off the circuit feeding them), with written records.",
+       "condition": "Confirm your city's adopted fire code with the fire marshal.",
+       "source": null,
+       "id": "g3-wckr",
+       "entries": [
+        {
+         "date": "2026-10-07",
+         "result": "OK",
+         "by": "TM",
+         "note": ""
+        }
+       ],
+       "createdAt": "2026-10-13"
+      }
+     ],
+     "state": "MO",
+     "verified": true,
+     "general": true,
+     "builtAt": "2026-10-13"
+    }
+   }
+  ]
+ }
+}

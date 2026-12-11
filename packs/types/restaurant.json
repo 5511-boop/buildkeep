@@ -1,0 +1,63 @@
+{
+ "typeId": "restaurant",
+ "version": 1,
+ "tier": "full",
+ "note": "A starting list. Delete what you don't have, change quantities, and add the rest. Nothing is added until you pick it.",
+ "equipment": [
+  {
+   "name": "Walk-in cooler",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Reach-in refrigerator or freezer",
+   "qty": 3,
+   "requires": null
+  },
+  {
+   "name": "Ice machine",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Commercial dishwasher",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Exhaust or supply fan",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Water heater",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Rooftop HVAC unit",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Water softener",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Fire sprinkler riser and valves",
+   "qty": 1,
+   "requires": "fireSprinklers"
+  },
+  {
+   "name": "Generator",
+   "qty": 1,
+   "requires": "generator"
+  },
+  {
+   "name": "Light fixtures",
+   "qty": 1,
+   "requires": null
+  }
+ ]
+}

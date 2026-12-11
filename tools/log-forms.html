@@ -1,0 +1,418 @@
+<!-- Source of the printable log forms. tools/log-forms.js prints one PDF per building type from this page into forms/. -->
+<title>BuildKeep Log Forms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a review library. Filter by building type, then each form shows its facts beside a paper sheet ready to print. */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --fg:#16323A; --muted:#4E6267; --line:#D3DCD8; --soft:#E6EEEC;
+  --accent:#F5B52A; --accent-ink:#9A5B00;
+  --law:#B4232A; --law-bg:#FBE6E6; --code:#9A5B00; --code-bg:#FCEFD4; --good:#2E7D4F; --good-bg:#E2F1E7;
+  --paper:#FFFFFF; --ink:#16323A; --rule:#9FB0AD;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0F2329; --surface:#16323A; --fg:#E8EFEC; --muted:#A9BCBF; --line:#2C4A52; --soft:#1D3C44;
+  --accent:#F5B52A; --accent-ink:#F5B52A;
+  --law:#FF8A8A; --law-bg:#3A1F22; --code:#F5B52A; --code-bg:#3A3018; --good:#7FD3A0; --good-bg:#18382A;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0F2329; --surface:#16323A; --fg:#E8EFEC; --muted:#A9BCBF; --line:#2C4A52; --soft:#1D3C44;
+  --accent:#F5B52A; --accent-ink:#F5B52A;
+  --law:#FF8A8A; --law-bg:#3A1F22; --code:#F5B52A; --code-bg:#3A3018; --good:#7FD3A0; --good-bg:#18382A;
+  color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px;padding-block:36px 80px}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.01em;line-height:.95;margin:0;text-wrap:balance}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
+header.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end;padding-bottom:28px;border-bottom:3px solid var(--fg)}
+header.top h1{font-size:clamp(44px,7vw,84px);margin-top:10px}
+header.top p{color:var(--muted);max-width:60ch;margin:14px 0 0}
+.legend{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.legend div{display:flex;gap:10px;align-items:baseline}
+.cat{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.cat.law{background:var(--law-bg);color:var(--law)} .cat.code{background:var(--code-bg);color:var(--code)} .cat.good{background:var(--good-bg);color:var(--good)}
+.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.filters .lbl{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:4px;text-transform:uppercase;letter-spacing:.08em}
+.chip{font:500 14px var(--body);color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.chip b{font-family:var(--mono);font-weight:600;font-size:12px;color:var(--muted);margin-left:4px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip[aria-pressed="true"] b{color:var(--accent)}
+.chip:focus-visible,.toc a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 24px;margin:26px 0 8px;font-size:15px}
+.toc a{color:var(--fg);text-decoration:none;display:flex;gap:8px;padding:3px 0;border-bottom:1px dotted var(--line)}
+.toc a span{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:2.2em}
+section.group{margin-top:56px}
+section.group>h2{font-size:clamp(30px,4vw,44px);display:flex;gap:14px;align-items:baseline}
+section.group>h2 small{font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:.06em}
+section.group>p{color:var(--muted);margin:6px 0 0;max-width:70ch}
+article.form{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;padding-block:32px;border-top:1px solid var(--line);margin-top:24px}
+.meta h3{font-size:30px}
+.meta .num{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:16px 0 0;font-size:14px}
+.facts dt{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding-top:3px}
+.facts dd{margin:0}
+.why{font-size:14.5px;color:var(--muted);margin:14px 0 0}
+.sheetbox{min-width:0;overflow-x:auto;border-radius:6px;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(10,30,35,.45)}
+.sheet{background:var(--paper);color:var(--ink);width:1000px;padding:26px 30px 22px;font-family:var(--body);font-size:12px}
+.sheet .sh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2.5px solid var(--ink);padding-bottom:8px}
+.sheet .sh-title{font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase;line-height:1}
+.sheet .sh-sub{font-size:11px;margin-top:4px;color:#3D5257}
+.sheet .brand{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.sheet .brand i{display:inline-block;width:12px;height:12px;background:var(--accent);border:2px solid var(--ink)}
+.sheet .fields{display:flex;flex-wrap:wrap;gap:6px 22px;margin:10px 0 10px}
+.sheet .field{display:flex;gap:6px;align-items:flex-end;font-size:11px;font-weight:600}
+.sheet .field span{display:inline-block;border-bottom:1px solid var(--ink);height:15px}
+.sheet table{border-collapse:collapse;width:100%;table-layout:fixed}
+.sheet th{font-size:9.5px;font-weight:600;line-height:1.15;text-align:left;vertical-align:bottom;padding:4px 4px;border:1px solid var(--ink);background:#E9EFED}
+.sheet th.c{text-align:center}
+.sheet td{border:1px solid var(--rule);height:24px;padding:2px 5px;font-size:10.5px;line-height:1.15}
+.sheet td.item{font-weight:500}
+.sheet tr.sum td{background:#F3F6F5}
+.sheet .sh-foot{display:flex;justify-content:space-between;gap:20px;margin-top:10px;font-size:10px;color:#3D5257}
+.sheet .legendline{font-size:10px;color:#3D5257;margin-top:6px}
+.empty{color:var(--muted);padding:30px 0}
+#cover{display:none}
+.cover{background:#fff;color:#16323A;font-family:var(--body);font-size:12px}
+.cover h1{font-size:40px;margin:0 0 4px}
+.cover .sub{font-size:13px;color:#3D5257;margin:0 0 14px}
+.cover table{border-collapse:collapse;width:100%}
+.cover th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;text-align:left;border-bottom:2px solid #16323A;padding:4px 6px}
+.cover tr{break-inside:avoid}
+.cover td{border-bottom:1px solid #C9D3CF;padding:5px 6px;vertical-align:top;font-size:11px;line-height:1.3}
+.cover .note{font-size:11px;color:#3D5257;margin-top:10px}
+@media (max-width:860px){
+  header.top{grid-template-columns:minmax(0,1fr)}
+  article.form{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+  @page{size:letter landscape;margin:.35in}
+  body{background:#fff}
+  .wrap{padding:0;max-width:none}
+  header.top,.filters,.toc,section.group>h2,section.group>p,.meta{display:none!important}
+  #cover{display:block;break-after:page;page-break-after:always}
+  section.group,article.form{margin:0;padding:0;border:0;display:block}
+  .sheetbox{box-shadow:none;overflow:visible;border-radius:0}
+  .sheet{width:auto;padding:0;break-after:page;page-break-after:always}
+  .sheet th,.sheet tr.sum td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet td{height:27px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">BuildKeep · Draft for review</div>
+      <h1>Log forms</h1>
+      <p>Printable logs for the checks buildings are expected to keep on paper or on file. Pick a building type to see only what applies to it. Each form says how often it's done, who does it, and why inspectors or insurers ask for it.</p>
+    </div>
+    <div class="legend">
+      <div><span class="cat law">Law</span><span>A federal or state rule requires this record.</span></div>
+      <div><span class="cat code">Code</span><span>The fire, health or pool code your city or county adopts calls for it.</span></div>
+      <div><span class="cat good">Good practice</span><span>Not required, but insurers, owners and manufacturers expect it.</span></div>
+      <div style="color:var(--muted)">Rules vary by state and city. Confirm frequencies with your fire marshal and health department.</div>
+    </div>
+  </header>
+
+  <nav class="filters" id="filters" aria-label="Building type"></nav>
+  <nav class="toc" id="toc" aria-label="Forms on this page"></nav>
+  <div id="cover"></div>
+  <main id="list"></main>
+</div>
+
+<script>
+const TYPES = [
+  ["hotel","Hotel"],["apartment","Apartment building"],["office","Office"],["retail","Retail"],["restaurant","Restaurant"],
+  ["school","School"],["hospital","Hospital / clinic"],["warehouse","Warehouse"],["manufacturing","Manufacturing"],
+  ["gas-station","Gas station"],["worship","Place of worship"],["home","Home"],["apartment-unit","Apartment / condo unit"],["other","Other"]
+];
+const ALLC = ["hotel","apartment","office","retail","restaurant","school","hospital","warehouse","manufacturing","gas-station","worship","other"];
+const TNAME = Object.fromEntries(TYPES);
+const DAYS = Array.from({length:31},(_,i)=>String(i+1)+":d");
+const WEEKS = ["Wk 1:w","Wk 2:w","Wk 3:w","Wk 4:w","Wk 5:w"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map(m=>m+":mo");
+
+const GROUPS = [
+  ["every","Every building","The core records for any commercial building, whatever it is."],
+  ["systems","Building systems","Use these when the building has the system. Skip the ones it doesn't have."],
+  ["pool","Pools and spas","For any property with a pool, spa or hot tub open to guests, tenants or members."],
+  ["food","Kitchens and food","For buildings with a commercial kitchen, breakfast area, cafeteria or food sales."],
+  ["industrial","Warehouses and plants","For forklifts, racking and loading docks."],
+  ["special","Schools, healthcare and fuel","Records that only certain kinds of buildings are required to keep."],
+  ["residential","Lodging and residential","Room-by-room and unit-by-unit checks for hotels, apartments and homes."]
+];
+
+/* cols: "Header:width" where width is xs (check box), s, m, l, d (day), w (week), mo (month). items: pre-printed first column. */
+const FORMS = [
+{ id:"extinguisher", g:"every", title:"Fire extinguisher monthly inspection", cat:"code", freq:"Monthly", who:"In-house", types:ALLC,
+  why:"NFPA 10, which the fire code adopts, calls for a quick visual check of every extinguisher at least every 30 days. Initial and date the tag on each unit too. This sheet is the building-wide record. The yearly service and the 6-year and 12-year work are done by a licensed company.",
+  fields:["Property:200","Month / year:110","Checked by:120"],
+  cols:["Ext. #:s","Location:l","Type (ABC, K, CO2):s","Size (lb):s","In place, visible:xs","Not blocked:xs","Gauge in green:xs","Pin and seal intact:xs","No damage:xs","Tag dated and initialed:xs","Initials:s","Notes:l"], rows:16,
+  legend:"Mark each box ✓ for OK or ✗ for a problem. Write what was done under Notes. CO2 units have no gauge: write N/A." },
+
+{ id:"emergency-lights", g:"every", title:"Emergency and exit light tests", cat:"code", freq:"Monthly, plus once a year for 90 minutes", who:"In-house", types:ALLC,
+  why:"NFPA 101 and the fire code require a 30-second test of every battery emergency light and exit sign each month, with written records. NFPA 101 also calls for a 90-minute test on battery once a year; some local fire codes accept a shorter one. Hold the test button for the monthly test. For the yearly test, turn off the circuit that feeds them.",
+  fields:["Property:200","Year:70"],
+  cols:["Fixture #:s","Location:l","Type (exit, emergency, combo):m",...MONTHS,"90-min test date:s","Initials:s"], rows:16,
+  legend:"Initial the month when the fixture lit for 30 seconds on battery with heads aimed. Circle the initials if it failed, and note the repair on the back." },
+
+{ id:"fire-doors", g:"every", title:"Fire door yearly inspection", cat:"code", freq:"Yearly", who:"In-house or contractor", types:ALLC, cond:"Fire-rated doors: stairwells, corridors, mechanical and storage rooms. Look for the rating label on the hinge edge or frame.",
+  why:"NFPA 80 requires every fire-rated door to be inspected and tested once a year by someone who knows the rules, with a written record kept for the fire marshal. Most failures are simple: wedged open, a closer that doesn't latch, or holes from removed hardware.",
+  fields:["Property:200","Inspection date:110","Inspected by:140"],
+  cols:["Door #:s","Location:l","Rating label legible:xs","Closes and latches by itself:xs","No wedges or hold-opens:xs","Gaps even (about 1/8 in. at frame):xs","Hinges, closer, hardware OK:xs","No holes or damage:xs","Pass / fail:s","Repair needed:l","Fixed (date):s"], rows:16 },
+
+{ id:"filters", g:"every", title:"HVAC filter change log", cat:"good", freq:"Each change", who:"In-house", types:[...ALLC,"home"],
+  why:"Filters are the most common PM task and the first thing a service company or warranty claim asks about. A dated log shows each unit's filter was kept up and how dirty they get, so you can tighten or stretch the schedule.",
+  fields:["Property:200","Sheet #:60"],
+  cols:["Date:s","Unit / location:l","Filter size:m","Qty:xs","MERV:xs","Old filter (light, medium, heavy):m","Coil and drain looked at:xs","Initials:s","Notes:l"], rows:18 },
+
+{ id:"rounds", g:"every", title:"Daily building walk", cat:"good", freq:"Daily", who:"In-house", types:ALLC,
+  why:"A short walk at the start of each shift catches leaks, burned-out lights and blocked exits before a guest, tenant or inspector does. Insurers ask for it after a loss to show the building was watched.",
+  fields:["Property:200","Month / year:110"],
+  items:["Outside lights working","Parking lot and walks clear (ice, trash, hazards)","Doors lock and close; panic bars work","Exit routes and exit doors clear","Mechanical rooms: no leaks, smells or odd noise","Boiler and water heaters running normally","Fire alarm panel normal (no trouble light)","Sprinkler riser gauges normal","Restrooms: no leaks, fixtures work","Roof drains and gutters clear (after rain)","Dumpster area clean, lids shut","Initials"],
+  cols:["Check:item",...DAYS], legend:"✓ = OK. ✗ = problem, with a note or work order on the back. Leave blank on days off." },
+
+{ id:"contractor", g:"every", title:"Contractor inspection and service record", cat:"code", freq:"Each visit", who:"Contractor", types:[...ALLC,"home"],
+  why:"Many required inspections are done by licensed companies: fire alarm, sprinklers, extinguisher service, backflow preventers, elevators, kitchen hood suppression, boilers and generators. Keep one running list so you can show every report and every deficiency that was fixed.",
+  fields:["Property:200","Sheet #:60"],
+  cols:["Date:s","System or equipment:m","Company:m","Technician:s","What was done:l","Result (pass / deficiencies):s","Deficiencies to fix:l","Fixed on:s","Report on file:xs","Next due:s"], rows:16 },
+
+{ id:"roof", g:"every", title:"Roof inspection", cat:"good", freq:"Spring, fall and after big storms", who:"In-house", types:ALLC,
+  why:"Most roof warranties require inspections twice a year and after storms, and insurers ask for proof of upkeep on a leak or hail claim. Take photos and note them by section.",
+  fields:["Property:200","Date:90","Inspected by:120","Weather since last check:200"],
+  cols:["Roof section:m","Membrane or shingles OK:xs","Seams and flashing OK:xs","Drains, scuppers, gutters clear:xs","No standing water 48 h after rain:xs","Rooftop unit panels secure:xs","Pipes and curbs sealed:xs","Debris removed:xs","Photos taken:xs","Notes and repairs needed:l"], rows:12 },
+
+{ id:"hot-water", g:"every", title:"Hot water temperature log", cat:"good", freq:"Monthly", who:"In-house", types:["hotel","apartment","office","school","hospital","worship","manufacturing","other"], cond:"Buildings with a central water heater, boiler or recirculating hot water loop.",
+  why:"Legionella grows in lukewarm water. CDC guidance is to store hot water at 140°F or hotter, keep circulating hot water above 120°F, and keep cold water below 77°F. Mixing valves keep taps from scalding. This log is also the core of a water management program.",
+  fields:["Property:200","Thermometer used:140"],
+  cols:["Date:s","Heater / tank:m","Setpoint °F:s","Tank outlet °F:s","Return line °F:s","Farthest hot tap °F:s","Cold tap °F:s","Mixing valve OK:xs","Initials:s","Action taken:l"], rows:16 },
+
+{ id:"sprinkler", g:"systems", title:"Fire sprinkler monthly check", cat:"code", freq:"Monthly (valves weekly if only sealed)", who:"In-house", types:ALLC, cond:"Buildings with a fire sprinkler system.",
+  why:"NFPA 25 has the owner look at gauges monthly, check control valves weekly if they are only sealed (monthly if locked or alarmed), and keep valve rooms at 40°F or warmer. Your sprinkler contractor does the quarterly and yearly inspections; log those on the contractor record.",
+  fields:["Property:200","Year:70"],
+  cols:["Date:s","Riser / zone:m","System psi:s","Supply psi:s","Control valves open and sealed or locked:xs","No leaks or corrosion:xs","Valve room 40°F or warmer:xs","Spare heads and wrench in cabinet:xs","Fire dept. connection capped and clear:xs","Initials:s","Notes:l"], rows:16 },
+
+{ id:"fire-pump", g:"systems", title:"Fire pump run test", cat:"code", freq:"Weekly or monthly", who:"In-house", types:["hotel","apartment","office","school","hospital","warehouse","manufacturing","retail","other"], cond:"Buildings with a fire pump.",
+  why:"NFPA 25 calls for a no-flow run of diesel fire pumps every week for 30 minutes, and of electric pumps for 10 minutes, weekly or monthly depending on the pump. Record pressures each time so a slow decline gets caught.",
+  fields:["Property:200","Pump (electric / diesel):130","Rated psi:70"],
+  cols:["Date:s","Run time (min):s","Suction psi:s","Discharge psi:s","Packing drips, not streams:xs","Pump room heat OK:xs","Controller normal, no alarms:xs","Diesel: fuel level:s","Diesel: oil and coolant OK:xs","Diesel: battery volts:s","Initials:s","Notes:l"], rows:16 },
+
+{ id:"generator", g:"systems", title:"Generator weekly check and monthly run", cat:"code", freq:"Weekly look, monthly run", who:"In-house", types:ALLC, cond:"Buildings with an emergency or standby generator.",
+  why:"NFPA 110 calls for a weekly inspection of emergency generators and a monthly run under load for at least 30 minutes (diesel units at 30% of nameplate or more). Small standby units follow the manufacturer's exercise schedule. The yearly service is on the contractor record.",
+  fields:["Property:200","Generator (make, kW):170","Year:70"],
+  cols:["Date:s","Weekly or monthly run:s","Hour meter:s","Fuel level:s","Oil level OK:xs","Coolant level OK:xs","Battery volts:s","Block heater warm:xs","No leaks:xs","Run time (min):s","Load (% or kW):s","Transfer switch moved and returned:xs","Initials:s"], rows:16 },
+
+{ id:"boiler", g:"systems", title:"Boiler daily log", cat:"good", freq:"Daily while running", who:"In-house", types:ALLC, cond:"Buildings with a boiler. Most states also require a certificate from a state or insurance boiler inspector.",
+  why:"Daily readings show the boiler inspector it is watched, and they catch a failing burner or water leak early. Test the low-water cutoff on the schedule the manufacturer gives, often weekly for steam boilers.",
+  fields:["Property:200","Boiler #:70","Month / year:110"],
+  cols:["Date:s","Time:s","Pressure psi:s","Water temp °F:s","Water level in glass OK (steam):xs","Low-water cutoff tested:xs","Flame looks right:xs","Stack temp °F:s","Makeup water meter:s","Blowdown done:xs","Initials:s","Notes:l"], rows:18 },
+
+{ id:"elevator", g:"systems", title:"Elevator monthly check", cat:"good", freq:"Monthly", who:"In-house", types:["hotel","apartment","office","school","hospital","warehouse","manufacturing","retail","worship","other"], cond:"Buildings with elevators. The state inspection and the service company's visits go on the contractor record.",
+  why:"The car's emergency phone is the most common failure on a state elevator inspection. A monthly ride and look catches that, plus doors that don't reopen and cars that stop out of level, before someone gets hurt.",
+  fields:["Property:200","Year:70"],
+  cols:["Date:s","Car #:xs","Emergency phone calls out:xs","Car lights and fan work:xs","Doors reopen when blocked:xs","Stops level, no trip edge:xs","Fire service key in place:xs","Pit dry and clean:xs","Machine room locked and clear:xs","State certificate current:xs","Initials:s","Notes:l"], rows:16 },
+
+{ id:"eyewash", g:"systems", title:"Eyewash station weekly test", cat:"law", freq:"Weekly", who:"In-house", types:ALLC, cond:"Wherever corrosive chemicals are used: pool chemicals, laundry and dish chemicals, battery charging.",
+  why:"OSHA requires an eyewash where people handle corrosive chemicals. ANSI Z358.1, the standard OSHA points to, calls for running each plumbed station weekly to flush the line and prove it works.",
+  fields:["Property:200","Month / year:110"],
+  cols:["Station #:s","Location:l",...WEEKS.map(w=>w.replace(":w",":s")),"Notes:l"], rows:12,
+  legend:"Initial each week after running the station until the water runs clear: caps pop off, both streams flow, area clear, water lukewarm." },
+
+{ id:"compressor", g:"systems", title:"Air compressor daily log", cat:"good", freq:"Daily", who:"In-house", types:["manufacturing","warehouse","gas-station","other"], cond:"Shops and plants with a compressed air system.",
+  why:"Draining the tank daily keeps water out of tools and lines and slows rust inside the tank. The readings show a leak or a worn pump before it fails.",
+  fields:["Property:200","Compressor:120","Month / year:110"],
+  cols:["Date:s","Hour meter:s","Discharge psi:s","Oil level OK:xs","Tank drained:xs","Dryer working:xs","Air leaks heard:xs","Belt and guard OK:xs","Initials:s","Notes:l"], rows:18 },
+
+{ id:"dryers", g:"systems", title:"Dryer lint and vent cleaning", cat:"good", freq:"Monthly, ducts yearly", who:"In-house", types:["hotel","apartment","hospital","other"], cond:"Commercial or shared laundry dryers.",
+  why:"Lint buildup is a leading cause of laundry room fires. Staff clean the screen every load; maintenance cleans the lint compartment and checks the duct and outside damper.",
+  fields:["Property:200","Year:70"],
+  cols:["Date:s","Dryer #:s","Lint compartment vacuumed:xs","Duct cleaned (yearly):xs","Outside damper opens freely:xs","Burner or element area clean:xs","Initials:s","Notes:l"], rows:18 },
+
+{ id:"pool-chem", g:"pool", title:"Pool and spa water log", cat:"code", freq:"Daily, often several times a day", who:"In-house", types:["hotel","apartment","school","other"], cond:"Properties with a pool, spa or hot tub.",
+  why:"Your state or county health code sets the ranges and how often to test; many require a test before opening and again during the day. As a guide, the CDC's Model Aquatic Health Code calls for free chlorine of at least 1 ppm in pools (2 ppm with stabilizer), pH of 7.2 to 7.8, and spas no hotter than 104°F. Most codes want at least 3 ppm in spas.",
+  fields:["Pool or spa:150","Gallons:80","Month / year:110","Test kit:110"],
+  cols:["Date:s","Time:s","Free chlorine ppm:s","Combined chlorine ppm:s","pH:s","Total alkalinity:s","Stabilizer (CYA):s","Water °F:s","Main drain visible:xs","Flow (gpm):s","Filter psi:s","Chemicals added (type, amount):l","Initials:s"], rows:18 },
+
+{ id:"pool-safety", g:"pool", title:"Pool daily opening check", cat:"code", freq:"Daily before opening", who:"In-house", types:["hotel","apartment","school","other"], cond:"Properties with a pool, spa or hot tub.",
+  why:"Health inspectors write up gates, missing safety equipment and loose drain covers more than anything else. The federal Virginia Graeme Baker Act requires anti-entrapment drain covers on public pools and spas.",
+  fields:["Pool or spa:150","Month / year:110"],
+  items:["Gate closes and latches by itself","Fence intact, nothing to climb on","Drain covers in place and tight","Ring buoy and reaching pole present","Emergency phone works","Rules and no-lifeguard signs posted","Depth markers visible","Deck clear, no trip hazards","Chemical room locked, chemicals stored apart","First-aid kit stocked","Pool lights work","Initials"],
+  cols:["Check:item",...DAYS], legend:"✓ = OK. ✗ = problem. Close the pool if a drain cover is missing or loose, or the water is too cloudy to see the main drain." },
+
+{ id:"cold-temps", g:"food", title:"Cooler and freezer temperatures", cat:"code", freq:"Twice a day", who:"Kitchen staff or in-house", types:["restaurant","hotel","hospital","school","gas-station","retail","worship","other"], cond:"Walk-in and reach-in coolers or freezers holding food.",
+  why:"The FDA Food Code, which most health departments adopt, requires cold food to be held at 41°F or colder. A twice-daily log lets you prove it to the inspector and spot a failing unit before the food is lost.",
+  fields:["Property:200","Unit(s):160","Month / year:110"],
+  cols:["Date:s","AM time:s","Cooler °F:s","Freezer °F:s","PM time:s","Cooler °F:s","Freezer °F:s","Door gaskets and closers OK:xs","Corrective action:l","Initials:s"], rows:18 },
+
+{ id:"dish", g:"food", title:"Dish machine temperature and sanitizer", cat:"code", freq:"Each shift", who:"Kitchen staff or in-house", types:["restaurant","hotel","hospital","school","worship","other"], cond:"Commercial dish machines.",
+  why:"The Food Code requires the final rinse to reach sanitizing temperature (180°F at the manifold on most hot-water machines) or the sanitizer to test at the label strength on chemical machines (50 to 100 ppm for chlorine). Check the data plate for your machine's numbers.",
+  fields:["Property:200","Machine:120","Hot water or chemical:130"],
+  cols:["Date:s","Time:s","Wash °F:s","Final rinse °F:s","Sanitizer ppm:s","Test strips in date:xs","Corrective action:l","Initials:s"], rows:18 },
+
+{ id:"ice", g:"food", title:"Ice machine cleaning", cat:"code", freq:"Every 6 months or as the maker says", who:"In-house", types:["restaurant","hotel","hospital","school","gas-station","office","other"],
+  why:"Ice is food under the Food Code, and machines must be cleaned and sanitized on the manufacturer's schedule, usually every 6 months and more often in hot or dusty spots. Slime and scale are common inspection findings.",
+  fields:["Property:200","Year:70"],
+  cols:["Date:s","Machine # / location:m","Descaled:xs","Sanitized:xs","Air filter cleaned:xs","Condenser coil cleaned:xs","Water filter changed:xs","Bin and scoop cleaned:xs","Initials:s","Notes:l"], rows:16 },
+
+{ id:"grease", g:"food", title:"Grease trap service log", cat:"code", freq:"As your city requires", who:"Contractor", types:["restaurant","hotel","hospital","school","gas-station","other"], cond:"Kitchens with a grease trap or interceptor.",
+  why:"City sewer rules usually set a pump-out schedule (often when grease and solids fill 25% of the trap) and require you to keep the hauler's manifests on site. Backups and sewer fines start here.",
+  fields:["Property:200","Trap location:150","Size (gal):70"],
+  cols:["Date:s","Company:m","Gallons removed:s","How full before (%):s","Manifest #:s","Baffles and lid OK:xs","Next due:s","Initials:s","Notes:l"], rows:16 },
+
+{ id:"hood", g:"food", title:"Kitchen hood and suppression monthly check", cat:"code", freq:"Monthly", who:"In-house", types:["restaurant","hotel","hospital","school","worship","gas-station","other"], cond:"Commercial cooking with a hood and fire suppression system.",
+  why:"NFPA 17A asks the owner to look over the hood suppression system monthly; a licensed company services it every 6 months. NFPA 96 sets hood and duct cleaning from monthly to yearly depending on how much you cook.",
+  fields:["Property:200","Year:70"],
+  items:["Nozzle caps in place","Pull station clear, pin and seal intact","Gauge or cartridge OK","Service tag less than 6 months old","Hood filters in place and clean","Hood cleaning sticker current","K-class extinguisher in place","Gas shutoff resets","Initials"],
+  cols:["Check:item",...MONTHS], legend:"✓ = OK. ✗ = problem. Call the suppression company for anything on the system itself." },
+
+{ id:"pest", g:"food", title:"Pest control service log", cat:"good", freq:"Each visit", who:"Contractor", types:["restaurant","hotel","hospital","school","apartment","retail","warehouse","gas-station","other"],
+  why:"Health inspectors and hotel brand inspectors ask for pest service records. Logging what was seen and what the tech recommended shows you followed up on sealing and cleanup.",
+  fields:["Property:200","Company:150"],
+  cols:["Date:s","Technician:s","Areas serviced:l","Pests seen:m","Products used:m","Traps and stations checked:xs","Recommendations:l","Done on:s","Initials:s"], rows:16 },
+
+{ id:"forklift", g:"industrial", title:"Forklift daily pre-shift check", cat:"law", freq:"Daily, or each shift", who:"Operator", types:["warehouse","manufacturing","retail"], cond:"Any powered industrial truck.",
+  why:"OSHA 29 CFR 1910.178 requires each forklift to be examined before it is placed in service, at least daily, and taken out of service if it has a defect. A signed checklist is the usual proof.",
+  fields:["Truck #:80","Month / year:110"],
+  items:["Forks and chains: no cracks or bends","Mast and hoses: no leaks","Tires and wheels","Horn","Lights and backup alarm","Brakes and parking brake","Steering","Seat belt","Fluids, or battery charge and cables","LP tank secure, no leak smell","Data plate legible","Operator initials"],
+  cols:["Check:item",...DAYS], legend:"✓ = OK. ✗ = defect: tag the truck out of service and tell a supervisor." },
+
+{ id:"racks", g:"industrial", title:"Storage rack inspection", cat:"good", freq:"Monthly", who:"In-house", types:["warehouse","manufacturing","retail"], cond:"Pallet racking.",
+  why:"ANSI MH16.1 recommends regular rack inspections. Most rack collapses start with a forklift dent in an upright that nobody wrote down.",
+  fields:["Property:200","Date:90","Inspected by:120"],
+  cols:["Aisle / bay:s","Uprights straight, not dented:xs","Beams seated, locks in:xs","No bent beams:xs","Anchors tight:xs","Load signs posted:xs","Not overloaded:xs","Damage (green, amber, red):s","Unloaded and tagged if red:xs","Notes:l"], rows:18,
+  legend:"Green = OK. Amber = fix soon, watch it. Red = unload now and tag it out until repaired." },
+
+{ id:"docks", g:"industrial", title:"Dock door and leveler check", cat:"good", freq:"Monthly", who:"In-house", types:["warehouse","manufacturing","retail"], cond:"Loading docks.",
+  why:"Door and leveler failures stop shipping and injure people. A monthly look at safety eyes, hydraulics and bumpers is cheap compared with a door taken out by a trailer.",
+  fields:["Property:200","Year:70"],
+  cols:["Date:s","Door #:s","Door opens and closes, no damage:xs","Safety eyes reverse door:xs","Leveler lip and hinge OK:xs","Hydraulics, no leaks:xs","Bumpers intact:xs","Truck restraint works:xs","Dock light works:xs","Seal or shelter OK:xs","Initials:s","Notes:l"], rows:16 },
+
+{ id:"ust", g:"special", title:"Fuel tank monthly walk-through", cat:"law", freq:"Every 30 days, plus yearly", who:"In-house", types:["gas-station"], cond:"Underground fuel storage tanks.",
+  why:"Federal UST rules (40 CFR 280) require a walk-through every 30 days of spill prevention and release detection equipment, a yearly check of containment sumps and hand-held detectors, and records kept at least 1 year. Your state may be stricter.",
+  fields:["Facility:200","Facility ID:100","Year:70"],
+  cols:["Date:s","Tank # / product:m","Spill bucket clean, dry, undamaged:xs","Fill cap tight:xs","Release detection: no alarms:xs","Tank gauge test passed:xs","Monthly report printed and filed:xs","Sumps checked (yearly):xs","Initials:s","Notes:l"], rows:16 },
+
+{ id:"playground", g:"special", title:"Playground inspection", cat:"good", freq:"Weekly", who:"In-house", types:["school","apartment","worship","other"], cond:"Outdoor play equipment.",
+  why:"The CPSC Public Playground Safety Handbook recommends regular inspections. Falls onto packed surfacing cause most playground injuries, so loose fill depth is the first thing to check.",
+  fields:["Property:200","Month / year:110"],
+  items:["Loose fill raked, at full depth under equipment","No broken parts or missing hardware","No sharp edges, splinters or rust","No openings that could trap a head","S-hooks closed","Swing chains and seats OK","Slides clear","No trip hazards (footings, roots, rocks)","Fence and gates OK","Trash and glass picked up","Initials"],
+  cols:["Check:item",...WEEKS], legend:"✓ = OK. ✗ = problem. Tape off any piece of equipment that isn't safe until it is fixed." },
+
+{ id:"ahera", g:"special", title:"Asbestos 6-month surveillance", cat:"law", freq:"Every 6 months", who:"In-house (trained)", types:["school"], cond:"K-12 schools with asbestos-containing materials in their management plan.",
+  why:"The federal AHERA rule (40 CFR 763.92) requires schools to visually check all known asbestos materials every 6 months and add the record to the management plan.",
+  fields:["School:200","Date:90","Inspected by:140"],
+  cols:["Building / room:m","Material:m","Where in room:m","Condition (good, damaged, significantly damaged):m","Changed since last check:xs","Action taken:l","Initials:s"], rows:16 },
+
+{ id:"water-mgmt", g:"special", title:"Water management monitoring", cat:"law", freq:"As your plan sets", who:"In-house", types:["hospital","other"], cond:"Hospitals, nursing homes and other CMS-certified facilities. Also a good idea for large hotels.",
+  why:"CMS requires hospitals and nursing homes to have a water management program to control Legionella, built on ASHRAE 188. This log records the control points and limits your program names.",
+  fields:["Facility:200","Month / year:110"],
+  cols:["Date:s","Control point / location:l","Hot °F:s","Cold °F:s","Disinfectant ppm:s","Flushed (min):s","Within limits:xs","Corrective action:l","Initials:s"], rows:18 },
+
+{ id:"room-pm", g:"residential", title:"Guest room PM checklist", cat:"good", freq:"Each room, every 3 months", who:"In-house", types:["hotel"],
+  why:"Brand standards and quality inspections expect a room-by-room PM program. One sheet per room, kept by room number, shows what was fixed and when.",
+  fields:["Room #:70","Date:90","Tech:110","Work orders written:150"],
+  items:["PTAC or unit: filter, coil, drain, heats and cools","Smoke alarm tested","CO alarm tested (if fuel-burning appliance)","Entry door closes and latches by itself","Deadbolt, latch, viewer, security bar","Connecting door locks","Windows lock","Toilet: no leaks or running","Faucets and shower: no drips, flow good","Caulk and grout","Drains clear","GFCI trips and resets","Lamps, switches, outlets","TV and remote","Furniture tight, no sharp edges","Curtains and rods","Walls and ceiling: no stains or damage","Sprinkler head clear, not painted","Evacuation map on door"],
+  cols:["Check:item","OK:xs","Fixed:xs","Work order:xs","Notes:l"] },
+
+{ id:"smoke-co", g:"residential", title:"Smoke and CO alarm test", cat:"code", freq:"Monthly", who:"In-house", types:["hotel","apartment","other"], cond:"Battery or hard-wired alarms in guest rooms or units (not alarms tied to a fire alarm panel).",
+  why:"NFPA 72 and most lodging rules call for monthly tests of room smoke alarms, and many states write that into law for hotels. Replace smoke alarms 10 years after the date on the back; CO alarms when the maker says, usually 7 to 10 years.",
+  fields:["Property:200","Month / year:110","Tested by:120"],
+  cols:["Room / unit:s","Smoke alarm sounds:xs","CO alarm sounds:xs","Battery changed:xs","Smoke alarm made (year):s","CO alarm made (year):s","Replaced:xs","Initials:s","Notes:l"], rows:18 },
+
+{ id:"turnover", g:"residential", title:"Apartment turnover inspection", cat:"good", freq:"Each move-out", who:"In-house", types:["apartment"],
+  why:"A turnover checklist makes sure life-safety items are checked before every new tenant and gives you a dated record if a deposit or injury is ever disputed.",
+  fields:["Unit #:70","Move-out:90","Move-in:90","Inspected by:120"],
+  items:["Smoke alarms tested and dated","CO alarm tested (if gas)","GFCIs trip and reset","Water heater: no leaks, relief valve pipe OK","HVAC filter changed","Faucets and toilets: no leaks","Under sinks dry","Appliances work","Windows lock, screens OK","Entry door: deadbolt, viewer, closer","Dryer vent clean","Walls, floors, ceilings","Locks rekeyed"],
+  cols:["Check:item","OK:xs","Fixed:xs","Needs work:xs","Notes:l"] },
+
+{ id:"home", g:"residential", title:"Home maintenance checklist", cat:"good", freq:"Monthly and seasonal", who:"Homeowner or renter", types:["home","apartment-unit"],
+  why:"A year of home upkeep on one page. Do what applies to your home and skip the rest. Seasonal items only need a check in the month you do them.",
+  fields:["Home:200","Year:70"],
+  items:["Test smoke and CO alarms (monthly)","Check or change HVAC filter","Test GFCI outlets","Run water in unused sinks and tubs","Look under sinks and around water heater","Clean range hood filter","Clean dryer lint housing, check outside vent","Clean gutters (spring and fall)","AC tune-up (spring), heat tune-up (fall)","Flush water heater (yearly)","Check fire extinguisher gauge","Test sump pump (pour water in pit)","Check caulk at tub, shower, windows","Shut off and drain outside faucets (fall)"],
+  cols:["Task:item",...MONTHS], legend:"Initial the month you did it." }
+];
+
+const CATNAME = {law:"Law", code:"Code", good:"Good practice"};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const W = {xs:44, s:70, m:120, l:0, d:22, w:70, mo:42, item:0};
+
+function sheet(f){
+  const cols = f.cols.map(c => { const i = c.lastIndexOf(":"); return {h:c.slice(0,i), w:c.slice(i+1)}; });
+  const fixed = cols.filter(c => W[c.w]).reduce((a,c) => a + W[c.w], 0);
+  const flex = cols.filter(c => !W[c.w]);
+  const left = Math.max(940 - fixed, 120);
+  const itemW = cols[0].w === "item" ? Math.min(left, 260) : 0;
+  const per = flex.length ? (left - itemW) / Math.max(1, flex.filter(c => c.w !== "item").length) : 0;
+  const colgroup = cols.map(c => `<col style="width:${c.w === "item" ? itemW : W[c.w] || Math.max(per, 80)}px">`).join("");
+  const head = cols.map(c => `<th class="${["xs","d","mo","w"].includes(c.w) ? "c" : ""}">${esc(c.h)}</th>`).join("");
+  let body = "";
+  if(f.items) body = f.items.map((it, i) => `<tr class="${i === f.items.length - 1 && /initial/i.test(it) ? "sum" : ""}"><td class="item">${esc(it)}</td>${cols.slice(1).map(() => "<td></td>").join("")}</tr>`).join("");
+  else body = Array.from({length:f.rows}, () => `<tr>${cols.map(() => "<td></td>").join("")}</tr>`).join("");
+  const fields = (f.fields || []).map(x => { const [n, w] = x.split(":"); return `<div class="field">${esc(n)} <span style="width:${w}px"></span></div>`; }).join("");
+  return `<div class="sheet">
+    <div class="sh-top"><div><div class="sh-title">${esc(f.title)}</div><div class="sh-sub">${esc(f.freq)} · ${esc(f.who)} · ${CATNAME[f.cat]}</div></div><div class="brand"><i></i>BuildKeep</div></div>
+    <div class="fields">${fields}</div>
+    <table><colgroup>${colgroup}</colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
+    ${f.legend ? `<div class="legendline">${esc(f.legend)}</div>` : ""}
+    <div class="sh-foot"><span>Reviewed by (manager) ____________________ Date __________</span><span>Page ____ of ____</span></div>
+  </div>`;
+}
+
+let current = "all";
+try { const v = localStorage.getItem("bk-logforms-type"); if(v && (v === "all" || TNAME[v])) current = v; } catch(e) {}
+
+function render(){
+  const show = f => current === "all" || f.types.includes(current);
+  const counts = Object.fromEntries(TYPES.map(([id]) => [id, FORMS.filter(f => f.types.includes(id)).length]));
+  document.getElementById("filters").innerHTML = `<span class="lbl">Building</span>` +
+    [["all","All forms"], ...TYPES].map(([id, name]) => `<button class="chip" type="button" data-t="${id}" aria-pressed="${current === id}">${esc(name)}<b>${id === "all" ? FORMS.length : counts[id]}</b></button>`).join("");
+  const visible = FORMS.filter(show);
+  document.getElementById("toc").innerHTML = visible.map(f => `<a href="#${f.id}"><span>${String(FORMS.indexOf(f) + 1).padStart(2, "0")}</span>${esc(f.title)}</a>`).join("");
+  let html = "";
+  for(const [gid, gname, gnote] of GROUPS){
+    const fs = visible.filter(f => f.g === gid);
+    if(!fs.length) continue;
+    html += `<section class="group"><h2>${esc(gname)} <small>${fs.length} form${fs.length === 1 ? "" : "s"}</small></h2><p>${esc(gnote)}</p>`;
+    for(const f of fs){
+      const applies = f.types.length >= ALLC.length && ALLC.every(t => f.types.includes(t)) ? "Every commercial building" + (f.types.includes("home") ? ", and homes" : "") : f.types.map(t => TNAME[t]).join(", ");
+      html += `<article class="form" id="${f.id}">
+        <div class="meta">
+          <div class="num">Form ${String(FORMS.indexOf(f) + 1).padStart(2, "0")}</div>
+          <h3>${esc(f.title)}</h3>
+          <dl class="facts">
+            <dt>Type</dt><dd><span class="cat ${f.cat}">${CATNAME[f.cat]}</span></dd>
+            <dt>How often</dt><dd>${esc(f.freq)}</dd>
+            <dt>Who</dt><dd>${esc(f.who)}</dd>
+            <dt>For</dt><dd>${esc(applies)}</dd>
+            ${f.cond ? `<dt>When</dt><dd>${esc(f.cond)}</dd>` : ""}
+          </dl>
+          <p class="why">${esc(f.why)}</p>
+        </div>
+        <div class="sheetbox">${sheet(f)}</div>
+      </article>`;
+    }
+    html += `</section>`;
+  }
+  document.getElementById("list").innerHTML = html || `<p class="empty">No forms for this building type yet.</p>`;
+  // printed first: what's in the pack, how often each is done and when it applies
+  document.getElementById("cover").innerHTML = `<div class="cover">
+    <div class="brand" style="font-family:var(--display);font-weight:800;font-size:15px;text-transform:uppercase;display:flex;gap:6px;align-items:center"><i style="display:inline-block;width:12px;height:12px;background:var(--accent);border:2px solid #16323A"></i>BuildKeep</div>
+    <h1>Log forms${current === "all" ? "" : ": " + esc(TNAME[current])}</h1>
+    <p class="sub">${visible.length} printable forms. Print the ones that apply to your building, keep them in a binder, and have a manager review and sign each sheet. Rules vary by state and city: confirm how often with your fire marshal and health department.</p>
+    <table><tr><th style="width:28%">Form</th><th style="width:15%">How often</th><th style="width:11%">Type</th><th>Why, and when it applies</th></tr>
+    ${visible.map(f => `<tr><td><b>${esc(f.title)}</b></td><td>${esc(f.freq)}</td><td>${CATNAME[f.cat]}</td><td>${esc(f.why)}${f.cond ? ` <i>${esc(f.cond)}</i>` : ""}</td></tr>`).join("")}</table>
+    <p class="note">Law: a federal or state rule requires this record. Code: the fire, health or pool code your city or county adopts calls for it. Good practice: not required, but insurers, owners and manufacturers expect it.</p>
+  </div>`;
+}
+document.getElementById("filters").addEventListener("click", e => {
+  const b = e.target.closest("[data-t]"); if(!b) return;
+  current = b.dataset.t;
+  try { localStorage.setItem("bk-logforms-type", current); } catch(err) {}
+  render();
+});
+render();
+</script>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18500737286"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-18500737286');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuildKeep live demo</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#F3F5F2;--surface:#FFFFFF;--ink:#16323A;--muted:#5C7075;--line:#D3DCD8;--accent:#F0A500;--warn-bg:#FCEFD4;--warn:#A45F00;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0F1C20;--surface:#16272C;--ink:#E6EEEC;--muted:#93A6AA;--line:#2A3F45;--accent:#F5B52A;--warn-bg:#3A2C12;--warn:#F2B560}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0F1C20;--surface:#16272C;--ink:#E6EEEC;--muted:#93A6AA;--line:#2A3F45;--accent:#F5B52A;--warn-bg:#3A2C12;--warn:#F2B560}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;padding-inline:16px;padding-block:32px 48px}
+main{max-width:68ch;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:34px} h2{font-size:22px;margin-top:10px}
+p,ul{margin:0} ul{padding-left:20px}
+a{color:var(--ink)}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:12px 14px;font-size:14px}
+.muted{color:var(--muted);font-size:14px}
+.steps{display:flex;flex-direction:column;gap:10px;padding-left:22px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;border-radius:8px;background:var(--accent);color:#16323A;font-weight:600;text-decoration:none;align-self:flex-start}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body>
+<main>
+<p class="muted"><a href="/home">BuildKeep</a></p>
+<h1 id="title">Opening the demo…</h1>
+<div class="box" id="box" aria-live="polite"><p class="muted">Setting up a sample office building just for you. This takes a second.</p></div>
+<p class="muted">No sign-up and no card. The demo is yours alone and is deleted after a day.</p>
+</main>
+<script>
+// Google Ads: put a "Demo opened" conversion label here (the part after the slash in send_to) to count demos as conversions.
+// Leave it empty and only a plain "demo_start" event is sent.
+var CONVERSION_LABEL = "";
+(function(){
+  var box = document.getElementById("box"), title = document.getElementById("title");
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
+  function problem(msg, signedIn){
+    title.textContent = signedIn ? "You're already signed in" : "The demo didn't open";
+    box.innerHTML = "<p>" + esc(msg) + "</p>" + (signedIn ? '<a class="cta" href="/">Go to your account</a>' : '<a class="cta" href="/demo">Try again</a><p class="muted"><a href="/home">Back to the home page</a></p>');
+  }
+  // tells Google Ads, then goes on; never waits more than a second for it
+  function go(next){
+    var left = false, leave = function(){ if(!left){ left = true; location.replace(next || "/"); } };
+    setTimeout(leave, 1000);
+    try{
+      if(typeof window.gtag !== "function") return leave();
+      window.gtag("event", "demo_start", {event_callback: leave});
+      if(CONVERSION_LABEL) window.gtag("event", "conversion", {send_to: "AW-18500737286/" + CONVERSION_LABEL});
+    }catch(e){ leave(); }
+  }
+  fetch("/api/demo", {method: "POST", credentials: "same-origin", headers: {"content-type": "application/json", "x-plantkeep": "1"}, body: "{}"})
+    .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }, function(){ return {ok: false, j: {}}; }); })
+    .then(function(x){
+      if(x.ok) return go(x.j.next);
+      problem(x.j.message || "Something went wrong. Try again in a minute.", x.j.code === "signed_in");
+    })
+    .catch(function(){ problem("We couldn't reach BuildKeep. Check your connection and try again."); });
+})();
+</script>
+</body>
+</html>

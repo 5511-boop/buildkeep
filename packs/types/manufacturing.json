@@ -1,0 +1,73 @@
+{
+ "typeId": "manufacturing",
+ "version": 1,
+ "tier": "basic",
+ "note": "Basic starter list. These building types have safety rules (lockout/tagout, medical gas, hot work) that need your own written procedures, so BuildKeep only lists routine in-house checks. Review every item.",
+ "equipment": [
+  {
+   "name": "Rooftop HVAC unit",
+   "qty": 2,
+   "requires": null
+  },
+  {
+   "name": "Air compressor",
+   "qty": 1,
+   "requires": "compressedAir"
+  },
+  {
+   "name": "Boiler",
+   "qty": 1,
+   "requires": "boilerPlant"
+  },
+  {
+   "name": "Forklift",
+   "qty": 2,
+   "requires": "materialHandling"
+  },
+  {
+   "name": "Conveyor",
+   "qty": 1,
+   "requires": "materialHandling"
+  },
+  {
+   "name": "Dock leveler or dock door",
+   "qty": 2,
+   "requires": "loadingDocks"
+  },
+  {
+   "name": "Fire pump",
+   "qty": 1,
+   "requires": "firePump"
+  },
+  {
+   "name": "Fire sprinkler riser and valves",
+   "qty": 1,
+   "requires": "fireSprinklers"
+  },
+  {
+   "name": "Generator",
+   "qty": 1,
+   "requires": "generator"
+  },
+  {
+   "name": "Exhaust or supply fan",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Water heater",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Sump or sewage ejector pump",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Light fixtures",
+   "qty": 1,
+   "requires": null
+  }
+ ]
+}

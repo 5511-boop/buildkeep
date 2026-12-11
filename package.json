@@ -1,0 +1,19 @@
+{
+  "name": "buildkeep-web",
+  "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "BuildKeep: preventive maintenance for in-house maintenance engineers.",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22.13 <23"
+  },
+  "scripts": {
+    "build": "node tools/build.js",
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "NODE_ENV=development node --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node test/unit.test.js && node --disable-warning=ExperimentalWarning test/api.test.js && node test/migrate.test.js && node --disable-warning=ExperimentalWarning test/demo.test.js",
+    "test:browser": "node test/e2e.js",
+    "export-hotel": "node --disable-warning=ExperimentalWarning tools/export-hotel.js"
+  }
+}

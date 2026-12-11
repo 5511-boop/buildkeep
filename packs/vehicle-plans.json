@@ -1,0 +1,37 @@
+{
+ "version": 1,
+ "note": "BuildKeep's built-in vehicle plans, used without AI (manual mode) or when AI says no. Intervals are common practice; the owner's manual wins.",
+ "road": {
+  "label": "Car, truck or van",
+  "life": {"typicalYears": 10, "lowYears": 8, "highYears": 15, "costLow": 30000, "costHigh": 50000},
+  "tasks": [
+   {"title": "Check tire pressure and tread", "intervalDays": 30, "minutes": 10, "tools": "tire gauge, tread depth gauge", "steps": ["Check pressures cold, before driving", "Set each tire to the pressure on the driver's door sticker", "Check tread depth across each tire; replace at 4/32 inch", "Look for bulges, cuts or nails"], "why": "Low tires wear out early, waste fuel and handle badly.", "months": []},
+   {"title": "Check fluid levels", "intervalDays": 30, "minutes": 10, "tools": "rag, funnel", "steps": ["Park on level ground with the engine off and cool", "Check engine oil on the dipstick and top off if low", "Check coolant, brake fluid and washer fluid against their marks", "Look under the vehicle for fresh drips"], "why": "Catching a slow leak early prevents engine and brake damage.", "months": []},
+   {"title": "Change engine oil and filter", "intervalMiles": 5000, "intervalDays": 182, "minutes": 45, "tools": "floor jack, jack stands, drain pan, filter wrench", "steps": ["Park on level ground, engine warm not hot, parking brake on", "Raise and support on jack stands, never on the jack alone", "Drain the oil and replace the drain plug washer", "Replace the filter, oiling the new gasket first", "Refill with the grade and amount in the owner's manual and check the level", "Reset the oil-life monitor if it has one"], "why": "Clean oil is the cheapest protection an engine gets.", "months": []},
+   {"title": "Rotate tires", "intervalMiles": 6000, "intervalDays": 182, "minutes": 40, "tools": "floor jack, jack stands, lug wrench, torque wrench", "steps": ["Loosen lug nuts slightly with the wheels on the ground", "Raise and support the vehicle on jack stands", "Move tires in the pattern the owner's manual shows", "Torque lug nuts to spec in a star pattern", "Set pressures to the door sticker"], "why": "Even wear makes a set of tires last thousands of miles longer.", "months": []},
+   {"title": "Replace engine and cabin air filters", "intervalMiles": 15000, "intervalDays": 365, "minutes": 20, "tools": "screwdriver", "steps": ["Open the air box and remove the engine air filter", "Wipe out debris and fit the new filter the right way up", "Open the cabin filter door (usually behind the glove box)", "Replace the cabin filter, airflow arrow pointing the right way"], "why": "Clogged filters cut power, fuel economy and air flow inside.", "months": []},
+   {"title": "Check lights, wipers and horn", "intervalDays": 30, "minutes": 10, "tools": "", "steps": ["Turn on headlights, high beams, turn signals and hazards and walk around", "Have someone press the brakes to check brake lights", "Run the wipers and washers; replace blades that streak", "Test the horn"], "why": "Working lights and wipers are basic safety and inspection items.", "months": []},
+   {"title": "Inspect battery, belts, hoses and brakes", "intervalDays": 182, "minutes": 25, "tools": "multimeter, wire brush, flashlight", "steps": ["Engine off: check battery voltage (12.4 V or more at rest)", "Clean corrosion off the terminals and check they're tight", "Look for cracked belts and soft, swollen or leaking hoses", "Look at brake pad thickness through the wheels and listen for grinding on a test drive", "Note anything worn for the shop"], "why": "A quick look finds the parts that strand a vehicle before they fail.", "months": []}
+  ],
+  "shop": [
+   {"title": "Brake inspection", "intervalMiles": 12000, "intervalDays": 365, "why": "Worn pads caught early save the rotors, often a few hundred dollars."},
+   {"title": "Brake fluid flush", "intervalDays": 1095, "why": "Old brake fluid absorbs water, which corrodes lines and weakens braking."},
+   {"title": "Transmission fluid service", "intervalMiles": 60000, "intervalDays": 1825, "why": "Fresh fluid helps an automatic transmission last; a rebuild costs thousands."},
+   {"title": "Coolant flush", "intervalMiles": 100000, "intervalDays": 1825, "why": "Spent coolant corrodes the radiator and water pump."}
+  ]
+ },
+ "hours": {
+  "label": "Golf cart or utility vehicle",
+  "life": {"typicalYears": 8, "lowYears": 6, "highYears": 12, "costLow": 8000, "costHigh": 14000},
+  "tasks": [
+   {"title": "Check tire pressure", "intervalDays": 30, "minutes": 10, "tools": "tire gauge", "steps": ["Check pressures cold", "Set to the pressure on the tire sidewall or manual", "Look for cuts, bulges and uneven wear"], "why": "Soft tires make the motor or engine work harder and wear out fast.", "months": []},
+   {"title": "Check batteries and terminals", "intervalHours": 50, "intervalDays": 30, "minutes": 20, "tools": "safety glasses, gloves, distilled water, wire brush", "steps": ["Wear safety glasses and gloves; key off and in tow mode", "On flooded batteries, top off with distilled water to just above the plates after charging", "Clean corrosion off terminals and check they're tight", "Check the charger plug and cord for damage"], "why": "Batteries are the most expensive part of an electric cart and fail early when neglected.", "months": []},
+   {"title": "Check brakes and parking brake", "intervalDays": 90, "minutes": 15, "tools": "", "steps": ["Test the brakes at low speed on a flat surface", "Check the parking brake holds on a slope", "Look at the brake cables for fraying", "Note anything soft or pulling for the shop"], "why": "Brakes on utility vehicles wear unevenly and are easy to miss.", "months": []},
+   {"title": "Grease front end and check steering", "intervalHours": 100, "intervalDays": 182, "minutes": 20, "tools": "grease gun", "steps": ["Park on level ground, key off", "Wipe each grease fitting and pump in grease until fresh grease shows", "Check for play in the steering wheel and tie rods", "Wipe off extra grease"], "why": "Greasing keeps steering parts from wearing loose.", "months": []},
+   {"title": "Change engine oil (gas models)", "intervalHours": 100, "intervalDays": 365, "minutes": 30, "tools": "drain pan, filter wrench", "steps": ["Engine warm not hot, key off", "Drain the oil and replace the filter if it has one", "Refill with the grade and amount in the manual", "Check the level and look for leaks"], "why": "Small engines run hot and need clean oil to last.", "months": []}
+  ],
+  "shop": [
+   {"title": "Yearly service by a golf cart or small-engine shop", "intervalDays": 365, "why": "A shop checks the controller, motor or engine and brakes, which needs special tools."}
+  ]
+ }
+}

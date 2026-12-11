@@ -1,0 +1,73 @@
+{
+ "typeId": "warehouse",
+ "version": 1,
+ "tier": "full",
+ "note": "A starting list. Delete what you don't have, change quantities, and add the rest. Nothing is added until you pick it.",
+ "equipment": [
+  {
+   "name": "Rooftop HVAC unit",
+   "qty": 2,
+   "requires": null
+  },
+  {
+   "name": "Forklift",
+   "qty": 3,
+   "requires": "materialHandling"
+  },
+  {
+   "name": "Dock leveler or dock door",
+   "qty": 4,
+   "requires": "loadingDocks"
+  },
+  {
+   "name": "Conveyor",
+   "qty": 1,
+   "requires": "materialHandling"
+  },
+  {
+   "name": "Air compressor",
+   "qty": 1,
+   "requires": "compressedAir"
+  },
+  {
+   "name": "Fire pump",
+   "qty": 1,
+   "requires": "firePump"
+  },
+  {
+   "name": "Fire sprinkler riser and valves",
+   "qty": 1,
+   "requires": "fireSprinklers"
+  },
+  {
+   "name": "Generator",
+   "qty": 1,
+   "requires": "generator"
+  },
+  {
+   "name": "Water heater",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Exhaust or supply fan",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Walk-in cooler",
+   "qty": 1,
+   "requires": "refrigeration"
+  },
+  {
+   "name": "Light fixtures",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Access control or cameras",
+   "qty": 1,
+   "requires": null
+  }
+ ]
+}

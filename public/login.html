@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16323A">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>BuildKeep sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Sign-in card on the app's own ground: same tokens as the BuildKeep console */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --surface-2:#E9EEEB; --ink:#16323A; --muted:#5C7075; --line:#D3DCD8;
+  --accent:#F0A500; --on-accent:#16323A; --crit:#B3361F; --crit-bg:#F9E2DC; --ok:#2E7D4F;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark;
+  --bg:#0F1C20; --surface:#16272C; --surface-2:#1C3137; --ink:#E6EEEC; --muted:#93A6AA; --line:#2A3F45; --accent:#F5B52A; --on-accent:#10222A; --crit:#F08A74; --crit-bg:#3F1D17; --ok:#6FCF97; } }
+:root[data-theme="dark"]{ color-scheme:dark;
+  --bg:#0F1C20; --surface:#16272C; --surface-2:#1C3137; --ink:#E6EEEC; --muted:#93A6AA; --line:#2A3F45; --accent:#F5B52A; --on-accent:#10222A; --crit:#F08A74; --crit-bg:#3F1D17; --ok:#6FCF97; }
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;padding-inline:16px;padding-block:48px 32px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.02em}
+.mark{width:34px;height:34px;background:var(--accent);color:var(--on-accent);border-radius:7px;display:grid;place-items:center}
+.card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:28px;line-height:1;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:14px}
+form{display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+input{font:inherit;color:var(--ink);padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+button{font:inherit;cursor:pointer;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:12px 16px;font-weight:600}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.err{background:var(--crit-bg);color:var(--crit);border-radius:8px;padding:10px 12px;font-size:14px}
+.who{font-family:var(--mono);font-size:13px;background:var(--surface-2);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.foot{font-size:13px;color:var(--muted);display:flex;gap:14px}
+.foot a{color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="logo"><span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.2-.6-.6-2.2z"/></svg></span>BUILDKEEP</div>
+
+<main class="card" id="signin">
+  <div><h1>Sign in</h1><p class="sub">Preventive maintenance for buildings and homes.</p></div>
+  <form id="loginForm">
+    <label>Email<input id="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="loginErr" hidden role="alert"></div>
+    <button type="submit" id="loginBtn">Sign in</button>
+  </form>
+  <p class="sub">Forgot your password? Ask your Administrator for a reset link, or email <a href="mailto:support.buildkeeppro@gmail.com">support.buildkeeppro@gmail.com</a>.</p>
+</main>
+
+<main class="card" id="setup" hidden>
+  <div><h1 id="setupTitle">Set up your account</h1><p class="sub" id="setupSub"></p></div>
+  <div class="who" id="setupWho"></div>
+  <form id="setupForm">
+    <label id="nameWrap">Your name<input id="name" type="text" autocomplete="name" maxlength="80"></label>
+    <label>New password (10 or more characters)<input id="pw1" type="password" autocomplete="new-password" minlength="10" required></label>
+    <label>New password again<input id="pw2" type="password" autocomplete="new-password" minlength="10" required></label>
+    <div class="err" id="setupErr" hidden role="alert"></div>
+    <button type="submit" id="setupBtn">Save and sign in</button>
+  </form>
+</main>
+
+<main class="card" id="expired" hidden>
+  <div><h1>Link expired</h1><p class="sub" id="expiredMsg">This link has expired or was already used. Ask for a new one.</p></div>
+  <p><a href="/login">Go to sign in</a></p>
+</main>
+
+<div class="foot"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const params = new URLSearchParams(location.search);
+  const token = params.get("t");
+  const nextParam = params.get("next");
+  const safeNext = p => p && p.charAt(0) === "/" && p.charAt(1) !== "/" ? p : null;
+  async function call(method, url, body){
+    const r = await fetch(url, {method, credentials: "same-origin", headers: {"content-type": "application/json", "x-plantkeep": "1"}, body: body ? JSON.stringify(body) : undefined});
+    let j = {}; try{ j = await r.json(); }catch(e){}
+    if(!r.ok) throw j;
+    return j;
+  }
+  const show = (el, text) => { el.textContent = text; el.hidden = !text; };
+
+  if(token){
+    $("#signin").hidden = true;
+    call("GET", "/api/link?t=" + encodeURIComponent(token)).then(info => {
+      $("#setup").hidden = false;
+      const reset = info.kind === "reset";
+      $("#setupTitle").textContent = reset ? "Choose a new password" : "Set up your account";
+      $("#setupSub").textContent = reset ? "Pick a new password for your BuildKeep sign-in." : `You've been added to ${info.company} on BuildKeep. Choose a password to finish.`;
+      $("#setupWho").textContent = info.email;
+      $("#nameWrap").hidden = reset;
+      if(!reset && info.name) $("#name").value = info.name;
+      (reset ? $("#pw1") : $("#name")).focus();
+    }).catch(err => {
+      $("#expired").hidden = false;
+      if(err && err.message) $("#expiredMsg").textContent = err.message;
+    });
+  } else {
+    $("#email").focus();
+  }
+
+  $("#loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = $("#loginBtn"); btn.disabled = true; show($("#loginErr"), "");
+    try{
+      const j = await call("POST", "/api/login", {email: $("#email").value, password: $("#password").value});
+      location.href = safeNext(nextParam) || j.next || "/";
+    }catch(err){ show($("#loginErr"), (err && err.message) || "Couldn't sign in. Check your connection and try again."); btn.disabled = false; }
+  });
+  $("#setupForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = $("#setupBtn");
+    if($("#pw1").value !== $("#pw2").value){ show($("#setupErr"), "The two passwords don't match."); return; }
+    btn.disabled = true; show($("#setupErr"), "");
+    try{
+      const j = await call("POST", "/api/link", {token, name: $("#name").value, password: $("#pw1").value});
+      history.replaceState(null, "", "/login");
+      location.href = j.next || "/";
+    }catch(err){ show($("#setupErr"), (err && err.message) || "Couldn't save. Check your connection and try again."); btn.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>

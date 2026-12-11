@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18500737286"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-18500737286');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to BuildKeep</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#F3F5F2;--surface:#FFFFFF;--ink:#16323A;--muted:#5C7075;--line:#D3DCD8;--accent:#F0A500;--warn-bg:#FCEFD4;--warn:#A45F00;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0F1C20;--surface:#16272C;--ink:#E6EEEC;--muted:#93A6AA;--line:#2A3F45;--accent:#F5B52A;--warn-bg:#3A2C12;--warn:#F2B560}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0F1C20;--surface:#16272C;--ink:#E6EEEC;--muted:#93A6AA;--line:#2A3F45;--accent:#F5B52A;--warn-bg:#3A2C12;--warn:#F2B560}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;padding-inline:16px;padding-block:32px 48px}
+main{max-width:68ch;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:34px} h2{font-size:22px;margin-top:10px}
+p,ul{margin:0} ul{padding-left:20px}
+a{color:var(--ink)}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:12px 14px;font-size:14px}
+.muted{color:var(--muted);font-size:14px}
+.steps{display:flex;flex-direction:column;gap:10px;padding-left:22px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;border-radius:8px;background:var(--accent);color:#16323A;font-weight:600;text-decoration:none;align-self:flex-start}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body>
+<main>
+<p class="muted"><a href="/">BuildKeep</a></p>
+<h1 id="title">Setting up your account…</h1>
+<div class="box" id="box" aria-live="polite"><p class="muted">This takes a few seconds.</p></div>
+<p class="muted">Questions: support.buildkeeppro@gmail.com</p>
+</main>
+<script>
+// Google Ads: the "Free trial sign-up" conversion label (the part after the slash in send_to). Leave it empty and nothing fires.
+var CONVERSION_LABEL = "5y1XCNKp2JgdEIay6_VE";
+(function(){
+  // counted only once BuildKeep has confirmed the checkout with Stripe; the session id lets Google drop repeats of the same signup
+  function conversion(sid){
+    if(!CONVERSION_LABEL || typeof window.gtag !== "function") return;
+    try{ window.gtag("event", "conversion", {send_to: "AW-18500737286/" + CONVERSION_LABEL, transaction_id: sid}); }catch(e){}
+  }
+  var box = document.getElementById("box"), title = document.getElementById("title");
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
+  var day = function(iso){ var p = String(iso).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, {month: "long", day: "numeric"}); };
+  function fallback(){
+    title.textContent = "Thank you!";
+    box.innerHTML = "<p>Your signup went through. We'll email your BuildKeep setup link within one business day.</p>";
+  }
+  var sid = new URLSearchParams(location.search).get("session_id");
+  if(!sid){ fallback(); return; }
+  var tries = 0;
+  (function go(){
+    fetch("/api/welcome", {method: "POST", headers: {"content-type": "application/json", "x-plantkeep": "1"}, body: JSON.stringify({sessionId: sid})})
+      .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, status: r.status, j: j}; }); })
+      .then(function(x){
+        if(!x.ok){
+          if(x.status === 502 && ++tries < 3) return setTimeout(go, 3000);
+          return fallback();
+        }
+        conversion(sid);
+        var j = x.j, trial = j.trialUntil ? "<p>Your 14-day free trial runs through " + esc(day(j.trialUntil)) + ". You won't be charged before then.</p>" : "";
+        if(j.kind === "setup"){
+          title.textContent = "Your account is ready";
+          box.innerHTML = "<p><b>" + esc(j.company) + "</b> is set up on BuildKeep, with you as the Administrator.</p>" + trial +
+            "<p>Next, choose your password. After that you sign in at buildkeeppro.com/login with " + esc(j.email) + ".</p>" +
+            '<a class="cta" href="' + esc(j.link) + '">Set your password</a>';
+        }else{
+          title.textContent = "You're all set";
+          box.innerHTML = "<p><b>" + esc(j.company) + "</b> is set up on BuildKeep.</p>" + trial +
+            "<p>Sign in with " + esc(j.email) + " and your password. If you use BuildKeep for more than one business, pick this one in the account switcher at the top.</p>" +
+            '<a class="cta" href="' + esc(j.link) + '">Sign in</a>';
+        }
+      })
+      .catch(function(){ if(++tries < 3) return setTimeout(go, 3000); fallback(); });
+  })();
+})();
+</script>
+</body>
+</html>

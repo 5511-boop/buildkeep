@@ -1,0 +1,1671 @@
+{
+ "version": 1,
+ "plans": [
+  {
+   "label": "Air compressor",
+   "match": "air compressor|air receiver",
+   "flags": "i",
+   "life": {
+    "typicalYears": 15,
+    "lowYears": 10,
+    "highYears": 20,
+    "costLow": 3000,
+    "costHigh": 15000
+   },
+   "tasks": [
+    {
+     "title": "Drain moisture from the tank and traps",
+     "intervalDays": 7,
+     "minutes": 10,
+     "tools": "gloves, safety glasses",
+     "steps": [
+      "Check the tank pressure gauge; only drain with the tank under some pressure, as the manual allows",
+      "Open the drain valve slowly and let the water out; keep your face and hands clear",
+      "Close the valve and check for leaks",
+      "Check any automatic drain actually discharged"
+     ],
+     "why": "Water in the tank rusts it from the inside and ruins tools.",
+     "months": []
+    },
+    {
+     "title": "Check oil level and look for leaks",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "rags, manufacturer-specified oil",
+     "steps": [
+      "Stop the compressor and make sure it is depressurized",
+      "Check the oil sight glass or dipstick",
+      "Top up only with the oil the manufacturer specifies",
+      "Look for oil leaks at fittings and the pump"
+     ],
+     "why": "Low or wrong oil is the top cause of pump failure.",
+     "months": []
+    },
+    {
+     "title": "Clean or replace the intake filter",
+     "intervalDays": 90,
+     "minutes": 15,
+     "tools": "screwdriver, shop vac, spare filter",
+     "steps": [
+      "Lock out power and bleed the system to zero pressure",
+      "Open the intake filter housing and remove the element",
+      "Tap clean or replace it as the manufacturer directs",
+      "Reinstall and check the housing seals"
+     ],
+     "why": "A clogged intake makes it run hot and wastes power.",
+     "months": []
+    },
+    {
+     "title": "Check belts, guards and safety valve",
+     "intervalDays": 90,
+     "minutes": 20,
+     "tools": "flashlight, gloves, hex keys",
+     "steps": [
+      "Lock out power and bleed the system to zero pressure",
+      "Check the belt for cracks and tension if it is belt driven",
+      "Make sure belt and coupling guards are on and tight",
+      "Pull the ring on the safety relief valve briefly with the tank pressurized, as the manual allows, to confirm it is not stuck",
+      "Look over hoses and fittings for leaks"
+     ],
+     "why": "Guards and a working relief valve are what keep a compressor safe.",
+     "months": [],
+     "practice": "code"
+    }
+   ]
+  },
+  {
+   "label": "Forklift or lift truck",
+   "match": "forklift|lift truck|pallet jack|reach truck",
+   "flags": "i",
+   "life": {
+    "typicalYears": 10,
+    "lowYears": 7,
+    "highYears": 15,
+    "costLow": 15000,
+    "costHigh": 45000
+   },
+   "tasks": [
+    {
+     "title": "Pre-shift inspection",
+     "intervalDays": 1,
+     "minutes": 5,
+     "tools": "checklist, flashlight",
+     "steps": [
+      "Check tires, forks, mast and chains for damage",
+      "Test the horn, lights, brakes and steering",
+      "Check fluid, fuel or battery charge and look under the truck for leaks",
+      "Tag out and report any truck with a problem; do not use it"
+     ],
+     "why": "OSHA requires powered trucks to be examined before each shift, and a truck with a defect to be taken out of service.",
+     "months": [],
+     "practice": "law"
+    },
+    {
+     "title": "Weekly battery and charging area check (electric trucks)",
+     "intervalDays": 7,
+     "minutes": 15,
+     "tools": "safety glasses, gloves, distilled water",
+     "steps": [
+      "Wear eye protection and gloves",
+      "Check battery water level; top up only with distilled water after charging",
+      "Look at cables and connectors for damage",
+      "Make sure the charging area is clear and the eyewash is working"
+     ],
+     "why": "Battery care is most of an electric truck's life.",
+     "months": [],
+     "practice": "code"
+    },
+    {
+     "title": "Monthly fork, chain and tire check",
+     "intervalDays": 30,
+     "minutes": 25,
+     "tools": "flashlight, tape measure",
+     "steps": [
+      "Look at forks for cracks, bends and heel wear",
+      "Check the mast chains and rollers for wear and dry spots",
+      "Check tires for chunking, flat spots and loose lug nuts",
+      "Note findings and give them to your truck service company"
+     ],
+     "why": "Worn forks and chains are the failures that drop loads.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Dock leveler or dock door",
+   "match": "dock leveler|dock door|overhead door|dock lift|loading dock",
+   "flags": "i",
+   "life": {
+    "typicalYears": 20,
+    "lowYears": 15,
+    "highYears": 30,
+    "costLow": 4000,
+    "costHigh": 12000
+   },
+   "tasks": [
+    {
+     "title": "Inspect the leveler and clean the pit",
+     "intervalDays": 90,
+     "minutes": 30,
+     "tools": "flashlight, broom, shop vac, gloves",
+     "steps": [
+      "Make sure the maintenance strut or lockout is in place before looking under the deck",
+      "Clear debris out of the pit and from under the lip",
+      "Check the lip, hinges, toe guards and weather seals for damage",
+      "Operate it through a full cycle and listen for binding"
+     ],
+     "why": "Debris in the pit and a worn lip are the usual causes of breakdowns and injuries.",
+     "months": []
+    },
+    {
+     "title": "Lubricate and test the door",
+     "intervalDays": 90,
+     "minutes": 20,
+     "tools": "lubricant the manufacturer lists, rags",
+     "steps": [
+      "Check the door tracks, rollers and hinges for wear",
+      "Lubricate the points the manual lists",
+      "Test the door's auto-reverse or safety edge",
+      "Check the weather seals for gaps"
+     ],
+     "why": "A door with a bad safety edge can injure people.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Fire pump",
+   "match": "fire pump|jockey pump",
+   "flags": "i",
+   "life": {
+    "typicalYears": 25,
+    "lowYears": 20,
+    "highYears": 40,
+    "costLow": 15000,
+    "costHigh": 60000
+   },
+   "tasks": [
+    {
+     "title": "Weekly visual check of the fire pump room",
+     "intervalDays": 7,
+     "minutes": 15,
+     "tools": "flashlight, logbook",
+     "steps": [
+      "Check the pump room is heated, lit, and not blocked",
+      "Read the suction and discharge gauges and compare them to normal",
+      "Check the controller shows power on and no alarm lights",
+      "Look for leaks at the pump, packing and piping",
+      "Write the readings in the log"
+     ],
+     "why": "A fire pump has to start the one time it is needed; weekly checks catch a dead battery or closed valve.",
+     "months": [],
+     "practice": "code"
+    },
+    {
+     "title": "Check the diesel engine fluids and batteries (diesel pumps only)",
+     "intervalDays": 30,
+     "minutes": 20,
+     "tools": "flashlight, rags",
+     "steps": [
+      "Check the engine oil, coolant and fuel levels",
+      "Look at the batteries and charger for normal indications",
+      "Look for leaks under the engine",
+      "Write findings in the log; call your fire pump company for anything off"
+     ],
+     "why": "A dead battery is the most common reason a diesel fire pump fails to start.",
+     "months": [],
+     "practice": "code"
+    }
+   ]
+  },
+  {
+   "label": "Fire sprinkler riser and valves",
+   "match": "sprinkler riser|sprinkler valve|fire riser|fire sprinkler|standpipe",
+   "flags": "i",
+   "life": {
+    "typicalYears": 25,
+    "lowYears": 20,
+    "highYears": 40,
+    "costLow": 2000,
+    "costHigh": 8000
+   },
+   "tasks": [
+    {
+     "title": "Monthly visual check of valves and gauges",
+     "intervalDays": 30,
+     "minutes": 20,
+     "tools": "flashlight, logbook",
+     "steps": [
+      "Check each control valve is open and locked or sealed; do not close any",
+      "Read the system gauges and compare them to normal",
+      "Look for leaks, corrosion or damage at the riser",
+      "Check the fire department connection caps are in place and the connection is not blocked",
+      "Write findings in the log"
+     ],
+     "why": "A closed valve or low gauge reading means the system will not work in a fire. Report it right away.",
+     "months": [],
+     "practice": "code"
+    }
+   ]
+  },
+  {
+   "label": "Automatic door",
+   "match": "automatic door|auto door|sliding door|swinging door operator",
+   "flags": "i",
+   "life": {
+    "typicalYears": 15,
+    "lowYears": 10,
+    "highYears": 20,
+    "costLow": 3000,
+    "costHigh": 8000
+   },
+   "tasks": [
+    {
+     "title": "Clean sensors and tracks, check operation",
+     "intervalDays": 30,
+     "minutes": 20,
+     "tools": "rags, mild cleaner, vacuum, flashlight",
+     "steps": [
+      "Wipe the sensors and photo-eyes clean",
+      "Vacuum and clear the track of grit",
+      "Walk through and confirm the door opens and closes smoothly and reverses on contact",
+      "Check the safety signs and decals are readable",
+      "Report any door that does not reverse; tag it out of service"
+     ],
+     "why": "Doors that do not stop on contact injure people; the yearly certified inspection is a contractor visit.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Fuel dispenser",
+   "match": "fuel dispenser|fuel pump|gas pump|pump island",
+   "flags": "i",
+   "life": {
+    "typicalYears": 15,
+    "lowYears": 10,
+    "highYears": 20,
+    "costLow": 8000,
+    "costHigh": 20000
+   },
+   "tasks": [
+    {
+     "title": "Daily walk-around of dispensers and island",
+     "intervalDays": 1,
+     "minutes": 10,
+     "tools": "flashlight, logbook",
+     "steps": [
+      "Look for leaks, drips and staining around each dispenser and sump",
+      "Check hoses, nozzles and breakaway couplings for damage",
+      "Check the emergency shutoff and signage are clear and visible",
+      "Take a dispenser out of service and report any leak or damaged hose"
+     ],
+     "why": "Early notice of a leak or damaged hose prevents spills and fires.",
+     "months": [],
+     "practice": "law"
+    },
+    {
+     "title": "Monthly walk-through of spill buckets and release detection",
+     "intervalDays": 30,
+     "minutes": 30,
+     "tools": "flashlight, logbook",
+     "steps": [
+      "Look into each spill bucket for fuel or water; do not open tank fill covers beyond what your training allows",
+      "Check the release detection console shows normal with no alarms",
+      "Check the area around fill points for stains",
+      "Record the walk-through; report anything unusual to your fuel service company"
+     ],
+     "why": "Federal underground tank rules call for a monthly walk-through and record.",
+     "months": [],
+     "practice": "law"
+    }
+   ]
+  },
+  {
+   "label": "Conveyor",
+   "match": "conveyor|roller line|belt line",
+   "flags": "i",
+   "life": {
+    "typicalYears": 20,
+    "lowYears": 15,
+    "highYears": 30,
+    "costLow": 5000,
+    "costHigh": 50000
+   },
+   "tasks": [
+    {
+     "title": "Inspect rollers, belt and guards",
+     "intervalDays": 30,
+     "minutes": 30,
+     "tools": "flashlight, gloves, hex keys",
+     "steps": [
+      "Lock out and tag out the conveyor before touching anything",
+      "Check rollers turn freely and no bearings are noisy or seized",
+      "Check the belt for fraying, tracking and tension as the manual specifies",
+      "Confirm every guard is on and tight",
+      "Test the emergency stops after power is restored"
+     ],
+     "why": "Jammed rollers and missing guards cause breakdowns and injuries.",
+     "months": [],
+     "practice": "code"
+    },
+    {
+     "title": "Lubricate as the manufacturer lists",
+     "intervalDays": 90,
+     "minutes": 30,
+     "tools": "grease gun, lubricant listed in the manual",
+     "steps": [
+      "Lock out and tag out the conveyor",
+      "Lubricate only the points and with the lubricant the manual lists",
+      "Wipe off excess so dust does not stick",
+      "Run it and listen for noise"
+     ],
+     "why": "Missing lubrication is the main cause of bearing failures.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Light fixtures",
+   "match": "light fixture|lighting|parking lot light|pole light|canopy light",
+   "flags": "i",
+   "life": {
+    "typicalYears": 15,
+    "lowYears": 10,
+    "highYears": 20,
+    "costLow": 150,
+    "costHigh": 1200
+   },
+   "tasks": [
+    {
+     "title": "Walk the building and replace dead lamps",
+     "intervalDays": 30,
+     "minutes": 45,
+     "tools": "ladder, spare lamps, gloves",
+     "steps": [
+      "Walk the building inside and out and note every fixture that is out or flickering",
+      "Replace lamps or drivers you can reach safely from a ladder",
+      "Never work on live wiring; switch the circuit off first",
+      "Report anything needing a lift or a roof access to your contractor"
+     ],
+     "why": "Dark corners are a safety and liability problem.",
+     "months": []
+    },
+    {
+     "title": "Clean lenses and check for damage",
+     "intervalDays": 180,
+     "minutes": 60,
+     "tools": "ladder, rags, cleaner",
+     "steps": [
+      "Switch the fixture off and let it cool",
+      "Wipe the lens and housing clean",
+      "Check for water inside, cracks and loose mounts",
+      "Replace broken lenses or note them for repair"
+     ],
+     "why": "Dirty lenses can lose a lot of light.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Access control or cameras",
+   "match": "access control|card reader|camera|cctv|door strike|door lock",
+   "flags": "i",
+   "life": {
+    "typicalYears": 10,
+    "lowYears": 7,
+    "highYears": 15,
+    "costLow": 300,
+    "costHigh": 2500
+   },
+   "tasks": [
+    {
+     "title": "Check camera views and door readers",
+     "intervalDays": 30,
+     "minutes": 30,
+     "tools": "ladder, microfiber cloth, laptop or app login",
+     "steps": [
+      "Open each camera view and check it is clear, on target and recording",
+      "Wipe dusty or dirty lenses",
+      "Test each card reader or keypad and door strike",
+      "Report any offline camera or reader to your security vendor; do not reprogram the system"
+     ],
+     "why": "A camera that was not recording is useless when you need it.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Tankless water heater",
+   "match": "tankless|on[- ]?demand water|instantaneous water",
+   "flags": "i",
+   "life": {
+    "typicalYears": 18,
+    "lowYears": 15,
+    "highYears": 20,
+    "costLow": 2500,
+    "costHigh": 6000
+   },
+   "tasks": [
+    {
+     "title": "Flush and descale the heat exchanger",
+     "intervalDays": 365,
+     "minutes": 60,
+     "tools": "descaling solution or white vinegar, small pump, two hoses, bucket",
+     "steps": [
+      "Turn off the power and gas to the unit",
+      "Close the hot and cold isolation valves",
+      "Connect the pump and hoses to the service ports",
+      "Circulate descaler for 45-60 minutes, then flush with clean water",
+      "Close the service ports, open the isolation valves and restore power and gas"
+     ],
+     "why": "Scale on the heat exchanger cuts output and shortens the heater's life.",
+     "months": []
+    },
+    {
+     "title": "Clean the inlet water filter screen",
+     "intervalDays": 180,
+     "minutes": 15,
+     "tools": "bucket, small brush",
+     "steps": [
+      "Turn off the power and close the cold water isolation valve",
+      "Unscrew the inlet filter and rinse it clean",
+      "Reinstall it and open the valve",
+      "Check for leaks and restore power"
+     ],
+     "why": "A clogged screen causes low flow and error codes.",
+     "months": []
+    },
+    {
+     "title": "Check venting, condensate and error history",
+     "intervalDays": 180,
+     "minutes": 15,
+     "tools": "flashlight",
+     "steps": [
+      "Look over the vent pipe joints and termination for damage or blockage",
+      "Check the condensate line and neutralizer drain freely",
+      "Read any stored error codes on the display",
+      "Note anything unusual for follow-up"
+     ],
+     "why": "Blocked vents and drains shut the heater down and can be unsafe.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Water heater",
+   "match": "water heater|hot water heater|\\bhwh\\b|domestic hot water|\\bdhw\\b|storage heater",
+   "flags": "i",
+   "life": {
+    "typicalYears": 10,
+    "lowYears": 8,
+    "highYears": 12,
+    "costLow": 5000,
+    "costHigh": 12000
+   },
+   "tasks": [
+    {
+     "title": "Check for leaks, corrosion and venting",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "flashlight",
+     "steps": [
+      "Look at the tank base, fittings and the relief valve discharge pipe for drips or rust",
+      "Check the vent connector joints are tight and sloped up to the chimney or vent",
+      "On gas units, check the burner flame is steady and mostly blue",
+      "Note any gas smell and shut the gas off if you smell it"
+     ],
+     "why": "Small leaks and loose vents are cheap to fix early and dangerous to ignore.",
+     "months": []
+    },
+    {
+     "title": "Drain and flush sediment",
+     "intervalDays": 180,
+     "minutes": 45,
+     "tools": "garden hose, bucket, gloves",
+     "steps": [
+      "Turn the gas control to Pilot or Vacation, or switch off the power",
+      "Attach a hose to the drain valve and run it to a floor drain",
+      "Open the drain valve and flush until the water runs clear (the water is hot)",
+      "Close the drain valve and remove the hose",
+      "Restore the gas setting or power and check for leaks"
+     ],
+     "why": "Sediment insulates the bottom of the tank, wastes fuel and shortens tank life.",
+     "months": []
+    },
+    {
+     "title": "Test the temperature and pressure relief valve",
+     "intervalDays": 180,
+     "minutes": 10,
+     "tools": "bucket, gloves",
+     "steps": [
+      "Make sure the discharge pipe runs to a safe drain or bucket",
+      "Lift the test lever for a few seconds and let it snap back",
+      "Confirm water flows and then stops fully",
+      "If it keeps dripping or won't open, replace the valve"
+     ],
+     "why": "This valve keeps the tank from bursting if the controls fail.",
+     "months": []
+    },
+    {
+     "title": "Check the thermostat setting and tap temperature",
+     "intervalDays": 90,
+     "minutes": 10,
+     "tools": "probe thermometer",
+     "steps": [
+      "Run hot water at a nearby fixture for a minute",
+      "Measure the temperature at the tap",
+      "Compare it with your target and any mixing valve setting",
+      "Adjust the thermostat or mixing valve if needed and record the reading"
+     ],
+     "why": "Too hot scalds guests; too cold means complaints and bacteria risk.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "PTAC",
+   "match": "\\bptac|\\bpthp|packaged terminal|through[- ]the[- ]wall|wall unit|room a\\/?c\\b|room air",
+   "flags": "i",
+   "life": {
+    "typicalYears": 10,
+    "lowYears": 8,
+    "highYears": 12,
+    "costLow": 1100,
+    "costHigh": 1800
+   },
+   "tasks": [
+    {
+     "title": "Clean washable filters",
+     "intervalDays": 30,
+     "minutes": 5,
+     "tools": "vacuum, mild soap, water",
+     "steps": [
+      "Turn the unit off at its control",
+      "Pull out both filters (most PTACs have two)",
+      "Vacuum off the dust; rinse with warm soapy water if greasy",
+      "Let them dry completely, then slide them back in",
+      "Turn the unit back on"
+     ],
+     "why": "Clogged filters cut airflow, freeze coils and shorten compressor life.",
+     "months": []
+    },
+    {
+     "title": "Clean the coils, blower wheel and base pan",
+     "intervalDays": 365,
+     "minutes": 30,
+     "tools": "no-rinse coil cleaner, soft brush, shop vac, fin comb",
+     "steps": [
+      "Turn the unit off and unplug it",
+      "Slide the chassis out of the wall sleeve onto a cart",
+      "Vacuum and brush the indoor coil, outdoor coil and blower wheel",
+      "Spray no-rinse coil cleaner and straighten bent fins",
+      "Clear the base pan and drain holes",
+      "Slide it back, plug in and test heat and cool"
+     ],
+     "why": "Dirty coils and wheels are the main cause of weak cooling and high power bills.",
+     "months": [
+      3,
+      4
+     ]
+    },
+    {
+     "title": "Test heating before winter",
+     "intervalDays": 365,
+     "minutes": 5,
+     "tools": "thermometer",
+     "steps": [
+      "Set the unit to heat and a high setpoint",
+      "Check warm air within a few minutes",
+      "Listen for unusual noise or a burning smell",
+      "Set it back to the guest setting"
+     ],
+     "why": "Finding a dead heat strip before the first cold night saves a room move.",
+     "months": [
+      9,
+      10
+     ]
+    },
+    {
+     "title": "Check the wall sleeve, grille and drain",
+     "intervalDays": 180,
+     "minutes": 5,
+     "tools": "flashlight",
+     "steps": [
+      "Look for water stains on the wall and carpet under the unit",
+      "Check the outdoor grille is clear",
+      "Check the sleeve seal and caulk are intact",
+      "Clear the drain openings"
+     ],
+     "why": "Leaks into the wall cause mold and ceiling damage.",
+     "months": []
+    },
+    {
+     "title": "Check the power cord and plug",
+     "intervalDays": 180,
+     "minutes": 3,
+     "tools": "",
+     "steps": [
+      "Look for a melted, loose or discolored plug",
+      "Press the test button on the cord's safety device if it has one, then reset it",
+      "Replace any damaged cord"
+     ],
+     "why": "A burnt plug is a fire risk.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Boiler",
+   "match": "boiler",
+   "flags": "i",
+   "life": {
+    "typicalYears": 25,
+    "lowYears": 20,
+    "highYears": 30,
+    "costLow": 15000,
+    "costHigh": 40000
+   },
+   "tasks": [
+    {
+     "title": "Check pressure, temperature and leaks",
+     "intervalDays": 7,
+     "minutes": 10,
+     "tools": "flashlight",
+     "steps": [
+      "Read the pressure and temperature gauges and compare them with normal",
+      "Look for leaks at pumps, valves and joints",
+      "Listen for banging, whistling or pump noise",
+      "Write down the readings"
+     ],
+     "why": "Catching a pressure or leak change early prevents a shutdown.",
+     "months": []
+    },
+    {
+     "title": "Check the flame and burner area",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "flashlight",
+     "steps": [
+      "Look through the sight glass: the flame should be steady",
+      "Check the area around the boiler is clear of storage",
+      "Make sure combustion air openings are not blocked",
+      "Note any soot, odor or unusual noise"
+     ],
+     "why": "Poor combustion wastes fuel and can make carbon monoxide.",
+     "months": []
+    },
+    {
+     "title": "Test the low-water cutoff",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "bucket",
+     "steps": [
+      "Only if your boiler has a low-water cutoff with a test button or blowdown valve",
+      "Follow the manufacturer's test steps",
+      "Confirm the burner shuts off, then resets",
+      "Record the test"
+     ],
+     "why": "The low-water cutoff keeps the boiler from firing dry.",
+     "months": []
+    },
+    {
+     "title": "Check circulator pumps",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "",
+     "steps": [
+      "Feel that each running pump is warm, not hot",
+      "Listen for grinding or rattling",
+      "Look for leaks at the pump seals and flanges",
+      "Oil the motor if it has oil ports and the manufacturer calls for it"
+     ],
+     "why": "A failed pump means no heat to the rooms it serves.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Ice machine",
+   "match": "ice (machine|maker)|hoshizaki|manitowoc|scotsman|ice-o-matic|follett",
+   "flags": "i",
+   "life": {
+    "typicalYears": 8,
+    "lowYears": 7,
+    "highYears": 10,
+    "costLow": 3500,
+    "costHigh": 7000
+   },
+   "tasks": [
+    {
+     "title": "Clean and sanitize the ice machine",
+     "intervalDays": 180,
+     "minutes": 60,
+     "tools": "manufacturer-approved cleaner and sanitizer, gloves, brushes",
+     "steps": [
+      "Empty the bin and turn the machine to its clean cycle",
+      "Run the cleaner through as the manufacturer directs",
+      "Remove and scrub the removable parts",
+      "Run the sanitizer cycle and wipe the bin",
+      "Discard the first batch of ice"
+     ],
+     "why": "Scale and slime cause slow ice, bad taste and health inspection findings.",
+     "months": []
+    },
+    {
+     "title": "Clean the condenser",
+     "intervalDays": 90,
+     "minutes": 15,
+     "tools": "soft brush, shop vac",
+     "steps": [
+      "Turn the power off",
+      "Brush and vacuum the condenser fins (air-cooled units)",
+      "Clear anything blocking airflow around the machine",
+      "Turn the power back on"
+     ],
+     "why": "A dirty condenser overheats the compressor and slows ice making.",
+     "months": []
+    },
+    {
+     "title": "Replace the water filter cartridge",
+     "intervalDays": 180,
+     "minutes": 10,
+     "tools": "new cartridge, towel",
+     "steps": [
+      "Shut off the water to the filter",
+      "Swap in the new cartridge and write the date on it",
+      "Turn the water back on and check for leaks",
+      "Flush per the filter maker"
+     ],
+     "why": "A spent filter lets scale build up fast.",
+     "months": []
+    },
+    {
+     "title": "Check the bin, drain and door",
+     "intervalDays": 30,
+     "minutes": 5,
+     "tools": "flashlight",
+     "steps": [
+      "Check the bin drain runs freely",
+      "Look at the door gasket and hinge",
+      "Check the area is clean and dry",
+      "Note any leaks"
+     ],
+     "why": "Clogged drains and bad gaskets cause melt and mess.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Commercial dishwasher",
+   "match": "dish ?washer|dishmachine|dish machine",
+   "flags": "i",
+   "life": {
+    "typicalYears": 10,
+    "lowYears": 8,
+    "highYears": 12,
+    "costLow": 5000,
+    "costHigh": 15000
+   },
+   "tasks": [
+    {
+     "title": "Check wash and rinse temperatures",
+     "intervalDays": 7,
+     "minutes": 10,
+     "tools": "thermometer or temperature strips",
+     "steps": [
+      "Run a cycle",
+      "Read the wash and final rinse temperatures",
+      "Compare with the data plate minimums",
+      "Record them"
+     ],
+     "why": "Low temperatures mean dishes aren't sanitized.",
+     "months": []
+    },
+    {
+     "title": "Delime the dishwasher",
+     "intervalDays": 30,
+     "minutes": 45,
+     "tools": "deliming solution, gloves",
+     "steps": [
+      "Drain and refill the machine",
+      "Add deliming solution as the label directs",
+      "Run it for the stated time",
+      "Drain, rinse and refill"
+     ],
+     "why": "Lime clogs spray arms and heaters.",
+     "months": []
+    },
+    {
+     "title": "Clean the spray arms and screens",
+     "intervalDays": 30,
+     "minutes": 20,
+     "tools": "small brush, pick",
+     "steps": [
+      "Turn the machine off and let it cool",
+      "Remove the spray arms and clear the nozzles",
+      "Clean the scrap screens and strainers",
+      "Reinstall and test"
+     ],
+     "why": "Blocked nozzles leave food on dishes.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Commercial washer",
+   "match": "washer[- ]?extractor|\\bwasher\\b|washing machine",
+   "flags": "i",
+   "life": {
+    "typicalYears": 10,
+    "lowYears": 8,
+    "highYears": 12,
+    "costLow": 4000,
+    "costHigh": 8000
+   },
+   "tasks": [
+    {
+     "title": "Clean the door gasket and chemical dispenser",
+     "intervalDays": 14,
+     "minutes": 10,
+     "tools": "cloth, mild cleaner",
+     "steps": [
+      "Turn the machine off",
+      "Wipe lint and residue off the door gasket and glass",
+      "Flush the dispenser cups or injection points",
+      "Check the gasket for tears"
+     ],
+     "why": "Residue ruins the seal and causes leaks.",
+     "months": []
+    },
+    {
+     "title": "Clean the inlet screens and check the hoses",
+     "intervalDays": 90,
+     "minutes": 15,
+     "tools": "pliers, small brush, towel",
+     "steps": [
+      "Turn off the hot and cold water valves",
+      "Remove the fill hoses and clean the inlet screens",
+      "Look for bulges or cracks; replace any bad hose",
+      "Reconnect and check for leaks"
+     ],
+     "why": "Clogged screens slow fills; a burst hose floods the laundry.",
+     "months": []
+    },
+    {
+     "title": "Check the drain valve and lint trap",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "flashlight",
+     "steps": [
+      "Run a drain cycle and watch it empty fully",
+      "Clean the lint trap or drain screen if equipped",
+      "Look for leaks at the drain valve",
+      "Note slow draining for repair"
+     ],
+     "why": "A slow drain overworks the motor and leaves loads wet.",
+     "months": []
+    },
+    {
+     "title": "Check belts, level and anchor bolts",
+     "intervalDays": 180,
+     "minutes": 20,
+     "tools": "wrench set, level",
+     "steps": [
+      "Turn off power at the disconnect and lock it out",
+      "Check belt wear and tension (skip on direct-drive models)",
+      "Check the machine is level and the anchor bolts are tight",
+      "Restore power and run a short cycle"
+     ],
+     "why": "Loose mounts and worn belts cause shaking and breakdowns.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Commercial dryer",
+   "match": "dryer",
+   "flags": "i",
+   "life": {
+    "typicalYears": 13,
+    "lowYears": 10,
+    "highYears": 15,
+    "costLow": 3500,
+    "costHigh": 7000
+   },
+   "tasks": [
+    {
+     "title": "Check the lint screen",
+     "intervalDays": 7,
+     "minutes": 5,
+     "tools": "",
+     "steps": [
+      "Pull the lint screen",
+      "Clean it and check for tears or holes",
+      "Replace a torn screen",
+      "Remind staff to clean it after every load"
+     ],
+     "why": "Lint buildup is the top cause of dryer fires.",
+     "months": []
+    },
+    {
+     "title": "Clean the lint compartment",
+     "intervalDays": 30,
+     "minutes": 15,
+     "tools": "shop vac, flashlight",
+     "steps": [
+      "Turn the dryer off and let it cool",
+      "Remove the lint screen and vacuum the compartment behind it",
+      "Vacuum around the burner or heater area if you can reach it safely",
+      "Reinstall the screen"
+     ],
+     "why": "Lint that gets past the screen collects near the heat source.",
+     "months": []
+    },
+    {
+     "title": "Clean the exhaust duct and check the outside damper",
+     "intervalDays": 180,
+     "minutes": 45,
+     "tools": "duct brush, shop vac, screwdriver",
+     "steps": [
+      "Turn off power (and gas) and let it cool",
+      "Disconnect the duct at the dryer and brush and vacuum it",
+      "Check the outside hood flap opens freely",
+      "Reconnect with foil tape, not screws inside the duct",
+      "Run the dryer and feel for strong airflow outside"
+     ],
+     "why": "A clogged duct overheats the dryer and makes loads take longer.",
+     "months": []
+    },
+    {
+     "title": "Check the door seal, drum and gas connection",
+     "intervalDays": 90,
+     "minutes": 15,
+     "tools": "soapy water, spray bottle",
+     "steps": [
+      "Check the door seal and latch",
+      "Listen for drum roller or belt noise while running",
+      "On gas dryers, spray soapy water on the gas fittings and look for bubbles",
+      "Note anything for repair"
+     ],
+     "why": "Worn parts and gas leaks are safety problems.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Pool pump and filter",
+   "match": "(pool|spa|hot tub).*(pump|filter)|(pump|filter).*(pool|spa)|whisperflo|superflo|intelliflo|super pump|max-flo",
+   "flags": "i",
+   "life": {
+    "typicalYears": 8,
+    "lowYears": 6,
+    "highYears": 10,
+    "costLow": 1000,
+    "costHigh": 2500
+   },
+   "tasks": [
+    {
+     "title": "Empty the pump strainer basket",
+     "intervalDays": 7,
+     "minutes": 10,
+     "tools": "",
+     "steps": [
+      "Turn the pump off",
+      "Close valves if the pump is below water level",
+      "Remove the lid and empty the basket",
+      "Check the lid O-ring, reinstall, open valves and restart",
+      "Make sure the pump primes"
+     ],
+     "why": "A full basket starves the pump and burns up the seal.",
+     "months": []
+    },
+    {
+     "title": "Check filter pressure and backwash or clean",
+     "intervalDays": 7,
+     "minutes": 20,
+     "tools": "",
+     "steps": [
+      "Read the filter pressure gauge",
+      "If it's 8-10 psi above clean pressure, backwash (sand or DE) or clean the cartridges",
+      "Record the pressure",
+      "Check the water level after backwashing"
+     ],
+     "why": "A dirty filter means cloudy water and a strained pump.",
+     "months": []
+    },
+    {
+     "title": "Check the pump for leaks and noise",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "flashlight",
+     "steps": [
+      "Look for drips at the pump seal, unions and valves",
+      "Listen for bearing noise or screeching",
+      "Check the motor isn't too hot to touch",
+      "Note anything for repair"
+     ],
+     "why": "A leaking seal floods the motor and kills the bearings.",
+     "months": []
+    },
+    {
+     "title": "Deep-clean the filter",
+     "intervalDays": 90,
+     "minutes": 45,
+     "tools": "hose, filter cleaner",
+     "steps": [
+      "Turn the pump off",
+      "Deep-clean the cartridges, or check the sand or DE media",
+      "Restart and check for leaks"
+     ],
+     "why": "Tired filter media stops filtering.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Pool heater",
+   "match": "(pool|spa).*heater|heater.*(pool|spa)|heat pump.*pool",
+   "flags": "i",
+   "life": {
+    "typicalYears": 8,
+    "lowYears": 7,
+    "highYears": 10,
+    "costLow": 3000,
+    "costHigh": 6000
+   },
+   "tasks": [
+    {
+     "title": "Check operation and error codes",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "",
+     "steps": [
+      "Check the heater fires or runs when called for",
+      "Read any error codes on the display",
+      "Check the water temperature matches the setpoint",
+      "Note any issues"
+     ],
+     "why": "Early error codes point to flow or ignition problems.",
+     "months": []
+    },
+    {
+     "title": "Clear around the heater and check vents",
+     "intervalDays": 90,
+     "minutes": 15,
+     "tools": "brush",
+     "steps": [
+      "Clear leaves and debris from around and on top of the heater",
+      "Check vents and air openings are clear",
+      "Look for signs of rodents or nests",
+      "Check for water leaks under the heater"
+     ],
+     "why": "Blocked airflow causes poor heating and shutdowns.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Elevator",
+   "match": "elevator|\\blift\\b",
+   "flags": "i",
+   "life": {
+    "typicalYears": 25,
+    "lowYears": 20,
+    "highYears": 30,
+    "costLow": 80000,
+    "costHigh": 200000
+   },
+   "tasks": [
+    {
+     "title": "Test the cab emergency phone",
+     "intervalDays": 30,
+     "minutes": 5,
+     "tools": "",
+     "steps": [
+      "Press the emergency call button in the cab",
+      "Confirm it connects and the monitoring service answers",
+      "Tell them it's a test",
+      "Record the test"
+     ],
+     "why": "The phone is how a trapped guest gets help.",
+     "months": []
+    },
+    {
+     "title": "Check the cab, doors and buttons",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "",
+     "steps": [
+      "Ride to every floor",
+      "Check it levels with each floor",
+      "Check the door reopens when the edge is blocked",
+      "Check the lights, buttons and inspection certificate"
+     ],
+     "why": "Doors and leveling problems are the most common elevator injuries.",
+     "months": []
+    },
+    {
+     "title": "Check the machine room is clear and locked",
+     "intervalDays": 30,
+     "minutes": 5,
+     "tools": "",
+     "steps": [
+      "Make sure nothing is stored in the machine room",
+      "Check it's locked and the lights work",
+      "Look for oil leaks or water",
+      "Report anything to the elevator contractor"
+     ],
+     "why": "Storage in the machine room is a code violation and a fire risk.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Fitness equipment",
+   "match": "treadmill|elliptical|exercise bike|stationary bike|spin bike|rowing machine|rower|fitness|cardio|weight machine|stair ?climber",
+   "flags": "i",
+   "life": {
+    "typicalYears": 8,
+    "lowYears": 7,
+    "highYears": 10,
+    "costLow": 4000,
+    "costHigh": 9000
+   },
+   "tasks": [
+    {
+     "title": "Wipe down and check cords and safety key",
+     "intervalDays": 7,
+     "minutes": 10,
+     "tools": "disinfectant wipes",
+     "steps": [
+      "Wipe the frame, handles and console",
+      "Check the power cord and plug for damage",
+      "Check the safety key or clip is there and stops the machine",
+      "Put an out-of-order sign on anything unsafe"
+     ],
+     "why": "A frayed cord or missing safety key is a guest injury waiting to happen.",
+     "months": []
+    },
+    {
+     "title": "Check belt tracking and tension",
+     "intervalDays": 30,
+     "minutes": 15,
+     "tools": "hex keys",
+     "steps": [
+      "Run the treadmill at walking speed",
+      "Check the belt stays centered and doesn't slip",
+      "Adjust the rear roller bolts as the manual directs",
+      "Skip on machines without a running belt"
+     ],
+     "why": "A slipping or off-center belt wears out fast and can trip a guest.",
+     "months": []
+    },
+    {
+     "title": "Vacuum under the motor cover and tighten bolts",
+     "intervalDays": 90,
+     "minutes": 30,
+     "tools": "screwdriver, shop vac, hex keys",
+     "steps": [
+      "Unplug the machine",
+      "Remove the motor cover and vacuum dust from the motor and board",
+      "Vacuum under the machine",
+      "Tighten frame bolts and check cables on strength machines",
+      "Lubricate the deck only if the manufacturer calls for it"
+     ],
+     "why": "Dust overheats motor boards; loose bolts cause wobble and wear.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Commercial refrigerator or freezer",
+   "match": "refrigerator|fridge|freezer|walk[- ]in|reach[- ]in|cooler",
+   "flags": "i",
+   "life": {
+    "typicalYears": 12,
+    "lowYears": 10,
+    "highYears": 15,
+    "costLow": 3000,
+    "costHigh": 8000
+   },
+   "tasks": [
+    {
+     "title": "Check temperatures",
+     "intervalDays": 7,
+     "minutes": 5,
+     "tools": "thermometer",
+     "steps": [
+      "Read the unit's thermometer",
+      "Check it against a separate thermometer",
+      "Record both readings",
+      "Adjust the control if it's out of range"
+     ],
+     "why": "Food safety depends on steady temperatures.",
+     "months": []
+    },
+    {
+     "title": "Clean the condenser coil",
+     "intervalDays": 90,
+     "minutes": 20,
+     "tools": "coil brush, shop vac",
+     "steps": [
+      "Turn the unit off or unplug it",
+      "Brush and vacuum the condenser coil",
+      "Clear the area around the vents",
+      "Turn it back on"
+     ],
+     "why": "A dirty coil makes the compressor run hot and fail early.",
+     "months": []
+    },
+    {
+     "title": "Check door gaskets and hinges",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "",
+     "steps": [
+      "Close the door on a dollar bill; it should hold firm",
+      "Look for torn or hard gaskets",
+      "Check the door closes by itself",
+      "Order any gaskets that fail"
+     ],
+     "why": "Leaky gaskets waste power and ice up the coil.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Rooftop HVAC unit",
+   "match": "roof ?top|\\brtu\\b|package(d)? (unit|hvac|heat pump|gas|a\\/?c)|air handler|\\bahu\\b|make[- ]?up air|\\bmau\\b",
+   "flags": "i",
+   "life": {
+    "typicalYears": 15,
+    "lowYears": 12,
+    "highYears": 20,
+    "costLow": 8000,
+    "costHigh": 20000
+   },
+   "tasks": [
+    {
+     "title": "Replace the air filters",
+     "intervalDays": 90,
+     "minutes": 20,
+     "tools": "filters (size on the old ones), marker",
+     "steps": [
+      "Turn off the unit at the disconnect",
+      "Remove the filter access panel",
+      "Swap in new filters with the airflow arrows pointing the right way",
+      "Write the date on the frame",
+      "Close the panel and restore power"
+     ],
+     "why": "Clogged filters cut airflow and freeze or overheat the unit.",
+     "months": []
+    },
+    {
+     "title": "Clean the condenser coil",
+     "intervalDays": 365,
+     "minutes": 45,
+     "tools": "garden hose, coil cleaner, fin comb",
+     "steps": [
+      "Turn off power at the disconnect and lock it out",
+      "Remove the coil guards if needed",
+      "Spray coil cleaner and rinse from the inside out",
+      "Straighten bent fins",
+      "Restore power and check it runs"
+     ],
+     "why": "A dirty coil raises head pressure and power bills.",
+     "months": [
+      3,
+      4
+     ]
+    },
+    {
+     "title": "Clear the condensate drain and pan",
+     "intervalDays": 90,
+     "minutes": 15,
+     "tools": "shop vac, pan tablets",
+     "steps": [
+      "Turn the unit off",
+      "Vacuum out the drain line from the outlet",
+      "Clean the drain pan and add a pan tablet",
+      "Check water flows out freely"
+     ],
+     "why": "A clogged drain leaks through the ceiling below.",
+     "months": [
+      4,
+      7
+     ]
+    },
+    {
+     "title": "Check belts and pulleys",
+     "intervalDays": 90,
+     "minutes": 15,
+     "tools": "wrench set, belt gauge",
+     "steps": [
+      "Lock out power",
+      "Check the blower belt for cracks, glazing and tension",
+      "Check the pulleys line up",
+      "Replace or adjust the belt if needed (skip on direct-drive units)"
+     ],
+     "why": "A slipping or broken belt means no airflow.",
+     "months": []
+    },
+    {
+     "title": "Check the heating section before winter",
+     "intervalDays": 365,
+     "minutes": 30,
+     "tools": "flashlight",
+     "steps": [
+      "Lock out power and open the heat section",
+      "Look for rust, soot or cracks around the burners or heat strips",
+      "Check the flue is clear",
+      "Restore power and run a heating cycle"
+     ],
+     "why": "Finding a heating problem in the fall avoids a no-heat call in winter.",
+     "months": [
+      9,
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Split system or mini-split",
+   "match": "mini[- ]?split|ductless|split system|heat pump|condensing unit|furnace|\\bhvac\\b|a\\/?c unit|air condition",
+   "flags": "i",
+   "life": {
+    "typicalYears": 15,
+    "lowYears": 12,
+    "highYears": 18,
+    "costLow": 3000,
+    "costHigh": 8000
+   },
+   "tasks": [
+    {
+     "title": "Clean the indoor filters",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "vacuum, water",
+     "steps": [
+      "Turn the unit off",
+      "Open the front panel and remove the filters",
+      "Vacuum and rinse them, let them dry",
+      "Reinstall and turn the unit on"
+     ],
+     "why": "Dirty filters cut airflow and comfort.",
+     "months": []
+    },
+    {
+     "title": "Clean the indoor coil and drain",
+     "intervalDays": 180,
+     "minutes": 30,
+     "tools": "no-rinse coil cleaner, drain tablets, shop vac",
+     "steps": [
+      "Turn off power",
+      "Spray no-rinse cleaner on the indoor coil",
+      "Vacuum or flush the condensate drain",
+      "Restore power and check it drains"
+     ],
+     "why": "Coil and drain buildup causes leaks and musty smells.",
+     "months": []
+    },
+    {
+     "title": "Clean the outdoor unit and clear around it",
+     "intervalDays": 365,
+     "minutes": 30,
+     "tools": "garden hose, brush",
+     "steps": [
+      "Turn off power at the outdoor disconnect",
+      "Clear leaves and debris from around the unit",
+      "Rinse the coil gently from the inside out",
+      "Check the refrigerant line insulation",
+      "Restore power"
+     ],
+     "why": "Blocked outdoor coils cut capacity and raise power use.",
+     "months": [
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Water softener",
+   "match": "softener",
+   "flags": "i",
+   "life": {
+    "typicalYears": 12,
+    "lowYears": 10,
+    "highYears": 15,
+    "costLow": 2000,
+    "costHigh": 6000
+   },
+   "tasks": [
+    {
+     "title": "Check and add salt",
+     "intervalDays": 14,
+     "minutes": 10,
+     "tools": "salt bags",
+     "steps": [
+      "Open the brine tank",
+      "Add salt to keep it at least half full",
+      "Break up any crust (salt bridge) with a broom handle",
+      "Close the lid"
+     ],
+     "why": "No salt means hard water reaches the water heaters and ice machines.",
+     "months": []
+    },
+    {
+     "title": "Test hardness and check the settings",
+     "intervalDays": 90,
+     "minutes": 15,
+     "tools": "hardness test strips",
+     "steps": [
+      "Test the water after the softener",
+      "Check the clock and regeneration settings",
+      "Adjust the regeneration if hardness is getting through",
+      "Record the result"
+     ],
+     "why": "Scale damages every water-using appliance downstream.",
+     "months": []
+    },
+    {
+     "title": "Clean the brine tank",
+     "intervalDays": 365,
+     "minutes": 60,
+     "tools": "shop vac, bucket, brush",
+     "steps": [
+      "Put the softener in bypass",
+      "Scoop out old salt and sludge",
+      "Rinse the tank",
+      "Refill with salt and return to service"
+     ],
+     "why": "Sludge clogs the brine line and stops regeneration.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Exhaust or supply fan",
+   "match": "exhaust fan|supply fan|roof fan|ventilation fan|inline fan|\\bfan\\b",
+   "flags": "i",
+   "life": {
+    "typicalYears": 15,
+    "lowYears": 12,
+    "highYears": 20,
+    "costLow": 1500,
+    "costHigh": 6000
+   },
+   "tasks": [
+    {
+     "title": "Check belts and pulleys",
+     "intervalDays": 90,
+     "minutes": 15,
+     "tools": "wrench set",
+     "steps": [
+      "Lock out power at the disconnect",
+      "Check belt wear and tension",
+      "Check the pulleys line up",
+      "Adjust or replace the belt (skip on direct-drive fans)"
+     ],
+     "why": "A broken belt stops ventilation without anyone noticing.",
+     "months": []
+    },
+    {
+     "title": "Clean the fan wheel and grease bearings",
+     "intervalDays": 180,
+     "minutes": 30,
+     "tools": "brush, shop vac, grease gun",
+     "steps": [
+      "Lock out power",
+      "Brush and vacuum the fan wheel and housing",
+      "Grease the bearings if they have fittings (don't overfill)",
+      "Restore power and check it runs quietly"
+     ],
+     "why": "A dirty wheel loses airflow and vibrates.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Sump or sewage ejector pump",
+   "match": "sump|ejector|sewage pump|lift station",
+   "flags": "i",
+   "life": {
+    "typicalYears": 10,
+    "lowYears": 7,
+    "highYears": 12,
+    "costLow": 1500,
+    "costHigh": 5000
+   },
+   "tasks": [
+    {
+     "title": "Test the pump and float",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "bucket of water",
+     "steps": [
+      "Pour water into the pit until the float rises",
+      "Check the pump starts and empties the pit",
+      "Check it shuts off",
+      "Test the high-water alarm if there is one"
+     ],
+     "why": "You find out a sump pump failed when the basement floods.",
+     "months": []
+    },
+    {
+     "title": "Clean the pit and check the check valve",
+     "intervalDays": 180,
+     "minutes": 30,
+     "tools": "gloves, shop vac",
+     "steps": [
+      "Unplug the pump",
+      "Remove debris from the pit",
+      "Check the check valve holds (no water running back)",
+      "Plug in and test again"
+     ],
+     "why": "Debris jams the float and wears out the pump.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Generator",
+   "match": "generator|genset",
+   "flags": "i",
+   "life": {
+    "typicalYears": 25,
+    "lowYears": 20,
+    "highYears": 30,
+    "costLow": 20000,
+    "costHigh": 60000
+   },
+   "tasks": [
+    {
+     "title": "Weekly visual check",
+     "intervalDays": 7,
+     "minutes": 10,
+     "tools": "flashlight",
+     "steps": [
+      "Check oil and coolant levels",
+      "Look for leaks under the unit",
+      "Check the battery charger shows normal",
+      "Check the control is in Auto"
+     ],
+     "why": "Most generator failures are dead batteries and leaks nobody saw.",
+     "months": []
+    },
+    {
+     "title": "Run it under load",
+     "intervalDays": 30,
+     "minutes": 45,
+     "tools": "",
+     "steps": [
+      "Follow your transfer switch's test procedure",
+      "Run it for at least 30 minutes with load",
+      "Watch for warning lights and unusual noise",
+      "Return it to Auto and record the run"
+     ],
+     "why": "Regular runs keep it ready and are required for emergency generators.",
+     "months": []
+    },
+    {
+     "title": "Check the battery and connections",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "wire brush, voltmeter",
+     "steps": [
+      "Check the battery voltage",
+      "Clean corrosion off the terminals",
+      "Check the cables are tight",
+      "Record the reading"
+     ],
+     "why": "A weak battery means no start when the power goes out.",
+     "months": []
+    }
+   ]
+  },
+  {
+   "label": "Pump",
+   "match": "\\bpump\\b|circulator|booster",
+   "flags": "i",
+   "life": {
+    "typicalYears": 15,
+    "lowYears": 10,
+    "highYears": 20,
+    "costLow": 800,
+    "costHigh": 5000
+   },
+   "tasks": [
+    {
+     "title": "Check the pump for leaks, heat and noise",
+     "intervalDays": 30,
+     "minutes": 10,
+     "tools": "flashlight",
+     "steps": [
+      "Look for drips at the seal and flanges",
+      "Feel the motor is warm, not hot",
+      "Listen for grinding or cavitation",
+      "Note anything for repair"
+     ],
+     "why": "Seal leaks and bearing noise are early warnings.",
+     "months": []
+    },
+    {
+     "title": "Lubricate and check the coupling",
+     "intervalDays": 180,
+     "minutes": 20,
+     "tools": "grease or oil per manufacturer",
+     "steps": [
+      "Lock out power",
+      "Grease or oil the bearings if the pump has fittings",
+      "Check the coupling guard and coupling wear",
+      "Restore power and check it runs smoothly"
+     ],
+     "why": "Dry bearings fail fast.",
+     "months": []
+    }
+   ]
+  }
+ ]
+}

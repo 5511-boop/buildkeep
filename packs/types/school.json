@@ -1,0 +1,78 @@
+{
+ "typeId": "school",
+ "version": 1,
+ "tier": "full",
+ "note": "A starting list. Delete what you don't have, change quantities, and add the rest. Nothing is added until you pick it.",
+ "equipment": [
+  {
+   "name": "Rooftop HVAC unit",
+   "qty": 4,
+   "requires": null
+  },
+  {
+   "name": "Boiler",
+   "qty": 1,
+   "requires": "boilerPlant"
+  },
+  {
+   "name": "Water heater",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Commercial dishwasher",
+   "qty": 1,
+   "requires": "kitchen"
+  },
+  {
+   "name": "Walk-in cooler",
+   "qty": 1,
+   "requires": "kitchen"
+  },
+  {
+   "name": "Pool pump and filter",
+   "qty": 1,
+   "requires": "pool"
+  },
+  {
+   "name": "Elevator",
+   "qty": 1,
+   "requires": "elevators"
+  },
+  {
+   "name": "Exhaust or supply fan",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Automatic door",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Sump or sewage ejector pump",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Generator",
+   "qty": 1,
+   "requires": "generator"
+  },
+  {
+   "name": "Fire sprinkler riser and valves",
+   "qty": 1,
+   "requires": "fireSprinklers"
+  },
+  {
+   "name": "Light fixtures",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Access control or cameras",
+   "qty": 1,
+   "requires": null
+  }
+ ]
+}

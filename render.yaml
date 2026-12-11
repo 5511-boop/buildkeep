@@ -1,0 +1,45 @@
+# Render Blueprint for BuildKeep: one small web server plus a 1 GB disk that holds the database.
+# In Render choose New > Blueprint, pick this repository, and Render sets everything below up.
+# It asks you for the values marked "sync: false" (your owner email and password, and your Anthropic key).
+services:
+  - type: web
+    name: buildkeep          # renamed from plantkeep; rename it in the Render dashboard at the same time
+    runtime: node
+    plan: 0.5c-512mb         # 0.5 CPU, 512 MB, $7 a month (formerly "starter"); a disk needs a paid instance, not "free"
+    region: ohio             # the closest Render region to Missouri
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    disk:
+      name: plantkeep-data   # keeps its old name on purpose: renaming a disk can make Render create a new, empty one
+      mountPath: /var/data   # must match DATA_DIR below
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: NODE_VERSION
+        value: "22"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ALERT_NTFY_TOPIC    # your private ntfy topic: new signups push to your phone (see README)
+        sync: false
+      - key: ALERT_EMAIL         # optional: also email new signups here
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET   # signing secret of the Stripe webhook endpoint (whsec_...), for /api/stripe/webhook
+        sync: false
+      - key: R2_ENDPOINT         # off-site backups: https://<account id>.r2.cloudflarestorage.com
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY   # restricted key: read Checkout Sessions and Subscriptions only (opens accounts after online checkout)
+        sync: false
+      - key: AI_MONTHLY_ALLOWANCE
+        value: "10"

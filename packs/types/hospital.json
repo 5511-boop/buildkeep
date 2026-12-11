@@ -1,0 +1,78 @@
+{
+ "typeId": "hospital",
+ "version": 1,
+ "tier": "basic",
+ "note": "Basic starter list. These building types have safety rules (lockout/tagout, medical gas, hot work) that need your own written procedures, so BuildKeep only lists routine in-house checks. Review every item.",
+ "equipment": [
+  {
+   "name": "Boiler",
+   "qty": 1,
+   "requires": "boilerPlant"
+  },
+  {
+   "name": "Water heater",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Rooftop HVAC unit",
+   "qty": 2,
+   "requires": null
+  },
+  {
+   "name": "Elevator",
+   "qty": 1,
+   "requires": "elevators"
+  },
+  {
+   "name": "Generator",
+   "qty": 1,
+   "requires": "generator"
+  },
+  {
+   "name": "Fire pump",
+   "qty": 1,
+   "requires": "firePump"
+  },
+  {
+   "name": "Fire sprinkler riser and valves",
+   "qty": 1,
+   "requires": "fireSprinklers"
+  },
+  {
+   "name": "Walk-in cooler",
+   "qty": 1,
+   "requires": "refrigeration"
+  },
+  {
+   "name": "Ice machine",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Commercial dishwasher",
+   "qty": 1,
+   "requires": "kitchen"
+  },
+  {
+   "name": "Sump or sewage ejector pump",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Exhaust or supply fan",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Automatic door",
+   "qty": 1,
+   "requires": null
+  },
+  {
+   "name": "Light fixtures",
+   "qty": 1,
+   "requires": null
+  }
+ ]
+}

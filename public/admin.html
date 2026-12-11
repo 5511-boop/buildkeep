@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16323A">
+<link rel="icon" href="/icon-192.png">
+<title>BuildKeep Master Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Master Console: a ledger of customers. Same tokens as the BuildKeep app; figures in mono so columns line up. */
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --surface-2:#E9EEEB; --ink:#16323A; --muted:#5C7075; --line:#D3DCD8;
+  --accent:#F0A500; --on-accent:#16323A; --ok:#2E7D4F; --ok-bg:#E1F1E7; --warn:#A45F00; --warn-bg:#FCEFD4; --crit:#B3361F; --crit-bg:#F9E2DC; --info:#2F5D8A; --info-bg:#E0EAF4;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ color-scheme:dark;
+  --bg:#0F1C20; --surface:#16272C; --surface-2:#1C3137; --ink:#E6EEEC; --muted:#93A6AA; --line:#2A3F45; --accent:#F5B52A; --on-accent:#10222A;
+  --ok:#6FCF97; --ok-bg:#173A29; --warn:#F2B560; --warn-bg:#3A2C12; --crit:#F08A74; --crit-bg:#3F1D17; --info:#8DB8E6; --info-bg:#1A2E44; } }
+:root[data-theme="dark"]{ color-scheme:dark;
+  --bg:#0F1C20; --surface:#16272C; --surface-2:#1C3137; --ink:#E6EEEC; --muted:#93A6AA; --line:#2A3F45; --accent:#F5B52A; --on-accent:#10222A;
+  --ok:#6FCF97; --ok-bg:#173A29; --warn:#F2B560; --warn-bg:#3A2C12; --crit:#F08A74; --crit-bg:#3F1D17; --info:#8DB8E6; --info-bg:#1A2E44; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;padding-inline:16px;padding-block:0 48px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:16px 12px;border-bottom:2px solid var(--ink)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:.02em}
+.mark{width:30px;height:30px;background:var(--accent);color:var(--on-accent);border-radius:6px;display:grid;place-items:center}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h2{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:24px;line-height:1;margin:0}
+.muted{color:var(--muted)}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.big{font-family:var(--mono);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+form{display:flex;flex-direction:column;gap:10px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%;min-width:0}
+.btn{font:inherit;cursor:pointer;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:9px 14px;font-weight:600;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.linkbox{background:var(--surface-2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.linkbox input{font-family:var(--mono);font-size:12px}
+.hotel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.hotel.paused{border-left:4px solid var(--warn)}
+.name{font-weight:600;font-size:17px}
+.chip{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.on{background:var(--ok-bg);color:var(--ok)} .off{background:var(--warn-bg);color:var(--warn)} .bad{background:var(--crit-bg);color:var(--crit)} .inf{background:var(--info-bg);color:var(--info)}
+.nums{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.people{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.msg{font-size:13px;color:var(--muted)}
+.linkish{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+.err{color:var(--crit)}
+[hidden]{display:none!important}
+@media (max-width:980px){ .strip{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:760px){ .strip{grid-template-columns:1fr} .cols{grid-template-columns:1fr} .fields{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.2-.6-.6-2.2z"/></svg></span>BUILDKEEP <span class="label" style="margin-left:6px">Master Console</span></div>
+    <button class="btn ghost sm" id="signOut" type="button">Sign out</button>
+  </header>
+
+  <div id="storageWarn" role="alert" hidden style="background:var(--crit-bg);color:var(--crit);border-radius:12px;padding:12px 14px;font-weight:600"></div>
+
+  <section class="strip" aria-label="Summary">
+    <div class="tile"><span class="label">Customers</span><span class="big" id="tHotels">–</span><span class="muted" id="tHotelsSub" style="font-size:13px"></span></div>
+    <div class="tile"><span class="label">AI this month</span><span class="big" id="tSpend">–</span><span class="muted" id="tSpendSub" style="font-size:13px"></span></div>
+    <div class="tile"><span class="label">Demos this week</span><span class="big" id="tDemo">–</span><span class="muted" id="tDemoSub" style="font-size:13px"></span></div>
+    <div class="tile"><span class="label">AI setup</span><span class="big" id="tAi" style="font-size:18px">–</span><span class="muted" id="tAiSub" style="font-size:13px"></span></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px" aria-labelledby="hotelsH">
+    <div class="row" style="justify-content:space-between"><h2 id="hotelsH">Customers</h2><span class="msg" id="listMsg"></span></div>
+    <div id="hotels" style="display:flex;flex-direction:column;gap:10px"><p class="muted">Loading…</p></div>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-labelledby="addH">
+      <h2 id="addH">Add a customer</h2>
+      <p class="muted" style="font-size:14px">Do this after they pay. You get a setup link to send to their Administrator; it works once and lasts 7 days.</p>
+      <form id="addForm" autocomplete="off">
+        <div class="fields">
+          <label>Business or company name<input name="name" required maxlength="80"></label>
+          <label>Administrator's email<input name="adminEmail" type="email" required></label>
+          <label>Administrator's name (optional)<input name="adminName" maxlength="80"></label>
+          <label>Plan (sets the AI allowance)<select id="tierIn"><option value="">Pick a size…</option><option value="1">Homes, up to 5,000 sq ft · $5/mo</option><option value="3">Up to 10,000 sq ft · $12/mo</option><option value="5">10,001 to 25,000 · $19/mo</option><option value="6">25,001 to 50,000 · $35/mo</option><option value="8">50,001 to 100,000 · $49/mo</option><option value="10">100,001 to 150,000 · $75/mo</option><option value="10">150,001 to 250,000 · $99/mo</option></select></label>
+          <label>Locations included<input name="maxSites" type="number" min="1" max="500" step="1" value="1"></label>
+          <label>Monthly AI allowance ($)<input name="aiAllowance" type="number" min="0" max="10000" step="1" id="allowIn"></label>
+          <label>Start with<select name="aiMode"><option value="on">API on</option><option value="off">API off (manual)</option></select></label>
+          <label>Trial<select name="trial"><option value="yes">14-day free trial (no downloads or AI)</option><option value="no">Paid now (full access)</option></select></label>
+        </div>
+        <label>Notes for you (plan, price, contact)<input name="notes" maxlength="500"></label>
+        <div class="row"><button class="btn" type="submit">Create customer and setup link</button><span class="msg" id="addMsg"></span></div>
+      </form>
+      <div class="linkbox" id="newLink" hidden></div>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <section class="panel" aria-labelledby="bkH">
+        <h2 id="bkH">Backups</h2>
+        <p class="muted" style="font-size:14px">The server keeps a daily copy for 14 days, and copies each one to Cloudflare R2 for 30 days once the R2 settings are in Render. Download one to your own computer every week too.</p>
+        <div class="row"><a class="btn ghost sm" href="/api/admin/backup" download>Download the whole database</a><button class="btn ghost sm" type="button" id="offsiteBtn">Send today's backup to R2 now</button><span class="msg" id="offsiteMsg"></span></div>
+      </section>
+      <section class="panel" aria-labelledby="pwH">
+        <h2 id="pwH">Your password</h2>
+        <form id="pwForm" autocomplete="off">
+          <label>Current password<input name="current" type="password" autocomplete="current-password" required></label>
+          <label>New password (10 or more characters)<input name="next" type="password" autocomplete="new-password" minlength="10" required></label>
+          <label>New password again<input name="again" type="password" autocomplete="new-password" minlength="10" required></label>
+          <div class="row"><button class="btn ghost sm" type="submit">Change password</button><span class="msg" id="pwMsg"></span></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const money = v => "$" + (Number(v) || 0).toFixed(2);
+  const day = iso => iso ? new Date(iso).toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"}) : "never";
+  const open = {people: {}, links: {}, del: {}, edit: {}};
+  let data = null;
+  async function call(method, url, body){
+    const r = await fetch(url, {method, credentials: "same-origin", headers: {"content-type": "application/json", "x-plantkeep": "1"}, body: body ? JSON.stringify(body) : undefined});
+    if(r.status === 401){ location.href = "/login?next=/admin"; throw {message: "Signed out"}; }
+    let j = {}; try{ j = await r.json(); }catch(e){}
+    if(!r.ok) throw j;
+    return j;
+  }
+  function linkBox(label, link){
+    return `<div class="linkbox"><span style="font-size:14px">${esc(label)}</span><input readonly value="${esc(link)}" aria-label="Link to send"><div><button class="btn sm" type="button" data-copy="${esc(link)}">Copy link</button></div></div>`;
+  }
+  function render(){
+    const cs = data.companies, ai = data.ai;
+    $("#storageWarn").textContent = data.warning || "";
+    $("#storageWarn").hidden = !data.warning;
+    const active = cs.filter(c => c.status === "active").length;
+    $("#tHotels").textContent = cs.length;
+    $("#tHotelsSub").textContent = `${active} active · ${cs.length - active} paused`;
+    // the live demo on the home page: opened, and how many of those visitors changed something in it
+    const dm = data.demos;
+    if(dm){
+      $("#tDemo").textContent = dm.week.n;
+      $("#tDemoSub").textContent = `${dm.week.used} clicked around · ${dm.today.n} today · ${dm.month.n} in 30 days`;
+    }
+    $("#tSpend").textContent = money(ai.spent);
+    $("#tSpendSub").textContent = `${ai.calls} AI job${ai.calls === 1 ? "" : "s"} across all customers`;
+    const prob = ai.keySet && ai.enabled && ai.problem;
+    // the last AI job failed and none has worked since: say what Anthropic said
+    const lastErr = ai.keySet && ai.enabled && !prob && ai.lastError && (!ai.lastOk || ai.lastError.at > ai.lastOk) ? ai.lastError : null;
+    const when = iso => new Date(iso).toLocaleString(undefined, {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
+    $("#tAi").textContent = !ai.keySet ? "No API key" : !ai.enabled ? "Paused" : prob ? "Problem" : lastErr ? "Error" : "On";
+    $("#tAi").style.color = prob || lastErr ? "var(--crit)" : !ai.keySet || !ai.enabled ? "var(--warn)" : "var(--ok)";
+    $("#tAiSub").textContent = !ai.keySet ? "Every customer runs in manual mode until you add ANTHROPIC_API_KEY."
+      : prob ? `${prob.message} (${when(prob.at)})`
+      : lastErr ? `The last AI job (${lastErr.action || "AI"}, ${when(lastErr.at)}) failed. Anthropic said: ${lastErr.message || lastErr.code}${lastErr.status ? ` (${lastErr.status})` : ""}`
+      : `${ai.model} at $${ai.prices.in} in / $${ai.prices.out} out per million tokens`;
+    if(!$("#tierIn").dataset.wired){ $("#tierIn").dataset.wired = "1"; $("#tierIn").addEventListener("change", e => { if(e.target.value) $("#allowIn").value = e.target.value; }); }
+    if(!$("#allowIn").value) $("#allowIn").value = ai.defaultAllowance;
+    if(!cs.length){ $("#hotels").innerHTML = `<p class="muted">No customers yet. Add your first one above.</p>`; return; }
+    $("#hotels").innerHTML = cs.map(c => {
+      const paused = c.status !== "active", hrs = Math.round((c.minutes || 0) / 6) / 10;
+      const tLeft = c.trial_until ? Math.round((Date.parse(c.trial_until) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000) : null;
+      const trialChip = tLeft === null ? "" : tLeft >= 0 ? `<span class="chip off">Trial · ${tLeft} day${tLeft === 1 ? "" : "s"} left</span>` : `<span class="chip bad">Trial ended</span>`;
+      const aiChip = !c.ai_allowed ? `<span class="chip bad">AI blocked</span>` : c.ai_mode === "on" ? `<span class="chip inf">API on</span>` : `<span class="chip off">API off</span>`;
+      return `<article class="hotel${paused ? " paused" : ""}" data-id="${esc(c.id)}">
+        <div><span class="name">${esc(c.name)}</span><span class="chip ${paused ? "off" : "on"}">${paused ? "Paused" : "Active"}</span>${trialChip}${aiChip}</div>
+        <div class="nums">${c.users} ${c.users === 1 ? "person" : "people"} · ${c.sites} of ${c.max_sites} location${c.max_sites === 1 ? "" : "s"} · ${c.equipment} equipment${c.vehicles ? ` · ${c.vehicles} vehicle${c.vehicles === 1 ? "" : "s"}` : ""} · last change ${esc(day(c.last_change))} · since ${esc(day(c.created_at))}</div>
+        <div class="nums">AI used ${money(c.spent)} of ${money(c.ai_allowance)} this month · about ${hrs} h of work saved</div>
+        ${c.trial_until ? `<div class="muted" style="font-size:14px">Free trial ${tLeft >= 0 ? "ends" : "ended"} ${esc(day(c.trial_until + "T12:00:00"))}. Downloads and AI stay off until you end the trial. End it once Stripe shows their first payment, or pause them if they cancel.</div>` : ""}
+        ${c.admin_pending ? `<div style="font-size:14px"><b>Not set up yet:</b> ${esc(c.admin_email || "Their Administrator")} hasn't set a password. <button class="linkish" type="button" data-adminlink="${esc(c.admin_id)}" style="font-size:13px">Get their setup link</button></div>` : ""}
+        ${c.billing_note ? `<div style="font-size:14px;color:var(--crit)"><b>Stripe:</b> ${esc(c.billing_note)}${c.billing_paused && c.status !== "active" ? " (paused by Stripe; a new payment turns it back on)" : ""} <button class="linkish" type="button" data-act="clearnote" style="font-size:13px">Clear</button></div>` : ""}
+        ${c.notes ? `<div class="muted" style="font-size:14px"><b>Your notes:</b> ${esc(c.notes)}</div>` : ""}
+        <div class="row">
+          <button class="btn ghost sm" type="button" data-act="edit">${open.edit[c.id] ? "Cancel edit" : "Rename / notes"}</button>
+          <button class="btn ghost sm" type="button" data-act="status">${paused ? "Resume" : "Pause"}</button>
+          <button class="btn ghost sm" type="button" data-act="trial">${c.trial_until ? "End trial (they paid)" : "Start 14-day trial"}</button>
+          <button class="btn ghost sm" type="button" data-act="ai">${c.ai_allowed ? "Block AI" : "Allow AI"}</button>
+          <label style="flex-direction:row;align-items:center;gap:6px;font-size:13px">Monthly AI allowance $<input type="number" min="0" max="10000" step="1" value="${esc(c.ai_allowance)}" data-allow style="width:90px"></label>
+          <button class="btn ghost sm" type="button" data-act="allow">Save</button>
+          <label style="flex-direction:row;align-items:center;gap:6px;font-size:13px">Locations allowed<input type="number" min="1" max="500" step="1" value="${esc(c.max_sites)}" data-maxsites style="width:70px"></label>
+          <button class="btn ghost sm" type="button" data-act="maxsites">Save</button>
+          <button class="btn ghost sm" type="button" data-act="people">${open.people[c.id] ? "Hide people" : "People"}</button>
+          <a class="btn ghost sm" href="/api/admin/companies/${encodeURIComponent(c.id)}/export" download>Export data</a>
+          ${paused && !open.del[c.id] ? `<button class="btn ghost sm" type="button" data-act="del" style="color:var(--crit)">Delete customer</button>` : ""}
+        </div>
+        ${open.edit[c.id] ? `<div class="linkbox">
+          <label style="font-size:14px">Customer name<input type="text" data-ename maxlength="80" value="${esc(c.name)}"></label>
+          <label style="font-size:14px">Notes (only you see these)<input type="text" data-enotes maxlength="500" value="${esc(c.notes || "")}"></label>
+          <label style="font-size:14px">Stripe customer ID (so Stripe's updates reach this customer)<input type="text" data-estripe maxlength="64" placeholder="cus_..." value="${esc(c.stripe_customer || "")}"></label>
+          <div class="row"><button class="btn sm" type="button" data-act="editsave">Save</button><span class="muted" style="font-size:13px">Their team sees the new name the next time they open BuildKeep.</span></div>
+        </div>` : ""}
+        ${paused && open.del[c.id] ? `<div class="linkbox" style="border:1px solid var(--crit)">
+          <span style="font-size:14px">This deletes ${esc(c.name)}, its people and every record for good. Export its data first if they want a copy. Type the customer's name to confirm.</span>
+          <input type="text" data-delname autocomplete="off" aria-label="Type ${esc(c.name)} to confirm">
+          <div class="row"><button class="btn sm" type="button" data-act="delyes" style="background:var(--crit);color:var(--bg)">Delete for good</button><button class="btn ghost sm" type="button" data-act="delno">Cancel</button></div>
+        </div>` : ""}
+        ${open.people[c.id] ? `<div class="people">${open.people[c.id] === "loading" ? "Loading…" : open.people[c.id].map(u => `<div class="row"><span><b>${esc(u.name || u.email)}</b>${u.name ? ` <span class="muted">${esc(u.email)}</span>` : ""} · ${({admin: "Administrator", gm: "General manager", manager: "Manager", member: "Manager", technician: "Technician", readonly: "Read-only"})[u.role] || "Team member"}${u.pending ? " · <span class=\"muted\">not set up yet</span>" : ""}</span><button class="btn ghost sm" type="button" data-link="${esc(u.id)}">${u.pending ? "New setup link" : "Password reset link"}</button></div>`).join("") || "<span class=\"muted\">No one yet.</span>"}</div>` : ""}
+        ${open.links[c.id] ? linkBox(open.links[c.id].label, open.links[c.id].link) : ""}
+        <div class="msg" data-msg></div>
+      </article>`;
+    }).join("");
+  }
+  async function load(){
+    try{ data = await call("GET", "/api/admin/overview"); render(); $("#listMsg").textContent = ""; }
+    catch(e){ $("#listMsg").textContent = (e && e.message) || "Couldn't load. Reload the page."; }
+  }
+  $("#addForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = e.target, E = f.elements, btn = f.querySelector("button");
+    btn.disabled = true; $("#addMsg").textContent = "";
+    try{
+      const j = await call("POST", "/api/admin/companies", {name: E.name.value, adminEmail: E.adminEmail.value, adminName: E.adminName.value, aiAllowance: Number(E.aiAllowance.value), maxSites: Number(E.maxSites.value) || 1, aiMode: E.aiMode.value, trial: E.trial.value === "yes", notes: E.notes.value});
+      $("#newLink").innerHTML = linkBox(j.existing
+        ? `${E.adminEmail.value.trim()} already has a BuildKeep sign-in, so they are now the Administrator of this customer too. Send them this sign-in link; they use their usual password and pick this account under Account.`
+        : `Send this link to ${E.adminEmail.value.trim()}. It works once and lasts 7 days.`, j.link);
+      $("#newLink").hidden = false;
+      f.reset(); $("#tierIn").value = ""; E.aiAllowance.value = data ? data.ai.defaultAllowance : "";
+      await load();
+    }catch(err){ $("#addMsg").textContent = (err && err.message) || "Couldn't add the customer."; $("#addMsg").className = "msg err"; }
+    btn.disabled = false;
+  });
+  document.addEventListener("click", async e => {
+    const cp = e.target.closest("[data-copy]");
+    if(cp){ try{ await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = "Copied"; }catch(x){ const inp = cp.closest(".linkbox").querySelector("input"); inp.focus(); inp.select(); cp.textContent = "Selected. Copy it now"; } return; }
+    const card = e.target.closest(".hotel"); if(!card) return;
+    const id = card.dataset.id, c = data.companies.find(x => x.id === id), msg = card.querySelector("[data-msg]");
+    const act = e.target.closest("[data-act]"), lk = e.target.closest("[data-link]");
+    try{
+      if(act && act.dataset.act === "status"){ delete open.del[id]; await call("PUT", "/api/admin/companies/" + id, {status: c.status === "active" ? "suspended" : "active"}); await load(); }
+      else if(act && act.dataset.act === "del"){ open.del[id] = true; render(); const inp = document.querySelector(`.hotel[data-id="${CSS.escape(id)}"] [data-delname]`); if(inp) inp.focus(); }
+      else if(act && act.dataset.act === "edit"){ if(open.edit[id]) delete open.edit[id]; else open.edit[id] = true; render(); if(open.edit[id]){ const inp = document.querySelector(`.hotel[data-id="${CSS.escape(id)}"] [data-ename]`); if(inp) inp.focus(); } }
+      else if(act && act.dataset.act === "editsave"){
+        const name = card.querySelector("[data-ename]").value.trim();
+        if(!name){ msg.textContent = "Enter a name."; msg.className = "msg err"; return; }
+        await call("PUT", "/api/admin/companies/" + id, {name, notes: card.querySelector("[data-enotes]").value, stripeCustomer: card.querySelector("[data-estripe]").value});
+        delete open.edit[id]; await load(); $("#listMsg").textContent = `Saved ${name}.`;
+      }
+      else if(act && act.dataset.act === "clearnote"){ await call("PUT", "/api/admin/companies/" + id, {billingNote: ""}); await load(); }
+      else if(act && act.dataset.act === "delno"){ delete open.del[id]; render(); }
+      else if(act && act.dataset.act === "delyes"){
+        act.disabled = true;
+        try{ await call("DELETE", "/api/admin/companies/" + id, {confirm: card.querySelector("[data-delname]").value}); }
+        finally{ act.disabled = false; }
+        delete open.del[id]; delete open.people[id]; delete open.links[id];
+        await load(); $("#listMsg").textContent = `Deleted ${c.name}.`;
+      }
+      else if(act && act.dataset.act === "trial"){ await call("PUT", "/api/admin/companies/" + id, {trial: !c.trial_until}); await load(); }
+      else if(act && act.dataset.act === "ai"){ await call("PUT", "/api/admin/companies/" + id, {aiAllowed: !c.ai_allowed}); await load(); }
+      else if(act && act.dataset.act === "maxsites"){ await call("PUT", "/api/admin/companies/" + id, {maxSites: Number(card.querySelector("[data-maxsites]").value)}); await load(); }
+      else if(act && act.dataset.act === "allow"){ await call("PUT", "/api/admin/companies/" + id, {aiAllowance: Number(card.querySelector("[data-allow]").value)}); await load(); }
+      else if(act && act.dataset.act === "people"){
+        if(open.people[id]){ delete open.people[id]; render(); return; }
+        open.people[id] = "loading"; render();
+        open.people[id] = (await call("GET", "/api/admin/companies/" + id + "/users")).users; render();
+      }
+      else if(e.target.closest("[data-adminlink]")){
+        const j = await call("POST", "/api/admin/link", {userId: e.target.closest("[data-adminlink]").dataset.adminlink});
+        open.links[id] = {label: `Email this link to ${c.admin_email || "them"}. It works once, and replaces any setup link they had before.`, link: j.link}; render();
+      }
+      else if(lk){
+        const u = (open.people[id] || []).find(x => x.id === lk.dataset.link);
+        const j = await call("POST", "/api/admin/link", {userId: lk.dataset.link});
+        open.links[id] = {label: `Send this link to ${u ? u.email : "them"}. It works once.`, link: j.link}; render();
+      }
+    }catch(err){ if(msg){ msg.textContent = (err && err.message) || "That didn't work."; msg.className = "msg err"; } }
+  });
+  $("#pwForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const E = e.target.elements;
+    if(E.next.value !== E.again.value){ $("#pwMsg").textContent = "The two new passwords don't match."; return; }
+    try{ await call("POST", "/api/password", {current: E.current.value, next: E.next.value}); e.target.reset(); $("#pwMsg").textContent = "Password changed."; }
+    catch(err){ $("#pwMsg").textContent = (err && err.message) || "Couldn't change it."; }
+  });
+  $("#offsiteBtn").addEventListener("click", async () => {
+    const m = $("#offsiteMsg"); m.textContent = "Sending…"; m.className = "msg";
+    try{ const j = await call("POST", "/api/admin/backup/offsite", {}); m.textContent = `Saved to R2 as ${j.key}.${j.deleted.length ? ` Removed ${j.deleted.length} older than 30 days.` : ""}`; }
+    catch(e){ m.textContent = (e && e.message) || "Couldn't send it."; m.className = "msg err"; }
+  });
+  $("#signOut").addEventListener("click", async () => { try{ await call("POST", "/api/logout"); }catch(e){} location.href = "/login"; });
+  load();
+})();
+</script>
+</body>
+</html>

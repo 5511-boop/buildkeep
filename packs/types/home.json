@@ -1,0 +1,40 @@
+{
+ "typeId": "home",
+ "version": 1,
+ "tier": "basic",
+ "note": "A short list for one household.",
+ "equipment": [
+  {
+   "name": "Water heater",
+   "qty": 1
+  },
+  {
+   "name": "Split system or mini-split",
+   "qty": 1
+  },
+  {
+   "name": "Washing machine",
+   "qty": 1
+  },
+  {
+   "name": "Dryer",
+   "qty": 1
+  },
+  {
+   "name": "Refrigerator",
+   "qty": 1
+  },
+  {
+   "name": "Water softener",
+   "qty": 1
+  },
+  {
+   "name": "Exhaust fan",
+   "qty": 1
+  },
+  {
+   "name": "Sump or sewage ejector pump",
+   "qty": 1
+  }
+ ]
+}

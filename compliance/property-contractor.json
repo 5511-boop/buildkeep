@@ -1,0 +1,264 @@
+{
+ "version": 1,
+ "note": "Starting points only. Verify with your local authority.",
+ "general": {
+  "items": [
+   {
+    "title": "Fire extinguisher annual service",
+    "category": "code",
+    "intervalDays": 365,
+    "vendor": "Fire extinguisher company",
+    "basis": "NFPA 10, adopted by most fire codes, requires a yearly maintenance inspection of every extinguisher by a certified company. Your own monthly visual checks don't replace it.",
+    "condition": "Confirm your state's lodging rules and your city's fire code with the fire marshal.",
+    "source": null
+   },
+   {
+    "title": "Fire alarm system annual test",
+    "category": "code",
+    "intervalDays": 365,
+    "vendor": "Fire alarm company",
+    "basis": "NFPA 72, adopted by most fire codes, requires fire alarm systems, including hardwired smoke detectors, to be tested yearly by a qualified company.",
+    "condition": "Only if the building has a fire alarm system. Confirm the schedule with your fire marshal.",
+    "source": null
+   },
+   {
+    "title": "Fire sprinkler inspection and test",
+    "category": "code",
+    "intervalDays": 365,
+    "vendor": "Fire sprinkler company",
+    "basis": "NFPA 25 calls for regular inspections and a yearly test of sprinkler systems by a qualified company.",
+    "condition": "Only if the building is sprinklered. Many fire codes also require quarterly inspections; ask your fire marshal.",
+    "source": null
+   },
+   {
+    "title": "Fire sprinkler backflow assembly test",
+    "category": "law",
+    "intervalDays": 365,
+    "vendor": "Certified backflow tester",
+    "basis": "Water suppliers generally require a yearly test of backflow assemblies by a certified tester. The fire line assembly is usually the big one.",
+    "condition": "Only if the fire line has a backflow assembly. Your water supplier's notice shows the due date.",
+    "source": null
+   },
+   {
+    "title": "Domestic water backflow assembly test",
+    "category": "law",
+    "intervalDays": 365,
+    "vendor": "Certified backflow tester",
+    "basis": "Water suppliers generally require a yearly test of any backflow assembly they list, such as on boiler makeup, pool fill or laundry lines.",
+    "condition": "Only for assemblies your water supplier lists.",
+    "source": null
+   },
+   {
+    "title": "Elevator inspection",
+    "category": "law",
+    "intervalDays": 365,
+    "vendor": "State or licensed elevator inspector",
+    "basis": "Most states require elevators to be inspected by a state or licensed inspector, usually once a year, with the certificate posted.",
+    "condition": "Only if you have an elevator. Your state's elevator office sets the schedule.",
+    "source": null
+   },
+   {
+    "title": "Boiler inspection",
+    "category": "law",
+    "intervalDays": 365,
+    "vendor": "State or insurance boiler inspector",
+    "basis": "Many states require boilers to be inspected on a schedule by a state or insurance inspector, with the certificate posted.",
+    "condition": "Only if your state inspects boilers of your size. Check with the state boiler office.",
+    "source": null
+   },
+   {
+    "title": "Kitchen hood cleaning and suppression system inspection",
+    "category": "code",
+    "intervalDays": 180,
+    "vendor": "Hood cleaning company and fire suppression company",
+    "basis": "The fire code requires grease hoods over commercial cooking to be cleaned on a schedule set by cooking volume, and the suppression system to be inspected every six months.",
+    "condition": "Only if you have a commercial grease hood.",
+    "source": null
+   }
+  ],
+  "notWorth": [
+   "Monthly extinguisher inspection contracts. The monthly visual check is in-house; only the annual service needs the company.",
+   "Replacing extinguishers the vendor calls \"old\" when they still pass. Replace only at the required hydrotest or when one fails inspection.",
+   "Separate trip charges for backflow and sprinkler testing. Book them on the same visit."
+  ]
+ },
+ "states": {
+  "MO": {
+   "items": [
+    {
+     "title": "Fire extinguisher annual service",
+     "category": "law",
+     "intervalDays": 365,
+     "vendor": "Fire extinguisher company",
+     "basis": "Missouri's lodging rules require every fire extinguisher to be kept charged and inspected annually by a fire extinguisher company, the fire department, or another approved entity. Your own monthly visual checks don't replace this.",
+     "condition": "",
+     "source": {
+      "label": "Missouri DHSS lodging rules: Fire Safety",
+      "url": "https://health.mo.gov/providers/manuals/governing-lodging-establishments/fire-safety"
+     }
+    },
+    {
+     "title": "Fire alarm and hardwired smoke detector test",
+     "category": "law",
+     "intervalDays": 365,
+     "vendor": "Fire alarm company",
+     "basis": "Missouri's lodging rules require fire alarm systems, including hardwired interconnected smoke detectors, to be tested and approved annually by a fire alarm company or other approved entity. Monthly smoke detector tests stay in-house.",
+     "condition": "",
+     "source": {
+      "label": "Missouri DHSS lodging rules: Fire Safety",
+      "url": "https://health.mo.gov/providers/manuals/governing-lodging-establishments/fire-safety"
+     }
+    },
+    {
+     "title": "Fire sprinkler system annual test",
+     "category": "law",
+     "intervalDays": 365,
+     "vendor": "Fire sprinkler company",
+     "basis": "Missouri's lodging rules require sprinkler systems to be tested and approved annually by a sprinkler company or other approved entity.",
+     "condition": "Only if the building is sprinklered. Your city's adopted fire code may also call for quarterly inspections, so ask the fire marshal.",
+     "source": {
+      "label": "Missouri DHSS lodging rules: Fire Safety",
+      "url": "https://health.mo.gov/providers/manuals/governing-lodging-establishments/fire-safety"
+     }
+    },
+    {
+     "title": "Fire sprinkler backflow assembly test",
+     "category": "law",
+     "intervalDays": 365,
+     "vendor": "Missouri-certified backflow prevention assembly tester",
+     "basis": "Missouri DNR rules have water suppliers require annual testing of backflow assemblies by a certified tester. The fire line assembly is usually the big one. Have the sprinkler company's certified tester do it on the same visit to save a trip charge.",
+     "condition": "Only if the fire line has a backflow assembly (most do). Your water supplier's letter shows the due date.",
+     "source": {
+      "label": "Missouri DNR: Basics of Missouri Backflow Regulations (PUB0393)",
+      "url": "https://dnr.mo.gov/document-search/basics-missouri-backflow-regulations-community-water-system-pub0393/pub0393"
+     }
+    },
+    {
+     "title": "Domestic water backflow assembly test",
+     "category": "law",
+     "intervalDays": 365,
+     "vendor": "Missouri-certified backflow prevention assembly tester",
+     "basis": "Missouri DNR rules require annual certified testing of any backflow assembly your water supplier requires, such as on boiler makeup, pool fill or laundry lines.",
+     "condition": "Only for assemblies your water supplier lists. Check their annual notice.",
+     "source": {
+      "label": "Missouri DNR: Basics of Missouri Backflow Regulations (PUB0393)",
+      "url": "https://dnr.mo.gov/document-search/basics-missouri-backflow-regulations-community-water-system-pub0393/pub0393"
+     }
+    },
+    {
+     "title": "Kitchen hood cleaning and suppression system inspection",
+     "category": "code",
+     "intervalDays": 180,
+     "vendor": "Hood cleaning company and fire suppression company",
+     "basis": "The fire code requires grease hoods over commercial cooking to be cleaned on a schedule set by cooking volume, and the suppression system to be inspected every six months.",
+     "condition": "Only if you have a commercial grease hood. Most hotel breakfast areas with waffle irons and ovens don't.",
+     "source": null
+    }
+   ],
+   "notWorth": [
+    "Monthly extinguisher inspection contracts. The monthly visual check is in-house; only the annual service needs the company.",
+    "Replacing extinguishers the vendor calls \"old\" when they still pass. Replace only at the required hydrotest or when one fails inspection.",
+    "Separate trip charges for backflow and sprinkler testing. Book them on the same visit."
+   ]
+  }
+ },
+ "byType": {
+  "gas-station": [
+   {
+    "title": "Underground tank release detection equipment test",
+    "category": "law",
+    "intervalDays": 365,
+    "vendor": "Certified UST service contractor",
+    "basis": "Federal underground storage tank rules (40 CFR part 280) require release detection equipment to be tested for proper operation every year. Most states add their own tank inspection and operator-training rules.",
+    "condition": "Only if you have underground fuel tanks. Your state's tank program sets the exact requirements, so verify with it.",
+    "source": {
+     "label": "US EPA: Underground storage tanks",
+     "url": "https://www.epa.gov/ust"
+    }
+   },
+   {
+    "title": "Spill bucket and containment sump testing",
+    "category": "law",
+    "intervalDays": 1095,
+    "vendor": "Certified UST service contractor",
+    "basis": "Federal rules call for spill buckets and certain containment sumps to be tested for tightness every three years, unless they are double-walled and monitored.",
+    "condition": "Only if you have underground fuel tanks. Verify the schedule with your state's tank program.",
+    "source": {
+     "label": "US EPA: Underground storage tanks",
+     "url": "https://www.epa.gov/ust"
+    }
+   }
+  ],
+  "restaurant": [
+   {
+    "title": "Grease interceptor pump-out",
+    "category": "law",
+    "intervalDays": 90,
+    "vendor": "Licensed grease hauler",
+    "basis": "Most cities require grease traps and interceptors to be pumped on a schedule set by the local sewer authority, often every one to three months.",
+    "condition": "Only if you have a grease trap or interceptor. Your sewer authority sets the interval, so confirm it with them.",
+    "source": null
+   }
+  ],
+  "apartment": [
+   {
+    "title": "Fire pump annual flow test",
+    "category": "code",
+    "intervalDays": 365,
+    "vendor": "Fire pump / sprinkler company",
+    "basis": "NFPA 25 calls for a yearly flow test of fire pumps by a qualified company, with weekly or monthly run checks done in-house.",
+    "condition": "Only if the building has a fire pump. Confirm with your fire marshal.",
+    "source": null,
+    "requires": "firePump"
+   }
+  ],
+  "office": [
+   {
+    "title": "Fire pump annual flow test",
+    "category": "code",
+    "intervalDays": 365,
+    "vendor": "Fire pump / sprinkler company",
+    "basis": "NFPA 25 calls for a yearly flow test of fire pumps by a qualified company, with weekly or monthly run checks done in-house.",
+    "condition": "Only if the building has a fire pump. Confirm with your fire marshal.",
+    "source": null,
+    "requires": "firePump"
+   }
+  ],
+  "warehouse": [
+   {
+    "title": "Fire pump annual flow test",
+    "category": "code",
+    "intervalDays": 365,
+    "vendor": "Fire pump / sprinkler company",
+    "basis": "NFPA 25 calls for a yearly flow test of fire pumps by a qualified company, with weekly or monthly run checks done in-house.",
+    "condition": "Only if the building has a fire pump. Confirm with your fire marshal.",
+    "source": null,
+    "requires": "firePump"
+   }
+  ],
+  "manufacturing": [
+   {
+    "title": "Fire pump annual flow test",
+    "category": "code",
+    "intervalDays": 365,
+    "vendor": "Fire pump / sprinkler company",
+    "basis": "NFPA 25 calls for a yearly flow test of fire pumps by a qualified company, with weekly or monthly run checks done in-house.",
+    "condition": "Only if the building has a fire pump. Confirm with your fire marshal.",
+    "source": null,
+    "requires": "firePump"
+   }
+  ],
+  "hospital": [
+   {
+    "title": "Fire pump annual flow test",
+    "category": "code",
+    "intervalDays": 365,
+    "vendor": "Fire pump / sprinkler company",
+    "basis": "NFPA 25 calls for a yearly flow test of fire pumps by a qualified company, with weekly or monthly run checks done in-house.",
+    "condition": "Only if the building has a fire pump. Confirm with your fire marshal.",
+    "source": null,
+    "requires": "firePump"
+   }
+  ]
+ }
+}
