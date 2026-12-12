@@ -45,7 +45,7 @@ const art = `<!doctype html>
 ` + body.replace("</title>", `</title>
 <meta name="claude:search" content="BuildKeep, a preventive maintenance tracker for buildings and equipment. Add locations and equipment, get maintenance plans and a daily task list, and log repairs.">`)
   .replace('aria-selected="false" hidden>Troubleshoot', 'aria-selected="false">Troubleshoot')
-  .replace(/href="\/(terms|privacy)"/g, 'href="https://buildkeeppro.com/$1"');
+  .replace(/\s*(?:·\s*)?<a href="\/(?:terms|privacy)"[^>]*>[^<]*<\/a>/g, "");   // no links back to the website
 fs.mkdirSync(path.join(root, "artifact"), {recursive: true});
 fs.writeFileSync(path.join(root, "artifact", "buildkeep.html"), art);
 console.log("built artifact/buildkeep.html");
