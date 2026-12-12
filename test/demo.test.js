@@ -25,7 +25,7 @@ const dayNum = s => Date.parse(s.slice(0, 10) + "T00:00:00Z") / DAY;
   const ip = n => ({ "x-forwarded-for": "203.0.113." + n });
   try{
     let r = await fetch(base + "/demo");
-    check("the demo page is served with the marketing policy", r.status === 200 && /Opening the demo/.test(await r.text()) && /googletagmanager/.test(r.headers.get("content-security-policy")));
+    check("the demo page is served with no advertising tag", r.status === 200 && /Opening the demo/.test(await r.text()) && !/googletagmanager/.test(r.headers.get("content-security-policy")));
     r = await fetch(base + "/api/demo", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
     check("a demo can only be opened from BuildKeep's own pages", r.status === 403);
 

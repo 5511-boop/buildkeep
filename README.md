@@ -167,7 +167,6 @@ The home page's **Try the live demo** buttons go to `/demo`, which opens a priva
 - One network can open 6 demos an hour, and at most 300 can be open at once.
 - The Master Console doesn't list demos as customers. The **Demos this week** tile counts how many were opened and how many visitors changed something. Each opened demo pushes an alert to your phone (at most 10 a day).
 - The sample is `demo/sample-office.json`. Its dates are moved forward to today whenever a demo opens, so it always looks lived in. To remake it after changing the app, run `node tools/demo-seed.js` (needs Playwright).
-- To count demos as a Google Ads conversion, make a conversion action in Google Ads and put its label in `CONVERSION_LABEL` at the bottom of `public/demo.html`. A `demo_start` event is sent either way.
 
 ## Regenerating the home page screenshots and log forms
 

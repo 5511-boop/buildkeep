@@ -1,15 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18500737286"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'AW-18500737286');
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BuildKeep live demo</title>
@@ -43,9 +34,6 @@ a{color:var(--ink)}
 <p class="muted">No sign-up and no card. The demo is yours alone and is deleted after a day.</p>
 </main>
 <script>
-// Google Ads: put a "Demo opened" conversion label here (the part after the slash in send_to) to count demos as conversions.
-// Leave it empty and only a plain "demo_start" event is sent.
-var CONVERSION_LABEL = "";
 (function(){
   var box = document.getElementById("box"), title = document.getElementById("title");
   var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
@@ -53,20 +41,10 @@ var CONVERSION_LABEL = "";
     title.textContent = signedIn ? "You're already signed in" : "The demo didn't open";
     box.innerHTML = "<p>" + esc(msg) + "</p>" + (signedIn ? '<a class="cta" href="/">Go to your account</a>' : '<a class="cta" href="/demo">Try again</a><p class="muted"><a href="/home">Back to the home page</a></p>');
   }
-  // tells Google Ads, then goes on; never waits more than a second for it
-  function go(next){
-    var left = false, leave = function(){ if(!left){ left = true; location.replace(next || "/"); } };
-    setTimeout(leave, 1000);
-    try{
-      if(typeof window.gtag !== "function") return leave();
-      window.gtag("event", "demo_start", {event_callback: leave});
-      if(CONVERSION_LABEL) window.gtag("event", "conversion", {send_to: "AW-18500737286/" + CONVERSION_LABEL});
-    }catch(e){ leave(); }
-  }
   fetch("/api/demo", {method: "POST", credentials: "same-origin", headers: {"content-type": "application/json", "x-plantkeep": "1"}, body: "{}"})
     .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }, function(){ return {ok: false, j: {}}; }); })
     .then(function(x){
-      if(x.ok) return go(x.j.next);
+      if(x.ok) return location.replace(x.j.next || "/");
       problem(x.j.message || "Something went wrong. Try again in a minute.", x.j.code === "signed_in");
     })
     .catch(function(){ problem("We couldn't reach BuildKeep. Check your connection and try again."); });

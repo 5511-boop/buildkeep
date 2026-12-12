@@ -203,7 +203,6 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const fileCache = new Map();
 const zlib = require("node:zlib");
 const crypto = require("node:crypto");
-const MARKETING = new Set(["landing.html", "terms.html", "privacy.html", "custom.html", "demo.html", "signup.html"]);   // pages that carry the Google Ads tag
 // immutable: a versioned file (/img/name.webp?v=<hash>); its address changes whenever it does, so browsers and Cloudflare keep it a year
 function serveFile(req, res, file, status = 200, immutable = false){
   let f = fileCache.get(file);
@@ -219,7 +218,7 @@ function serveFile(req, res, file, status = 200, immutable = false){
     "content-type": TYPES[f.ext] || "application/octet-stream",
     "cache-control": f.ext === ".html" || file === "sw.js" ? "no-cache" : immutable ? "public, max-age=31536000, immutable" : "public, max-age=86400",
     etag: f.etag, vary: "accept-encoding",
-    ...(f.ext === ".html" ? { "content-security-policy": MARKETING.has(file) ? U.CSP_MARKETING : U.CSP } : {})
+    ...(f.ext === ".html" ? { "content-security-policy": U.CSP } : {})
   };
   // the page hasn't changed since last time: tell the browser to use its copy (saves bandwidth on every visit)
   if(req.headers["if-none-match"] === f.etag){ res.writeHead(304, U.securityHeaders(req, headers)); return res.end(); }

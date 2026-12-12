@@ -1,15 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18500737286"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'AW-18500737286');
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Create your free BuildKeep account</title>
@@ -55,8 +46,6 @@ button.cta{border:0;cursor:pointer;font:inherit;font-weight:600}
 <p class="muted">Already have an account? <a href="/login">Sign in</a></p>
 </main>
 <script>
-// Google Ads: the sign-up conversion label (the part after the slash in send_to)
-var CONVERSION_LABEL = "5y1XCNKp2JgdEIay6_VE";
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   $("form").addEventListener("submit", function(e){
@@ -69,10 +58,7 @@ var CONVERSION_LABEL = "5y1XCNKp2JgdEIay6_VE";
       .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
       .then(function(x){
         if(!x.ok) return fail(x.j.message || "Something went wrong. Try again in a minute.");
-        var left = false, leave = function(){ if(!left){ left = true; location.assign(x.j.link); } };
-        setTimeout(leave, 1000);
-        if(typeof window.gtag === "function") window.gtag("event", "conversion", {send_to: "AW-18500737286/" + CONVERSION_LABEL, event_callback: leave});
-        else leave();
+        location.assign(x.j.link);
       })
       .catch(function(){ fail("We couldn't reach BuildKeep. Check your connection and try again."); });
   });

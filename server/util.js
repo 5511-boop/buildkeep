@@ -61,12 +61,6 @@ const CSP = [
   "form-action 'self'",
   "object-src 'none'"
 ].join("; ");
-// public marketing pages only (home, terms, privacy): also allows the Google Ads tag. The app and console keep the strict policy.
-const G = "https://www.googletagmanager.com https://*.googletagmanager.com https://www.google.com https://*.google.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://www.googleadservices.com https://*.google-analytics.com";
-const CSP_MARKETING = CSP
-  .replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline' " + G)
-  .replace("img-src 'self' data: blob:", "img-src 'self' data: blob: " + G)
-  .replace("connect-src 'self'", "connect-src 'self' " + G) + "; frame-src https://td.doubleclick.net https://www.googletagmanager.com";
 
 function securityHeaders(req, extra = {}){
   const h = {
@@ -162,4 +156,4 @@ const cleanEmail = e => String(e || "").trim().toLowerCase().slice(0, 200);
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const cleanText = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
 
-module.exports = { acceptsGzip, isHttps, clientIp, isCloudflare, securityHeaders, send, fail, readBody, readJson, parseCookies, cookie, limiter, cleanEmail, validEmail, cleanText, CSP, CSP_MARKETING };
+module.exports = { acceptsGzip, isHttps, clientIp, isCloudflare, securityHeaders, send, fail, readBody, readJson, parseCookies, cookie, limiter, cleanEmail, validEmail, cleanText, CSP };
