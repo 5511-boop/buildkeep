@@ -6,7 +6,6 @@ const { start, client } = require("./harness");
 
 const results = [];
 const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  -> " + JSON.stringify(detail))); };
-const PLAN_PROMPT = "You are an experienced hotel maintenance planner writing a preventive maintenance (PM) plan for an in-house hotel maintenance engineer.\nReply with only JSON";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // a device's live-update stream: .text is what arrived, .ended turns true when the server closes it
 function openStream(base, cookie, clientId){
@@ -79,9 +78,7 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     r = await a.call("POST", "/api/link", { token: tokenA, name: "Ann", password: "hotel-a-password" });
     check("a setup link works only once", r.status === 404 && r.body.code === "link_expired");
     r = await a.call("GET", "/api/me");
-    check("hotel admin sees their hotel and API mode on", r.body.company.name === "Hotel A" && r.body.user.role === "admin" && r.body.ai.state === "on" && r.body.ai.jobs.every(j => j.auto), r.body.ai);
-    const plateJob = r.body.ai.jobs.find(j => j.action === "plate");
-    check("cost check: a full-detail plate photo costs about a penny vs about 48¢ of time at $19/hr", plateJob.cost > 0.008 && plateJob.cost < 0.015 && plateJob.value === 0.48 && plateJob.auto === true, plateJob);
+    check("hotel admin sees their hotel", r.body.company.name === "Hotel A" && r.body.user.role === "admin", r.body);
     r = await fetch(base + "/", { redirect: "manual", headers: { cookie: a.cookie } });
     check("signed-in hotel user gets the app", r.status === 200 && /text\/html/.test(r.headers.get("content-type")) && /frame-ancestors 'none'/.test(r.headers.get("content-security-policy") || ""));
 
@@ -130,121 +127,6 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     check("a device doesn't get its own change echoed back", !/"id":"e2"/.test(got));
     check("live updates never cross to another hotel", !esB.join("").includes("Ice machine"));
 
-    // API mode
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    check("API mode: a PM plan comes back", r.status === 200 && /Clean the condenser coil/.test(r.body.text), r.body);
-    let last = fake.calls[fake.calls.length - 1];
-    check("the server uses its own key and the main model", last.key === "test-key" && last.model === "claude-sonnet-5" && last.max === 8192, last);
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plate", prompt: "These 2 photos each show an equipment data plate (nameplate) at a hotel.", images: [{ type: "image/jpeg", data: "QUJD" }, { type: "image/png", data: "REVG" }] });
-    last = fake.calls[fake.calls.length - 1];
-    check("photos are passed along with the request", r.status === 200 && last.images === 2 && /AI2/.test(r.body.text), { s: r.status, last });
-    check("several photos go labeled in order: Photo 1, image, Photo 2, image, then the question", JSON.stringify(last.order) === JSON.stringify(["Photo 1:", "img", "Photo 2:", "img", "prompt"]), last.order);
-    const nCalls = fake.calls.length;
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plate", prompt: "x", images: [{ type: "text/html", data: "PHNjcmlwdD4=" }] });
-    check("anything that isn't a photo is dropped, and a plate request with no photo never reaches the AI", r.status === 400 && r.body.code === "image_rejected" && fake.calls.length === nCalls);
-    const sr = await fetch(base + "/api/ai", { method: "POST", headers: { "content-type": "application/json", "x-plantkeep": "1", cookie: a.cookie }, body: JSON.stringify({ kind: "text", action: "chat", stream: true, messages: [{ role: "user", content: "Rules" }, { role: "user", content: "No heat in 214" }] }) });
-    const lines = (await sr.text()).trim().split("\n").map(l => JSON.parse(l));
-    check("chat answers stream in pieces", lines.length > 3 && lines.filter(l => l.t).map(l => l.t).join("").startsWith("LEVEL: DIY") && lines[lines.length - 1].done === true);
-    r = await a.call("GET", "/api/me");
-    check("AI use is recorded with its cost and time saved", r.body.ai.calls === 3 && r.body.ai.spent > 0 && r.body.ai.minutesSaved >= 25, r.body.ai);
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "hack", prompt: "x" });
-    check("unknown AI jobs are refused", r.status === 409 && r.body.code === "bad_request");
-    {
-      const before = fake.calls.length, big = "x".repeat(50000);
-      r = await a.call("POST", "/api/ai", { kind: "text", action: "chat", messages: [{ role: "user", content: big }, { role: "user", content: big }, { role: "user", content: big }] });
-      check("an AI request with too much text in all is refused before it reaches Anthropic", r.status === 400 && r.body.code === "prompt_too_long" && /too much text/.test(r.body.message) && fake.calls.length === before, { s: r.status, b: r.body });
-    }
-
-    // cost check and switches
-    r = await a.call("PUT", "/api/company", { laborRate: 0.01 });
-    check("labor rate saves", r.status === 200 && r.body.ai.laborRate === 0.01);
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    check("when AI would cost more than the engineer's time, it doesn't run", r.status === 409 && r.body.code === "not_worth_it" && r.body.cost > r.body.value, r.body);
-    r = await a.call("GET", "/api/me");
-    check("settings show which jobs stop being automatic", r.body.ai.jobs.every(j => !j.auto));
-    await a.call("PUT", "/api/company", { laborRate: 19 });
-    await owner.call("PUT", "/api/admin/companies/" + companyA, { aiAllowance: 0.0001 });
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    check("the monthly AI allowance is enforced", r.status === 409 && r.body.code === "budget");
-    await owner.call("PUT", "/api/admin/companies/" + companyA, { aiAllowance: 10 });
-    await a.call("PUT", "/api/company", { aiMode: "off" });
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    check("API off: no AI at all", r.status === 409 && r.body.code === "ai_off");
-    await a.call("PUT", "/api/company", { aiMode: "on" });
-    await owner.call("PUT", "/api/admin/companies/" + companyA, { aiAllowed: false });
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    check("your switch turns AI off for a hotel", r.status === 409 && r.body.code === "ai_off");
-    await owner.call("PUT", "/api/admin/companies/" + companyA, { aiAllowed: true });
-    fake.state.mode = "401";
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    check("a bad server key is reported as a setup problem", r.status === 503 && r.body.code === "ai_config");
-    r = await owner.call("GET", "/api/admin/overview");
-    check("your console shows the key problem", /turned down the API key/.test((r.body.ai.problem || {}).message || ""), r.body.ai.problem);
-    fake.state.mode = "credit";
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    check("out of Anthropic credit: the hotel is sent to manual mode, not shown an error", r.status === 503 && r.body.code === "ai_config", r);
-    r = await owner.call("GET", "/api/admin/overview");
-    check("your console says the credit ran out", /credit has run out/.test((r.body.ai.problem || {}).message || ""), r.body.ai.problem);
-    fake.state.mode = "limit";
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    const limitManual = r.status === 503 && r.body.code === "ai_config";
-    r = await owner.call("GET", "/api/admin/overview");
-    check("a spend limit reached at Anthropic sends hotels to manual mode and your console says so", limitManual && /spend limit was reached/.test((r.body.ai.problem || {}).message || ""), r.body.ai.problem);
-    fake.state.mode = "billing";
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    const billManual = r.status === 503 && r.body.code === "ai_config";
-    r = await owner.call("GET", "/api/admin/overview");
-    check("a billing problem at Anthropic sends hotels to manual mode and your console says so", billManual && /billing problem/.test((r.body.ai.problem || {}).message || ""), r.body.ai.problem);
-    fake.state.mode = "badreq";
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plate", prompt: "This photo shows an equipment data plate (nameplate) at a hotel.", images: [{ type: "image/jpeg", data: "QUJD" }] });
-    const badCode = r.body.code;
-    r = await owner.call("GET", "/api/admin/overview");
-    const le = r.body.ai.lastError || {};
-    check("any other AI failure is kept with Anthropic's own words for your console", badCode === "bad_request" && le.code === "bad_request" && le.status === 400 && le.action === "plate" && /Field required/.test(le.message), { badCode, le });
-    check("and it's written to the server log", /AI plate failed: 400 bad_request: messages\.0\.content\.1\.text: Field required/.test(h.log()), h.log().slice(-400));
-    fake.state.mode = "model404";
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    const modelManual = r.status === 503 && r.body.code === "ai_config";
-    r = await owner.call("GET", "/api/admin/overview");
-    check("a retired or mistyped model name sends hotels to manual mode and shows in your console", modelManual && /model name/.test((r.body.ai.problem || {}).message || ""), r.body.ai.problem);
-    fake.state.mode = "ok";
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    const okAgain = r.status === 200;
-    r = await owner.call("GET", "/api/admin/overview");
-    check("the problem clears once AI works again", okAgain && r.body.ai.problem === null, r.body.ai.problem);
-
-    // AI spending can't run past the allowance, even with many jobs at once (each is reserved until it's recorded)
-    r = await owner.call("POST", "/api/admin/companies", { name: "Hotel C", adminEmail: "c@hotel.test", aiAllowance: 0.05 });
-    const companyC = r.body.id, c = client(base);
-    await c.call("POST", "/api/link", { token: new URL(r.body.link).searchParams.get("t"), name: "Cy", password: "hotel-c-password" });
-    fake.state.delayMs = 300;
-    const burst = await Promise.all(Array.from({ length: 30 }, () => c.call("POST", "/api/ai", { kind: "json", action: "chat", prompt: "No heat in 214" })));
-    fake.state.delayMs = 0;
-    {
-      const okN = burst.filter(x => x.status === 200).length, budgetN = burst.filter(x => x.status === 409 && x.body.code === "budget").length;
-      r = await c.call("GET", "/api/me");
-      check("30 AI jobs at once can't spend past a $0.05 allowance", okN >= 1 && okN + budgetN === 30 && r.body.ai.spent <= 0.05 && r.body.ai.calls === okN, { okN, budgetN, spent: r.body.ai.spent, calls: r.body.ai.calls });
-    }
-    {
-      // the person leaves while Anthropic is still working: Anthropic may bill it, so it counts
-      const callsBefore = r.body.ai.calls, spentBefore = r.body.ai.spent, fakeBefore = fake.calls.length;
-      fake.state.delayMs = 1500;
-      const stop = new AbortController();
-      const pend = fetch(base + "/api/ai", { method: "POST", signal: stop.signal, headers: { "content-type": "application/json", "x-plantkeep": "1", cookie: c.cookie }, body: JSON.stringify({ kind: "json", action: "chat", prompt: "Walk-in cooler is warm" }) }).catch(() => "stopped");
-      await sleep(400); stop.abort(); await pend; await sleep(300);
-      fake.state.delayMs = 0;
-      r = await c.call("GET", "/api/me");
-      check("an AI job cancelled after it reached Anthropic still counts toward the allowance", fake.calls.length === fakeBefore + 1 && r.body.ai.calls === callsBefore + 1 && r.body.ai.spent > spentBefore, { fake: fake.calls.length - fakeBefore, calls: r.body.ai.calls, callsBefore, spent: r.body.ai.spent, spentBefore });
-    }
-    await owner.call("PUT", "/api/admin/companies/" + companyC, { aiAllowance: 5 });
-    await c.call("PUT", "/api/company", { laborRate: 0.36 });   // a troubleshooting answer (5 minutes) is then worth 3¢
-    r = await c.call("POST", "/api/ai", { kind: "json", action: "chat", prompt: "No heat in 214" });
-    {
-      const shortOk = r.status === 200;
-      r = await c.call("POST", "/api/ai", { kind: "text", action: "chat", messages: [{ role: "user", content: "y".repeat(50000) }, { role: "user", content: "y".repeat(50000) }] });
-      check("a long AI request is priced by its real size (100,000 characters is about 6¢, more than the 3¢ it saves)", shortOk && r.status === 409 && r.body.code === "not_worth_it" && r.body.cost > 0.05 && Math.abs(r.body.value - 0.03) < 1e-9, { shortOk, s: r.status, b: r.body });
-    }
-
     // team
     r = await a.call("POST", "/api/team/invite", { email: "tech@hotel.test", role: "member" });
     check("hotel admin invites a teammate", r.status === 200 && /\/login\?t=/.test(r.body.link) && r.body.users.length === 2 && r.body.users[1].pending === true);
@@ -252,10 +134,6 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     await tech.call("POST", "/api/link", { token: new URL(r.body.link).searchParams.get("t"), name: "Tim", password: "tech-password-1" });
     r = await tech.call("GET", "/api/data");
     check("teammate sees the hotel's records", r.body.collections.sites.length === 1);
-    await a.call("PUT", "/api/company", { laborRate: 0.01 });
-    const refusal = await tech.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    await a.call("PUT", "/api/company", { laborRate: 19 });
-    check("an AI refusal shows a manager no cost or time value (the value is pay)", refusal.status === 409 && refusal.body.code === "not_worth_it" && refusal.body.cost === undefined && refusal.body.value === undefined, refusal.body);
     // roles
     const siteId = r.body.collections.sites[0].id;
     r = await tech.call("PUT", "/api/docs/sites/" + siteId, { data: { name: "x" } });
@@ -278,8 +156,6 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     check("a read-only user can't save anything", r.status === 403);
     r = await ro.call("DELETE", "/api/docs/equipment/e-tech");
     check("a read-only user can't remove anything", r.status === 403);
-    r = await ro.call("POST", "/api/ai", { action: "test" });
-    check("a read-only user can't use AI", r.status === 403);
     // vehicles are equipment records of kind "vehicle": the same role rules, AI allowance, export and console counts
     {
       const van = { name: "Shop van", kind: "vehicle", siteId, installYear: 2019, make: "Ford", model: "Transit 250", plate: "KS 123", vin: "1FTYR2CM0KKA12345", meter: 42000, meterStart: 42000, meterUnit: "miles", systemId: "vehicles", assetTypeId: "road-vehicle", regExpires: "2027-01-31",
@@ -295,11 +171,6 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
       check("vehicles: a read-only user can't add one", r.status === 403);
       r = await ro.call("PUT", "/api/docs/equipment/v-tech", { data: { ...van, meter: 1 } });
       check("vehicles: ... or change one", r.status === 403);
-      const before = (await a.call("GET", "/api/me")).body.ai;
-      r = await t2.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: "You are an experienced fleet maintenance planner writing a preventive maintenance (PM) plan for one vehicle, to be done by the in-house maintenance engineer of a hotel.\nReply with only JSON" });
-      const after = (await a.call("GET", "/api/me")).body.ai;
-      check("vehicles: the AI vehicle plan comes back by mileage, with shop work apart", r.status === 200 && /"intervalMiles":5000/.test(r.body.text) && /"shop"/.test(r.body.text), r.body);
-      check("vehicles: and counts toward the AI allowance as a plan job", after.calls === before.calls + 1 && after.spent > before.spent, { before, after });
       const ov = (await owner.call("GET", "/api/admin/overview")).body.companies.find(c => c.id === companyA);
       check("vehicles: the Master Console counts vehicles apart from equipment", ov.vehicles === 1 && ov.equipment === (await a.call("GET", "/api/data")).body.collections.equipment.length - 1, ov);
       const ex = await (await fetch(base + "/api/admin/companies/" + companyA + "/export", { headers: { cookie: owner.cookie } })).json();
@@ -343,9 +214,9 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     r = await t2.call("GET", "/api/team");
     check("a technician can't pull the team list", r.status === 403);
     r = await t2.call("GET", "/api/me");
-    check("a technician's account info has no pay or spending figures", r.status === 200 && r.body.ai.laborRate === undefined && r.body.ai.jobs === undefined && r.body.ai.allowance === undefined);
+    check("a technician's account info has no pay figures", r.status === 200 && r.body.ai.laborRate === undefined, r.body.ai);
     r = await gm.call("GET", "/api/me");
-    check("a general manager sees no pay or spending figures either", r.body.ai.laborRate === undefined && r.body.ai.spent === undefined);
+    check("a general manager sees no pay or spending figures either", r.body.ai.laborRate === undefined);
     r = await gm.call("PUT", "/api/docs/team/rules", { data: { rules: [{ id: "r1", userId: gmId, kind: "system", value: "HVAC" }] } });
     check("a general manager can divide the work", r.status === 200);
     r = await t2.call("PUT", "/api/docs/team/rules", { data: { rules: [] } });
@@ -380,17 +251,13 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     }
     await owner.call("PUT", "/api/admin/companies/" + companyA, { trial: true });
     check("during a free trial the log forms don't download", (await fetch(base + "/api/forms/hotel.pdf", { headers: { cookie: a.cookie } })).status === 403);
-    r = await a.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: PLAN_PROMPT });
-    check("during a free trial AI doesn't run", r.status === 409 && r.body.code === "ai_off", r);
-    r = await a.call("GET", "/api/me");
-    check("... and the app is told AI is a trial-locked feature", r.body.ai.state === "trial", r.body.ai);
     r = await a.call("GET", "/api/me");
     check("starting a free trial gives the app its last day, 14 days out", r.body.company.trialUntil === new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10), r.body.company);
     r = await owner.call("GET", "/api/admin/overview");
     check("the Master Console shows the trial", !!r.body.companies.find(x => x.id === companyA).trial_until);
     await owner.call("PUT", "/api/admin/companies/" + companyA, { trial: false });
     r = await a.call("GET", "/api/me");
-    check("ending the trial opens full access", r.body.company.trialUntil === null && r.body.ai.state === "on", r.body.ai);
+    check("ending the trial opens full access", r.body.company.trialUntil === null, r.body);
     r = await owner.call("PUT", "/api/admin/companies/" + companyA, { maxSites: 0 });
     check("the location count must be sensible", r.status === 400);
     await owner.call("PUT", "/api/admin/companies/" + companyA, { maxSites: 2 });
@@ -490,7 +357,7 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     for(const [c, id] of [["equipment", "e-s2"], ["equipment", "e-new"], ["logs", "s2"], ["sites", "s2"]]) await a.call("DELETE", `/api/docs/${c}/${id}`);
     for(const u of (await a.call("GET", "/api/team")).body.users) if(/tech2@|ro@/.test(u.email)) await a.call("POST", "/api/team/remove", { userId: u.id });
     await a.call("DELETE", "/api/docs/equipment/e-tech"); await a.call("DELETE", "/api/docs/equipment/e-ro");
-    r = await tech.call("PUT", "/api/company", { aiMode: "off" });
+    r = await tech.call("PUT", "/api/company", { laborRate: 1 });
     check("a teammate who isn't an admin can't change settings", r.status === 403);
     r = await tech.call("POST", "/api/team/invite", { email: "x@hotel.test" });
     check("a teammate who isn't an admin can't invite", r.status === 403);
@@ -532,7 +399,7 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     check("hotel users can't open your console", r.status === 403);
     r = await owner.call("GET", "/api/admin/overview");
     const ca = r.body.companies.find(c => c.id === companyA);
-    check("console shows each hotel's AI spend and equipment", ca && ca.spent > 0 && ca.equipment === 2 && r.body.ai.keySet === true, ca);
+    check("console shows each hotel's equipment", ca && ca.equipment === 2, ca);
     await owner.call("PUT", "/api/admin/companies/" + companyA, { status: "suspended" });
     r = await a.call("GET", "/api/data");
     check("a paused hotel can't use the app", r.status === 403 && r.body.code === "suspended");
@@ -671,8 +538,8 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
   }catch(e){ console.error("CRASH", e); results.push(false); }
   finally{ await h7.stop(); }
 
-  // storage per customer (STORAGE_LIMIT_MB, 50 MB unless set) and the hourly AI limit, on a small server
-  const h8 = await start({ STORAGE_LIMIT_MB: "0.05", AI_MAX_CALLS_PER_HOUR: "3" });
+  // storage per customer (STORAGE_LIMIT_MB, 50 MB unless set) on a small server
+  const h8 = await start({ STORAGE_LIMIT_MB: "0.05" });
   try{
     const own = client(h8.base);
     await own.call("POST", "/api/login", { email: "owner@example.com", password: "owner-password-123" });
@@ -689,11 +556,6 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     await s.call("DELETE", "/api/docs/equipment/big1");
     const afterDelete = (await s.call("PUT", "/api/docs/equipment/big3", { data: blob(15000) })).status;
     check("making a record smaller or removing one frees room", shrink === 200 && fits === 200 && afterDelete === 200, { shrink, fits, afterDelete });
-    h8.fake.state.delayMs = 300;
-    const hb = await Promise.all(Array.from({ length: 8 }, () => s.call("POST", "/api/ai", { kind: "json", action: "chat", prompt: "No heat in 214" })));
-    h8.fake.state.delayMs = 0;
-    const okH = hb.filter(x => x.status === 200).length, rl = hb.filter(x => x.status === 429 && x.body.code === "rate_limited").length;
-    check("the hourly AI limit holds even with many jobs at once", okH === 3 && rl === 5, hb.map(x => x.status));
   }catch(e){ console.error("CRASH", e); results.push(false); }
   finally{ await h8.stop(); }
 
@@ -708,163 +570,6 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     r = await owner.call("POST", "/api/admin/companies", { name: "Yellow Inn", adminEmail: "y@co.test", trial: true });
     const Y = r.body.id, y = await setup(r.body.link, "Yuri", "yellow-password-1");
     check("a customer created as a free trial starts in it", !!(await y.call("GET", "/api/me")).body.company.trialUntil);
-    {
-      // online signup: Stripe sends the customer to /welcome, which opens their account from the checkout
-      const anon = client(base), fs9 = h9.fake, now = Math.floor(Date.now() / 1000);
-      const cs = (over = {}) => ({ id: "x", object: "checkout.session", status: "complete", mode: "subscription", created: now, metadata: { tier: "s25k" }, customer: "cus_test1",
-        customer_details: { email: "Pat@NewHotel.test", business_name: "New Hotel", name: "Pat Smith", phone: "+15555550100" }, subscription: { id: "sub_1", status: "trialing" }, ...over });
-      fs9.state.checkouts = { cs_test_newhotel123456: cs(), cs_test_unfinished1234: cs({ status: "open" }), cs_test_xavier12345678: cs({ customer_details: { email: "x@co.test", business_name: "Xavier Annex" } }),
-        cs_test_oldcheckout12345: cs({ created: now - 40 * 86400 }) };
-      let w = await anon.call("POST", "/api/welcome", { sessionId: "nope" });
-      check("the welcome page needs a real checkout id", w.status === 400);
-      w = await anon.call("POST", "/api/welcome", { sessionId: "cs_test_missing12345678" });
-      check("a checkout Stripe doesn't know opens nothing", w.status === 404);
-      w = await anon.call("POST", "/api/welcome", { sessionId: "cs_test_unfinished1234" });
-      check("an unfinished checkout opens nothing", w.status === 409);
-      w = await anon.call("POST", "/api/welcome", { sessionId: "cs_test_oldcheckout12345" });
-      check("a checkout older than 30 days opens nothing", w.status === 410);
-      w = await anon.call("POST", "/api/welcome", { sessionId: "cs_test_newhotel123456" });
-      await sleep(300);
-      const al = fs9.alerts.find(x => /New free trial: New Hotel/.test(x.title));
-      check("you get an alert (phone and email) when someone starts a free trial", !!al && al.topic === "bk-test-alerts" && al.email === "owner@example.com" && /10,001 to 25,000/.test(al.message)
-        && /pat@newhotel\.test · \+15555550100/.test(al.message) && /Trial ends/.test(al.message) && /\/admin$/.test(al.click), fs9.alerts);
-      check("a finished checkout opens the account and hands back a password setup link", w.status === 200 && w.body.kind === "setup" && /\/login\?t=/.test(w.body.link) && w.body.company === "New Hotel" && w.body.email === "pat@newhotel.test" && !!w.body.trialUntil, w.body);
-      let ov = (await owner.call("GET", "/api/admin/overview")).body.companies.filter(c => c.name === "New Hotel");
-      check("the new customer shows in the Master Console with its plan, AI allowance and trial", ov.length === 1 && ov[0].ai_allowance === 5 && ov[0].max_sites === 1 && !!ov[0].trial_until
-        && /Signed up online .*10,001 to 25,000 sq ft · \$19\/mo .*\+15555550100 .*cus_test1/.test(ov[0].notes), ov);
-      const callsBefore = fs9.stripeCalls.length;
-      const w2 = await anon.call("POST", "/api/welcome", { sessionId: "cs_test_newhotel123456" });
-      ov = (await owner.call("GET", "/api/admin/overview")).body.companies.filter(c => c.name === "New Hotel");
-      await sleep(200);
-      check("opening the welcome page again sends no second alert", fs9.alerts.filter(x => /New Hotel/.test(x.title)).length === 1);
-      check("opening the welcome page again makes no second account and doesn't ask Stripe again", w2.status === 200 && w2.body.kind === "setup" && ov.length === 1 && fs9.stripeCalls.length === callsBefore);
-      check("... and the newer setup link replaces the older one", (await anon.call("GET", "/api/link?t=" + new URL(w.body.link).searchParams.get("t"))).status === 404);
-      const pat = await setup(w2.body.link, "Pat", "pat-password-123");
-      check("the new Administrator sets a password and is in their account", (await pat.call("GET", "/api/me")).body.company.name === "New Hotel");
-      w = await anon.call("POST", "/api/welcome", { sessionId: "cs_test_newhotel123456" });
-      check("once the password is set, the welcome page only points to sign in", w.status === 200 && w.body.kind === "signin" && /\/login$/.test(w.body.link));
-      w = await anon.call("POST", "/api/welcome", { sessionId: "cs_test_xavier12345678" });
-      check("someone who already has a sign-in gets the new account added to it", w.status === 200 && w.body.kind === "signin"
-        && (await x.call("GET", "/api/me")).body.accounts.some(a => a.name === "Xavier Annex"));
-      {   // remove it again so the account tests below see what they expect
-        const xa = (await owner.call("GET", "/api/admin/overview")).body.companies.find(c => c.name === "Xavier Annex");
-        await owner.call("PUT", "/api/admin/companies/" + xa.id, { status: "suspended" });
-        await owner.call("DELETE", "/api/admin/companies/" + xa.id, { confirm: "Xavier Annex" });
-      }
-      fs9.state.stripeDown = true; fs9.state.checkouts.cs_test_downtime1234567 = cs();
-      w = await anon.call("POST", "/api/welcome", { sessionId: "cs_test_downtime1234567" });
-      check("if Stripe can't be reached, the page says to try again", w.status === 502);
-      await anon.call("POST", "/api/welcome", { sessionId: "cs_test_downtime1234567" }); await sleep(300);
-      check("... and you get one alert to add that customer by hand", fs9.alerts.filter(x => /Signup needs you/.test(x.title) && /cs_test_downtime1234567/.test(x.message)).length === 1, fs9.alerts.map(x => x.title));
-      fs9.state.stripeDown = false;
-
-      // ---------- Stripe webhook: billing changes after signup ----------
-      const crypto = require("node:crypto");
-      let evn = 0;
-      const hook = async (type, object, opts = {}) => {
-        const ev = { id: opts.id || "evt_test_" + (++evn), type, created: Math.floor(Date.now() / 1000), data: { object } };
-        const raw = JSON.stringify(ev), t = opts.t || Math.floor(Date.now() / 1000);
-        const sig = opts.sig || `t=${t},v1=${crypto.createHmac("sha256", opts.secret || "whsec_testsecret123").update(`${t}.${raw}`).digest("hex")}`;
-        const r = await fetch(base + "/api/stripe/webhook", { method: "POST", headers: { "content-type": "application/json", "stripe-signature": sig }, body: raw });
-        return { status: r.status, body: await r.json().catch(() => null) };
-      };
-      const nh = async () => (await owner.call("GET", "/api/admin/overview")).body.companies.find(c => c.name === "New Hotel");
-      const alertsFor = re => fs9.alerts.filter(x => re.test(x.title)).length;
-      check("online signup saves the Stripe customer and subscription", (c => c.stripe_customer === "cus_test1" && c.stripe_subscription === "sub_1")(await nh()));
-      check("a webhook without Stripe's signature is refused", (await fetch(base + "/api/stripe/webhook", { method: "POST", body: "{}" })).status === 400
-        && (await hook("invoice.paid", { customer: "cus_test1", amount_paid: 3900 }, { secret: "whsec_wrong" })).status === 400
-        && (await hook("invoice.paid", { customer: "cus_test1", amount_paid: 3900 }, { t: Math.floor(Date.now() / 1000) - 3600 })).status === 400
-        && !!(await nh()).trial_until);
-      w = await hook("invoice.paid", { customer: "cus_nobody", amount_paid: 900 });
-      check("events for customers BuildKeep doesn't know are accepted and ignored", w.status === 200 && w.body.handled === false);
-      w = await hook("invoice.paid", { customer: "cus_test1", amount_paid: 0 });
-      check("the $0 invoice at the start of a trial doesn't end the trial", w.status === 200 && !!(await nh()).trial_until);
-      await hook("customer.subscription.updated", { id: "sub_1", customer: "cus_test1", status: "trialing", cancel_at_period_end: true, cancel_at: Math.floor(Date.now() / 1000) + 10 * 86400 }, { id: "evt_cancel_sched" });
-      await sleep(250);
-      check("a cancellation scheduled in Stripe shows on the customer and alerts you", /^Cancels /.test((await nh()).billing_note) && alertsFor(/Cancellation: New Hotel/) === 1);
-      w = await hook("customer.subscription.updated", { id: "sub_1", customer: "cus_test1", status: "trialing", cancel_at_period_end: true, cancel_at: Math.floor(Date.now() / 1000) + 10 * 86400 }, { id: "evt_cancel_sched" });
-      await sleep(250);
-      check("the same event sent twice is only handled once", w.status === 200 && w.body.duplicate === true && alertsFor(/Cancellation: New Hotel/) === 1);
-      await hook("customer.subscription.updated", { id: "sub_1", customer: "cus_test1", status: "trialing", cancel_at_period_end: false, cancel_at: null });
-      check("taking the cancellation back clears the note", (await nh()).billing_note === "");
-      await hook("invoice.paid", { customer: "cus_test1", amount_paid: 3900, parent: { subscription_details: { subscription: "sub_1" } } }); await sleep(250);
-      check("the first real payment ends the free trial and tells you", (c => !c.trial_until && c.status === "active")(await nh()) && alertsFor(/^Paid: New Hotel/) === 1
-        && (await pat.call("GET", "/api/me")).body.company.trialUntil === null);
-      await hook("invoice.payment_failed", { customer: "cus_test1", amount_due: 3900 }); await sleep(250);
-      check("a failed payment flags the customer and alerts you", /^Payment of \$39 failed/.test((await nh()).billing_note) && (await nh()).status === "active" && alertsFor(/Payment failed: New Hotel/) === 1);
-      await hook("customer.subscription.deleted", { id: "sub_1", customer: "cus_test1", status: "canceled", ended_at: Math.floor(Date.now() / 1000) }); await sleep(250);
-      check("a canceled subscription pauses the account and alerts you", (c => c.status === "suspended" && c.billing_paused === 1 && /^Subscription canceled/.test(c.billing_note))(await nh()) && alertsFor(/^Canceled: New Hotel/) === 1
-        && (await pat.call("GET", "/api/data")).status !== 200);
-      await hook("customer.subscription.updated", { id: "sub_1", customer: "cus_test1", status: "canceled" }); await sleep(250);
-      check("a second cancel event for the same subscription doesn't alert again", alertsFor(/^Canceled: New Hotel/) === 1);
-      await hook("invoice.paid", { customer: "cus_test1", amount_paid: 3900 }); await sleep(250);
-      check("a new payment turns an account Stripe paused back on", (c => c.status === "active" && c.billing_paused === 0 && c.billing_note === "")(await nh()) && alertsFor(/^Paid again: New Hotel/) === 1);
-      {   // an account you paused yourself stays paused when a payment comes in
-        const id = (await nh()).id;
-        await owner.call("PUT", "/api/admin/companies/" + id, { status: "suspended" });
-        await hook("invoice.paid", { customer: "cus_test1", amount_paid: 3900 });
-        check("a pause you made in the Master Console isn't undone by a payment", (await nh()).status === "suspended");
-        await owner.call("PUT", "/api/admin/companies/" + id, { status: "active" });
-        r = await owner.call("PUT", "/api/admin/companies/" + id, { stripeCustomer: "not-a-customer" });
-        check("the Master Console only takes a real-looking Stripe customer ID", r.status === 400);
-        await owner.call("PUT", "/api/admin/companies/" + id, { stripeCustomer: "cus_manual12345" });
-        await hook("invoice.payment_failed", { customer: "cus_manual12345", amount_due: 900 });
-        check("a Stripe customer ID entered by hand links that customer's updates", /^Payment of \$9 failed/.test((await nh()).billing_note));
-        await owner.call("PUT", "/api/admin/companies/" + id, { billingNote: "" });
-        check("you can clear the billing note", (await nh()).billing_note === "");
-      }
-
-      // ---------- checkout.session.completed: the buyer who closes the tab before the welcome page ----------
-      const byName = async name => (await owner.call("GET", "/api/admin/overview")).body.companies.filter(c => c.name === name);
-      const cso = (id, over = {}) => ({ id, object: "checkout.session", status: "complete", mode: "subscription", created: Math.floor(Date.now() / 1000), metadata: { tier: "s50k" },
-        customer: "cus_" + id.slice(8, 20), amount_total: 0, customer_details: { email: id.slice(8, 16) + "@buyer.test", business_name: "Biz " + id.slice(8, 16), phone: "+15555550111" }, subscription: "sub_" + id.slice(8, 20), ...over });
-      // webhook first
-      fs9.state.checkouts.cs_test_hookfirst12345 = { ...cso("cs_test_hookfirst12345"), subscription: { id: "sub_hookfirst123", status: "trialing" } };
-      const callsHook = fs9.stripeCalls.length;
-      w = await hook("checkout.session.completed", cso("cs_test_hookfirst12345"), { id: "evt_cs_hookfirst" }); await sleep(250);
-      let hf = await byName("Biz hookfirs");
-      check("a paid checkout whose buyer never reaches the welcome page still opens the account, from the webhook", w.status === 200 && w.body.created === true && hf.length === 1
-        && hf[0].ai_allowance === 6 && hf[0].max_sites === 1 && !!hf[0].trial_until && hf[0].stripe_customer === "cus_hookfirst123" && hf[0].stripe_subscription === "sub_hookfirst123"
-        && fs9.stripeCalls.length === callsHook + 1, { w: w.body, hf });
-      const hfAlert = fs9.alerts.filter(x => x.title === "New free trial: Biz hookfirs");
-      check("... you get one alert with their business name, plan and email", hfAlert.length === 1 && /Biz hookfirs · 25,001 to 50,000/.test(hfAlert[0].message) && /hookfirs@buyer\.test/.test(hfAlert[0].message) && /setup link/.test(hfAlert[0].message), hfAlert);
-      check("... and their card in the Master Console says they haven't set a password, with their setup link a click away",
-        hf[0].admin_pending === 1 && hf[0].admin_email === "hookfirs@buyer.test" && /\/login\?t=/.test((await owner.call("POST", "/api/admin/link", { userId: hf[0].admin_id })).body.link));
-      w = await hook("checkout.session.completed", cso("cs_test_hookfirst12345"), { id: "evt_cs_hookfirst" }); await sleep(200);
-      check("the same checkout event sent twice is handled once", w.status === 200 && w.body.duplicate === true && (await byName("Biz hookfirs")).length === 1 && fs9.alerts.filter(x => x.title === "New free trial: Biz hookfirs").length === 1);
-      const callsBeforeWelcome = fs9.stripeCalls.length;
-      w = await anon.call("POST", "/api/welcome", { sessionId: "cs_test_hookfirst12345" }); await sleep(200);
-      check("if the buyer reaches the welcome page later, it still hands them their setup link, with no second account or alert", w.status === 200 && w.body.kind === "setup" && /\/login\?t=/.test(w.body.link)
-        && w.body.company === "Biz hookfirs" && (await byName("Biz hookfirs")).length === 1 && fs9.alerts.filter(x => x.title === "New free trial: Biz hookfirs").length === 1 && fs9.stripeCalls.length === callsBeforeWelcome);
-      // welcome first
-      fs9.state.checkouts.cs_test_welcfirst12345 = { ...cso("cs_test_welcfirst12345"), subscription: { id: "sub_welcfirst123", status: "trialing" } };
-      w = await anon.call("POST", "/api/welcome", { sessionId: "cs_test_welcfirst12345" });
-      const callsAfterWelcome = fs9.stripeCalls.length;
-      const w2b = await hook("checkout.session.completed", cso("cs_test_welcfirst12345"), { id: "evt_cs_welcfirst" }); await sleep(250);
-      check("when the welcome page comes first, the webhook that follows makes no second account or alert and doesn't ask Stripe again", w.status === 200 && w2b.status === 200 && w2b.body.handled === true && w2b.body.created === false
-        && (await byName("Biz welcfirs")).length === 1 && fs9.alerts.filter(x => x.title === "New free trial: Biz welcfirs").length === 1 && fs9.stripeCalls.length === callsAfterWelcome);
-      // both at once
-      fs9.state.checkouts.cs_test_together123456 = { ...cso("cs_test_together123456"), subscription: { id: "sub_together1234", status: "trialing" } };
-      fs9.state.delayMs = 0;
-      await Promise.all([hook("checkout.session.completed", cso("cs_test_together123456"), { id: "evt_cs_together" }), anon.call("POST", "/api/welcome", { sessionId: "cs_test_together123456" }),
-        hook("checkout.session.completed", cso("cs_test_together123456"), { id: "evt_cs_together" })]);
-      await sleep(250);
-      check("the webhook (sent twice) and the welcome page all at once still make one account and one alert", (await byName("Biz together")).length === 1 && fs9.alerts.filter(x => x.title === "New free trial: Biz together").length === 1);
-      // Stripe unreachable: answered 502 and left unrecorded, so Stripe's retry opens the account
-      fs9.state.checkouts.cs_test_retrylater1234 = { ...cso("cs_test_retrylater1234"), subscription: { id: "sub_retry", status: "trialing" } };
-      fs9.state.stripeDown = true;
-      w = await hook("checkout.session.completed", cso("cs_test_retrylater1234"), { id: "evt_cs_retry" });
-      fs9.state.stripeDown = false;
-      const w3b = await hook("checkout.session.completed", cso("cs_test_retrylater1234"), { id: "evt_cs_retry" });
-      check("if Stripe can't be reached the webhook answers 502 so Stripe sends it again, and the retry opens the account", w.status === 502 && w3b.status === 200 && w3b.body.created === true && (await byName("Biz retrylat")).length === 1);
-      // Stripe has no copy to read: the event's own checkout is used, and a $0 subscription checkout counts as a free trial
-      w = await hook("checkout.session.completed", cso("cs_test_fromevent12345", { metadata: { tier: "home" } }), { id: "evt_cs_fromevent" });
-      const fe = await byName("Biz fromeven");
-      check("without a readable copy in Stripe, the event's own checkout opens the account, a $0 checkout as a free trial", w.status === 200 && w.body.created === true && fe.length === 1 && !!fe[0].trial_until && fe[0].ai_allowance === 1);
-      w = await hook("checkout.session.completed", cso("cs_test_unfinished9999", { status: "open" }), { id: "evt_cs_open" });
-      check("an unfinished or one-time checkout opens nothing", w.status === 200 && w.body.created === false && (await byName("Biz unfinish")).length === 0
-        && (await hook("checkout.session.completed", cso("cs_test_onetimepay9999", { mode: "payment" }))).body.created === false);
-    }
     await x.call("PUT", "/api/docs/sites/xs1", { data: { name: "X main" } }); await x.call("PUT", "/api/docs/sites/xs2", { data: { name: "X annex" } });
     await y.call("PUT", "/api/docs/sites/ys1", { data: { name: "Y main" } });
     r = await x.call("POST", "/api/team/invite", { email: "pat@co.test", name: "Pat", role: "technician", payRate: 20, sites: ["xs2"] });
@@ -1125,8 +830,6 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
         && f.r2Calls.filter(c => c.method === "PUT").every(c => /SignedHeaders=content-type;host;x-amz-content-sha256;x-amz-date/.test(c.auth) && /\/auto\/s3\/aws4_request/.test(c.auth)), r.body);
       check("copies older than 30 days are deleted from R2, newer ones kept", !f.r2[`backups/plantkeep-${day(40)}.db`] && !!f.r2[`backups/plantkeep-${day(10)}.db`] && r.body.deleted.length === 1);
       check("the upload is marked done, so it isn't sent again every 6 hours", fs.existsSync(path.join(hr.dataDir, "backups", `plantkeep-${day(0)}.db.offsite`)));
-      const w = await fetch(hr.base + "/api/stripe/webhook", { method: "POST", headers: { "stripe-signature": "t=1,v1=x" }, body: "{}" });
-      check("with no webhook secret set, the Stripe webhook answers 503 and does nothing", w.status === 503);
     }finally{ await hr.stop(); }
     const hn = await start({});   // no R2 settings: nothing is uploaded and the button says so
     try{

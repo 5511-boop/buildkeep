@@ -28,7 +28,7 @@ Some file and setting names still say `plantkeep`, the app's earlier name. They'
 
 | Path | What it is |
 |---|---|
-| `server/` | The web server: sign-in, each customer's records, live sync between devices, and AI with the cost check |
+| `server/` | The web server: sign-in, each customer's records, live sync between devices |
 | `public/` | Pages the server sends: sign-in, Master Console (`admin.html`), the app (`app.html`, built), privacy, terms, icons |
 | `app/plantkeep.html` | The one BuildKeep app source. `npm run build` turns it into `public/app.html`. BuildKeep is online only; there is no downloadable copy of the app |
 | `render.yaml` | One-step setup on Render (server, disk and settings) |
@@ -63,57 +63,17 @@ Open http://localhost:3000 and sign in. You land in the Master Console. Records 
 | `ADMIN_PASSWORD_RESET` | Only if you're locked out | Set to `1` together with a new `ADMIN_PASSWORD`, then restart (on Render, save with the option that deploys). Sign in, then delete both. |
 | `DATA_DIR` | Required on a host | Folder for the database and its daily copies. On Render it's `/var/data`, the attached disk. On Render the server refuses to start without it, so a deploy can never wipe your records. |
 | `PUBLIC_URL` | Once you have a domain | For example `https://app.yourdomain.com`. Setup and reset links use it. |
-| `ANTHROPIC_API_KEY` | For API mode | Your Anthropic key. Without it every customer runs in manual mode. |
-| `AI_MONTHLY_ALLOWANCE` | Optional (10) | The most AI you'll pay for per customer per month, in dollars, for new customers. You can change it per customer in the console. |
-| `STRIPE_SECRET_KEY` | For online signup | A Stripe restricted key with Read on Checkout Sessions and Subscriptions. After checkout, Stripe sends the customer to /welcome, which opens their account (plan, AI allowance and free trial set from what they bought) and gives them a link to set their password. Without it, /welcome just says thank you and you add the customer in the console. |
 | `ALERT_NTFY_TOPIC` | Optional | A long private topic name for the free ntfy app (ntfy.sh). Each online signup pushes to your phone, and a checkout that couldn't open an account tells you to add that customer by hand. Subscribe to the same topic in the app. |
 | `ALERT_EMAIL` | Optional | Also email those alerts here (sent through ntfy.sh, which allows a handful of emails a day). |
-| `STRIPE_WEBHOOK_SECRET` | For billing updates | The signing secret (whsec_...) of a Stripe webhook endpoint pointed at `https://buildkeeppro.com/api/stripe/webhook`, sending `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. A completed checkout opens the customer's account if the welcome page hasn't (a buyer who closed the tab); whichever comes first makes it, the other makes nothing, and you get one alert. Their card in the Master Console then says they haven't set a password, with a button for the setup link to email them. A paid invoice ends the customer's trial (and lifts a pause a Stripe event made), a failed payment flags the customer, and a cancellation pauses the account; failures and cancellations alert you. Without it the endpoint answers 503. Customers are matched by their Stripe customer ID, saved at online signup or entered under Rename / notes in the Master Console. |
 | `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | For off-site backups | A Cloudflare R2 bucket and an API token with Object Read & Write on it. Each day's database backup is copied to `backups/plantkeep-YYYY-MM-DD.db` and copies older than 30 days are deleted. A failed upload is logged and alerts you once a day. The Master Console's Backups box has a button to send today's copy now. |
 | `TRUST_CF_HEADER` | Optional | Set to 1 to always trust Cloudflare's CF-Connecting-IP header. By default it's trusted only when the request came from a Cloudflare address, since the site can also be reached directly on onrender.com. |
-| `AI_MODEL`, `AI_PRICE_IN`, `AI_PRICE_OUT` | Optional | The main model and its price per million tokens (`claude-sonnet-5`, 2, 10). If Anthropic changes its prices, update these and the cost check follows. |
-| `AI_QUICK_MODEL`, `AI_QUICK_PRICE_IN`, `AI_QUICK_PRICE_OUT` | Optional | The cheaper model for simple jobs (`claude-haiku-4-5-20251001`, 1, 5). |
-| `AI_ENABLED` | Optional | `0` pauses AI for every customer at once. They keep working in manual mode. |
-| `AI_MAX_CALLS_PER_HOUR` | Optional (200) | The most AI jobs one customer can run in an hour. |
 | `STORAGE_LIMIT_MB` | Optional (50) | The most record storage one customer can use, in megabytes. A save past it is refused with "storage is full". |
 | `TRUST_PROXY` | Optional | Leave it unset on Render. The server then takes the visitor's network from the last `X-Forwarded-For` address (the one Render's proxy adds). Set it to `0` only if nothing sits in front of the server. |
 | `PORT` | Set by the host | The port to listen on (3000 on your computer). |
 
-## API on and API off
+## Data plate reading
 
-Each customer's admin picks the mode under **Account → AI**. You can block AI for any customer from the console.
-
-**API on.** Before every AI job, the server prices it and checks two things:
-
-- **Cost against value.** The price is the typical request size, or this month's real average once a job has run 5 times, multiplied by the prices above. A request bigger than that (a long chat, a big pasted list) is priced by its real size. The value is the engineer time the job saves at that customer's pay rate. The job runs on AI only if AI is cheaper.
-- **Allowance.** The customer must still be under its monthly allowance. Jobs still running count at their price until they finish, so many jobs started at once can't run past it (the hourly limit works the same way). A job that's cancelled or times out after reaching Anthropic still counts, because Anthropic may bill it.
-
-If either check fails, the app falls back to its manual tool for that job. One request can carry at most 120,000 characters of text; a bigger one is refused (`prompt_too_long`). Only the customer's Administrator sees a job's price and time value when AI is turned down. On the **Account** page (the header button), the Administrator can open **Show what each AI job costs**: each job's cost next to the time it saves, and who does the job right now: **AI** or **You**. Pay rates (the time's value) are set per person on the **Team** tab.
-
-Minutes each job saves:
-
-| Job | Minutes saved |
-|---|---|
-| Data plate photo (each) | 1.5 |
-| PM plan | 20 |
-| Double-check a PM plan | 5 |
-| Contractor rules for one item | 15 |
-| Life and replacement cost | 10 |
-| Spare parts | 10 |
-| Pasted equipment list | 5 |
-| Property-wide inspections | 30 |
-| In-house logs | 20 |
-| Troubleshooting answer | 5 |
-
-If Anthropic turns the server down (a bad key, the prepaid credit ran out, or a model name it doesn't recognize), customers switch to manual mode for that job. The Master Console's **AI setup** tile shows the problem until a call works again.
-
-**API off.** The app makes no AI calls at all. It uses its own tools instead:
-
-- built-in PM plans for common building equipment
-- typical lifespans from a built-in table
-- plate photos that open a row to type the plate in
-- a built-in reader for pasted equipment lists
-- the standard in-house logs and property checklist
+Plates are read on the person's own device with Tesseract (`lib/plate-reader.js`), loaded from jsDelivr on first use. There is no server AI and nothing to pay for. PM plans come from the built-in plans in `packs/`.
 
 ## Security
 
@@ -124,7 +84,6 @@ If Anthropic turns the server down (a bad key, the prepaid credit ran out, or a 
 - **Cross-site protection.** Every change needs BuildKeep's own request header, and it must come from your own site.
 - **Sign-in limits.** Only wrong passwords count. After 10 in 15 minutes for one email from one network, or 30 from one network, sign-in pauses there for up to 15 minutes. Because the email count is per network, someone guessing from elsewhere can't lock the real person out (you included). Successful sign-ins never count, so a customer's staff on one Wi-Fi don't lock each other out.
 - **Separate customers.** Every database query is limited to the signed-in customer's records.
-- **The Anthropic key** stays on the server. Browsers never see it.
 - **Security headers:** content security policy, no framing, nosniff, and a strict referrer policy.
 
 Your part: keep keys and passwords out of the code and out of GitHub (they go in the host's environment settings only), and turn on 2-step verification for GitHub, Render, Anthropic, Stripe and your email.
@@ -186,9 +145,6 @@ Change `app/plantkeep.html` (the app) or the server files, then push to GitHub. 
 - Each sign-in works in one account at a time (`sessions.company_id`): on sign-in, the active one used most recently. `POST /api/switch {companyId}` moves it to another of the person's accounts and closes that device's live updates so they reconnect. `/api/me` lists `accounts` (id, name, role, paused) and `current`. The app sends `x-company` (and `?company=` for live updates); a tab still showing another account gets `409 account_changed` and reloads instead of saving into the wrong account.
 - Adding someone (`/api/team/invite`, or a new customer in the Master Console) whose email already has a sign-in gives them a membership here and returns the sign-in page as `link` instead of a setup link. Removing someone deletes their membership; a person left in no account is deleted.
 
-### Stage 5: building-aware AI
-- Prompts use the location's type (`bn(site)`), `aiHints` and `scope` from `taxonomy/property-types.json`. `scope` ("SITE LIMITS") is added to plan and review prompts for plants, hospitals and fuel sites only. Edit those fields to change what the AI is told; no code change.
-- Manual upload of equipment manuals was considered and dropped.
 
 ### Vehicles
 - A vehicle is an `equipment` record with `kind: "vehicle"`, `systemId: "vehicles"` and `assetTypeId` `road-vehicle` or `utility-vehicle`. That reuses the server's role rules, live sync, backups, the account export, parts, repairs, the capital plan and the Contractor tab, so there is no database change. Records without `kind` are equipment, as before.

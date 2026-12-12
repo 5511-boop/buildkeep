@@ -5,10 +5,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { openDb, q, dailyBackup } = require("./db");
 const A = require("./auth");
-const ST = require("./stripe");
 const AL = require("./alert");
 const R2 = require("./r2");
-const AI = require("./ai");
 const U = require("./util");
 const D = require("./demo");
 
@@ -205,7 +203,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const fileCache = new Map();
 const zlib = require("node:zlib");
 const crypto = require("node:crypto");
-const MARKETING = new Set(["landing.html", "terms.html", "privacy.html", "custom.html", "welcome.html", "demo.html", "signup.html"]);   // pages that carry the Google Ads tag
+const MARKETING = new Set(["landing.html", "terms.html", "privacy.html", "custom.html", "demo.html", "signup.html"]);   // pages that carry the Google Ads tag
 // immutable: a versioned file (/img/name.webp?v=<hash>); its address changes whenever it does, so browsers and Cloudflare keep it a year
 function serveFile(req, res, file, status = 200, immutable = false){
   let f = fileCache.get(file);
@@ -297,14 +295,13 @@ async function changePassword(req, res, me, token){
   closeStreams((cid, e) => e.userId === me.user_id && e.session !== me.token_hash);
   U.send(req, res, 200, { ok: true });
 }
-// the AI cost check compares AI cost with this person's time: their own pay if set, else the customer's default
-const withPay = me => (me.pay_rate != null ? { ...me, labor_rate: me.pay_rate } : me);
+// BuildKeep has no server AI. The app still asks for this; the labor rate (money) is for the Administrator only.
+const aiOff = (co, admin) => ({ state: "off", mode: "off", ...(admin ? { laborRate: co.labor_rate } : {}) });
 function meInfo(req, res, me){
   const out = { user: { id: me.user_id, email: me.email, name: me.name, role: me.role, owner: !!me.is_super },
     company: me.company_id ? { id: me.company_id, name: me.company_name, status: me.company_status, maxSites: Math.max(1, Number(me.max_sites) || 1), trialUntil: me.trial_until || null, ...(D.isDemo(me.company_id) ? { demo: true, demoHours: D.HOURS } : {}) } : null };
   if(me.company_id){
-    out.ai = AI.summary(Q, AI.config(), withPay(me));
-    if(me.role !== "admin"){ delete out.ai.laborRate; delete out.ai.jobs; delete out.ai.allowance; delete out.ai.spent; delete out.ai.calls; delete out.ai.model; delete out.ai.prices; }   // money details are for the Administrator only
+    out.ai = aiOff(me, me.role === "admin");
     out.user.role = roleOf(me.role); out.user.sites = allowedSites(me);
     // people who have set up their sign-in; in a demo, everyone (nobody there has a password, the pretend teammates included)
     out.people = Q.all("SELECT u.id, u.name, u.email, m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = ? AND (u.pw_hash IS NOT NULL OR ? = 1) ORDER BY m.created_at", me.company_id, D.isDemo(me.company_id) ? 1 : 0)
@@ -430,91 +427,11 @@ function events(req, res, me, url){
   res.on("close", () => { set.delete(entry); if(!set.size && streams.get(cid) === set) streams.delete(cid); });
 }
 
-// ---------- AI (API mode) ----------
-// The last time Anthropic turned the server down (bad key, no credit, a spend limit), shown in your console until a
-// call works again; and the last AI error of any kind, with Anthropic's own words, so a failure always says why.
-let aiProblem = null, aiLastError = null, aiLastOk = null;
-function noteAi(ok, e, action){
-  if(ok){ aiProblem = null; aiLastOk = new Date().toISOString(); return; }
-  const msg = String((e && e.message) || "").slice(0, 300), code = (e && e.code) || "upstream_error";
-  if(code === "cancelled") return;
-  aiLastError = { at: new Date().toISOString(), action: action || "", code, status: (e && e.status) || null, message: msg };
-  console.error(`[buildkeep] AI ${action || "job"} failed: ${(e && e.status) || ""} ${code}${msg ? ": " + msg : ""}`);
-  if(code === "ai_config"){
-    aiProblem = { at: aiLastError.at, message:
-      /credit balance|purchase credits/i.test(msg) ? "Your Anthropic credit has run out. Add credit in the Claude Console; customers use manual mode until then."
-      : /usage limit|spend(ing)? (limit|cap)|regain access/i.test(msg) ? "Anthropic stopped AI because a spend limit was reached. Raise it in the Claude Console under Limits; customers use manual mode until then."
-      : (e && e.status === 402) || /billing|payment/i.test(msg) ? "Anthropic reports a billing problem on your account. Check your payment details in the Claude Console; customers use manual mode until then."
-      : (e && e.status === 404) || /^model:/i.test(msg) ? "Anthropic doesn't recognize the AI model name. Check AI_MODEL and AI_QUICK_MODEL in Render; customers use manual mode until then."
-      : "Anthropic turned down the API key. Check ANTHROPIC_API_KEY in Render; customers use manual mode until then." };
-  }
-}
-async function aiRequest(req, res, me){
-  if(roleOf(me.role) === "readonly") return U.fail(req, res, 403, "forbidden", "View-only accounts can't use AI.");
-  if(D.isDemo(me.company_id)) return U.fail(req, res, 403, "demo", "The demo runs in manual mode. AI works in your own account.");
-  const b = await U.readJson(req, AI_BODY_MAX);
-  const action = String(b.action || "");
-  const images = (Array.isArray(b.images) ? b.images : []).slice(0, AI_IMG_MAX)
-    .filter(im => im && /^image\/(jpeg|png|webp|gif)$/.test(im.type) && typeof im.data === "string" && im.data.length < 7000000 && /^[A-Za-z0-9+/=]+$/.test(im.data.slice(0, 200)));
-  const cfg = AI.config();
-  if(AI.ACTIONS[action] && AI.ACTIONS[action].perImage && !images.length) return U.fail(req, res, 400, "image_rejected", "No usable photo came with this request.");
-  const messages = AI.buildMessages(b.kind === "text" ? b.messages : b.prompt, images);
-  // From the check to the reservation nothing waits, so jobs started at the same moment each count the others.
-  const d = AI.decide(Q, cfg, withPay(me), action, images.length || 1, { chars: AI.inputChars(messages), images: images.length });
-  if(!d.ok){
-    const out = { code: d.code };
-    if(d.code === "prompt_too_long") out.message = "That's too much text for one AI request. Shorten it, or start a new chat.";
-    if(me.role === "admin" && d.cost !== undefined){ out.cost = d.cost; out.value = d.value; }   // the value is minutes times pay: only for the Administrator
-    return U.send(req, res, d.code === "rate_limited" ? 429 : d.code === "prompt_too_long" ? 400 : 409, out);
-  }
-  const ctl = new AbortController();
-  res.on("close", () => { if(!res.writableEnded) ctl.abort(); });   // the person left: stop paying for the answer
-  const signal = AbortSignal.any([ctl.signal, AbortSignal.timeout(150000)]);
-  const price = AI.priceOf(cfg, d.tier);
-  const log = (r, ok, cost) => AI.record(Q, { companyId: me.company_id, userId: me.user_id, action, model: r.model || price.model, images: images.length,
-    inTok: r.inTok || 0, outTok: r.outTok || 0, cost, minutes: ok ? d.minutes : 0, ok });
-  const done = r => log(r, true, r.cost != null ? r.cost : AI.costOf(price, r.inTok || 0, r.outTok || 0));
-  // Cancelled, timed out or cut off after reaching Anthropic: it may still be billed, so it counts at least its estimate.
-  // Not counted: Anthropic answered with an error (nothing billed), or the request never got there.
-  const failed = e => {
-    if(e && (e.status || e.sent === false)) return;
-    const inTok = (e && e.inTok) || 0, outTok = Math.max((e && e.outTok) || 0, Math.ceil(String((e && e.text) || "").length / AI.CHARS_PER_TOKEN));
-    log({ model: e && e.model, inTok, outTok }, false, Math.max(d.cost, AI.costOf(price, inTok, outTok)));
-  };
-  const release = AI.reserve(me.company_id, d.cost);   // counted as spent until it's recorded
-  try{
-    if(b.stream){
-      res.writeHead(200, U.securityHeaders(req, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" }));
-      try{
-        const r = await AI.call(cfg, { tier: d.tier, messages, maxTokens: 2048, stream: true, signal, onDelta: t => res.write(JSON.stringify({ t }) + "\n") });
-        done(r); noteAi(true, null, action);
-        res.end(JSON.stringify({ done: true }) + "\n");
-      }catch(e){
-        failed(e);
-        noteAi(false, e, action);
-        if(!res.writableEnded) res.end(JSON.stringify({ error: { code: (e && e.code) || "upstream_error" } }) + "\n");
-      }
-      return;
-    }
-    try{
-      const r = await AI.call(cfg, { tier: d.tier, messages, signal });
-      done(r); noteAi(true, null, action);
-      U.send(req, res, 200, { text: r.text });
-    }catch(e){
-      failed(e);
-      noteAi(false, e, action);
-      const code = (e && e.code) || "upstream_error";
-      if(!res.writableEnded) U.send(req, res, code === "rate_limited" ? 429 : code === "ai_config" ? 503 : code === "cancelled" ? 499 : 502, { code });
-    }
-  }finally{ release(); }   // recorded (or not billable): no longer held back
-}
-
 // ---------- the customer's own settings and team ----------
 async function companySettings(req, res, me){
   if(me.role !== "admin") return U.fail(req, res, 403, "forbidden", "Only the Administrator can change this.");
   const b = await U.readJson(req, 10000);
   const sets = [], args = [];
-  if(b.aiMode === "on" || b.aiMode === "off"){ sets.push("ai_mode = ?"); args.push(b.aiMode); }
   if(b.laborRate !== undefined){
     const r = Number(b.laborRate);
     if(!(Number.isFinite(r) && r >= 0 && r <= 500)) return U.fail(req, res, 400, "bad_request", "Enter a labor rate between $0 and $500 an hour.");
@@ -522,7 +439,7 @@ async function companySettings(req, res, me){
   }
   if(b.name !== undefined){ const n = U.cleanText(b.name, 80); if(n){ sets.push("name = ?"); args.push(n); } }
   if(sets.length) Q.run(`UPDATE companies SET ${sets.join(", ")} WHERE id = ?`, ...args, me.company_id);
-  U.send(req, res, 200, { ok: true, ai: AI.summary(Q, AI.config(), companyRow(me.company_id)) });
+  U.send(req, res, 200, { ok: true, ai: aiOff(companyRow(me.company_id), true) });
 }
 // show.pay: each person's pay; show.lastLogin: when they last signed in. Both are for the Administrator (and you) only.
 // The people in one account (their memberships there). last_login is when they last signed in to this account.
@@ -664,7 +581,6 @@ const TRIAL_DAYS = 14;
 // the last day of a free trial that starts today (UTC), as YYYY-MM-DD
 const trialEnd = () => new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString().slice(0, 10);
 function overview(){
-  const cfg = AI.config(), now = new Date(), since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
   const companies = Q.all(`SELECT c.*,
       (SELECT COUNT(*) FROM memberships m WHERE m.company_id = c.id) AS users,
       (SELECT COUNT(*) FROM docs d WHERE d.company_id = c.id AND d.coll = 'equipment' AND COALESCE(json_extract(d.data, '$.kind'), '') <> 'vehicle') AS equipment,
@@ -673,95 +589,22 @@ function overview(){
       (SELECT MAX(updated_at) FROM docs d WHERE d.company_id = c.id) AS last_change,
       (SELECT u.id FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = c.id AND m.role = 'admin' ORDER BY m.created_at LIMIT 1) AS admin_id,
       (SELECT u.email FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = c.id AND m.role = 'admin' ORDER BY m.created_at LIMIT 1) AS admin_email,
-      (SELECT u.pw_hash IS NULL FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = c.id AND m.role = 'admin' ORDER BY m.created_at LIMIT 1) AS admin_pending,
-      (SELECT COALESCE(SUM(cost), 0) FROM ai_usage a WHERE a.company_id = c.id AND a.at >= ?) AS spent,
-      (SELECT COALESCE(SUM(minutes_saved), 0) FROM ai_usage a WHERE a.company_id = c.id AND a.at >= ?) AS minutes
-    FROM companies c WHERE c.id NOT LIKE 'demo-%' ORDER BY c.created_at DESC`, since, since);
-  const total = Q.get("SELECT COALESCE(SUM(cost), 0) AS s, COUNT(*) AS n FROM ai_usage WHERE at >= ?", since);
-  return { companies, warning: STORAGE_WARNING, demos: demoCounts(), ai: { keySet: !!cfg.key, enabled: cfg.enabled, model: cfg.main.model, prices: cfg.main, quick: cfg.quick, spent: total.s, calls: total.n, defaultAllowance: cfg.defaultAllowance, problem: aiProblem, lastError: aiLastError, lastOk: aiLastOk } };
+      (SELECT u.pw_hash IS NULL FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = c.id AND m.role = 'admin' ORDER BY m.created_at LIMIT 1) AS admin_pending
+    FROM companies c WHERE c.id NOT LIKE 'demo-%' ORDER BY c.created_at DESC`);
+  return { companies, warning: STORAGE_WARNING, demos: demoCounts() };
 }
 // Adds a customer with its Administrator (call inside Q.tx). An Administrator email that already has a BuildKeep sign-in
 // (for another customer) gets Administrator access to this one as well, and a plain sign-in link: they keep their one password.
 function createCustomer(req, c){
   const ex = Q.get("SELECT id, pw_hash FROM users WHERE email = ?", c.email), uid = ex ? ex.id : A.newId(), at = A.now();
-  Q.run("INSERT INTO companies(id, name, ai_mode, ai_allowance, labor_rate, notes, max_sites, trial_until, stripe_session, stripe_customer, stripe_subscription, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    c.id, c.name, c.aiMode === "off" ? "off" : "on", c.allowance, c.rate, U.cleanText(c.notes, 500), c.maxSites, c.trial ? trialEnd() : null, c.stripeSession || null, c.stripeCustomer || null, c.stripeSubscription || null, at);
+  Q.run("INSERT INTO companies(id, name, ai_mode, ai_allowance, labor_rate, notes, max_sites, trial_until, created_at) VALUES (?, ?, 'off', 0, ?, ?, ?, ?, ?)",
+    c.id, c.name, c.rate, U.cleanText(c.notes, 500), c.maxSites, c.trial ? trialEnd() : null, at);
   if(!ex) Q.run("INSERT INTO users(id, company_id, email, name, created_at) VALUES (?, NULL, ?, ?, ?)", uid, c.email, U.cleanText(c.adminName, 80), at);
   Q.run("INSERT INTO memberships(user_id, company_id, role, created_at) VALUES (?, ?, 'admin', ?)", uid, c.id, at);
   return { existing: !!(ex && ex.pw_hash), link: ex && ex.pw_hash ? signInUrl(req) : linkUrl(req, L.create("setup", uid)) };
 }
 
-// ---------- online signup: Stripe sends the customer to /welcome after checkout ----------
-// The page posts the checkout's id here. BuildKeep reads that checkout from Stripe, and the first time opens the
-// customer's account (plan size, AI allowance and free trial set from what they bought). The Administrator gets a link
-// to set their password; once it's set, the page just points them to sign in.
-const welcomeLimit = U.limiter(20, 60 * 60 * 1000);
-const PLANS = {   // the tier on each Stripe payment link: what the Master Console shows and the AI allowance in dollars
-  home: { label: "Homes, up to 5,000 sq ft · $5/mo", ai: 1 }, s10k: { label: "Up to 10,000 sq ft · $12/mo", ai: 3 },
-  s25k: { label: "10,001 to 25,000 sq ft · $19/mo", ai: 5 }, s50k: { label: "25,001 to 50,000 sq ft · $35/mo", ai: 6 },
-  s100k: { label: "50,001 to 100,000 sq ft · $49/mo", ai: 8 }, s150k: { label: "100,001 to 150,000 sq ft · $75/mo", ai: 10 },
-  s250k: { label: "150,001 to 250,000 sq ft · $99/mo", ai: 10 }
-};
-const WELCOME_DAYS = 30;   // how long after checkout the page still opens the account or hands out a setup link
-// a checkout that couldn't open an account is sent to you once, so you can add the customer by hand
-const alertedSessions = new Set();
-function alertStuck(sid, why){
-  if(alertedSessions.has(sid)) return;
-  alertedSessions.add(sid);
-  AL.send("Signup needs you", `Someone finished checkout, but BuildKeep couldn't open their account: ${why}. Find them in Stripe (checkout ${sid}) and add them in the Master Console.`, { tags: ["warning"], click: "https://dashboard.stripe.com/payments" });
-}
-// Opens the customer's account from a finished Stripe checkout, once. Both ways in use it: the welcome page the buyer
-// lands on, and Stripe's checkout.session.completed webhook (for a buyer who closes the tab before the page loads).
-// Whichever comes first makes the account; the stripe_session check inside the transaction, and its unique index, mean
-// the other finds it there and makes nothing. s is the checkout (its subscription expanded when BuildKeep could read it).
-// Returns true if this call made the account.
-function openFromCheckout(req, s, sid){
-  const cd = s.customer_details || {}, email = U.cleanEmail(cd.email);
-  const plan = PLANS[(s.metadata || {}).tier] || null, sub = s.subscription && typeof s.subscription === "object" ? s.subscription : null;
-  const name = U.cleanText(cd.business_name || cd.name || email.split("@")[0], 80) || "New customer";
-  const customer = typeof s.customer === "string" ? s.customer : s.customer && s.customer.id;
-  const notes = ["Signed up online " + A.now().slice(0, 10), plan ? plan.label : "", cd.phone || "", customer || ""].filter(Boolean).join(" · ");
-  // on a free trial: the subscription says so; if Stripe couldn't be asked, a $0 subscription checkout is one
-  const trial = sub ? sub.status === "trialing" : s.mode === "subscription" && Number(s.amount_total) === 0;
-  const opts = { id: A.newId(), name, email, adminName: cd.individual_name || cd.name || "", allowance: plan ? plan.ai : AI.config().defaultAllowance, rate: 19,
-    maxSites: 1, aiMode: "on", trial, notes, stripeSession: sid, stripeCustomer: customer || null,
-    stripeSubscription: sub ? sub.id : typeof s.subscription === "string" ? s.subscription : null };
-  let made = false;
-  try{ Q.tx(() => { if(!Q.get("SELECT 1 AS x FROM companies WHERE stripe_session = ?", sid)){ createCustomer(req, opts); made = true; } }); }
-  catch(e){ made = false; if(!Q.get("SELECT 1 AS x FROM companies WHERE stripe_session = ?", sid)) throw e; }   // both ways at once: one account
-  if(made){
-    console.log(`[buildkeep] Online signup: ${name} (${plan ? plan.label : "unknown plan"})`);
-    const trialEnds = trial ? new Date(Date.now() + TRIAL_DAYS * 86400000).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" }) : "";
-    AL.send(trial ? "New free trial: " + name : "New customer: " + name,
-      [name + " · " + (plan ? plan.label : "Plan not recognized"), email + (cd.phone ? " · " + cd.phone : ""),
-        trial ? "Trial ends " + trialEnds + "; their first payment ends it in BuildKeep by itself." : "Paid now.",
-        "They set their password from the page they land on after paying. If their card in the Master Console still says they haven't, send them the setup link from there."].join("\n"),
-      { tags: ["tada"], click: publicUrl(req) + "/admin" });
-  }
-  return made;
-}
-// a checkout BuildKeep can open an account from: finished, a subscription, with an email address
-const checkoutOk = s => !!s && s.status === "complete" && s.mode === "subscription" && U.validEmail(U.cleanEmail((s.customer_details || {}).email));
-async function welcome(req, res){
-  if(!welcomeLimit("ip:" + U.clientIp(req))) return U.fail(req, res, 429, "rate_limited", "Too many tries. Wait a while, then try again.");
-  const b = await U.readJson(req, 10000);
-  const sid = String(b.sessionId || "");
-  if(!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(sid)) return U.fail(req, res, 400, "bad_request", "This page needs the link from your checkout.");
-  const done = Q.get("SELECT id, name, trial_until, created_at FROM companies WHERE stripe_session = ?", sid);
-  if(done) return U.send(req, res, 200, welcomeReply(req, done));
-  if(!ST.configured()){ alertStuck(sid, "the Stripe key isn't set in Render"); return U.fail(req, res, 503, "not_ready", "Online setup isn't turned on yet."); }
-  let s;
-  try{ s = await ST.checkoutSession(sid); }
-  catch(e){ console.warn("[buildkeep] Couldn't read a Stripe checkout: " + e.message); alertStuck(sid, "Stripe couldn't be reached (" + e.message.slice(0, 80) + ")"); return U.fail(req, res, 502, "stripe_unreachable", "We couldn't reach our payment provider. Refresh this page in a minute."); }
-  if(!s) return U.fail(req, res, 404, "not_found", "We couldn't find that checkout.");
-  if(s.status !== "complete" || s.mode !== "subscription") return U.fail(req, res, 409, "not_complete", "That checkout isn't finished.");
-  if(Date.now() / 1000 - Number(s.created) > WELCOME_DAYS * 86400) return U.fail(req, res, 410, "too_old", "That checkout is too old to open an account from here.");
-  if(!U.validEmail(U.cleanEmail((s.customer_details || {}).email))) return U.fail(req, res, 409, "no_email", "That checkout has no email address.");
-  openFromCheckout(req, s, sid);
-  return U.send(req, res, 200, welcomeReply(req, Q.get("SELECT id, name, trial_until, created_at FROM companies WHERE stripe_session = ?", sid)));
-}
 // ---------- free signup: anyone can open an account ----------
-// Free accounts have everything except AI (which costs the server's owner money; turn it on per customer in the console).
 // Emails that already have a sign-in are refused, so nobody can get a link into someone else's account.
 const signupLimit = U.limiter(5, 60 * 60 * 1000);
 const FREE_NOTE = "Free signup";
@@ -777,109 +620,13 @@ async function signup(req, res){
   if(Q.get("SELECT COUNT(*) AS n FROM companies WHERE notes LIKE ? AND created_at >= ?", FREE_NOTE + "%", dayAgo).n >= FREE_PER_DAY) return U.fail(req, res, 503, "busy", "We've had a lot of signups today. Try again tomorrow.");
   const id = A.newId();
   const out = Q.tx(() => {
-    const made = createCustomer(req, { id, name, email, adminName, allowance: 0, rate: 19, maxSites: FREE_MAX_SITES, aiMode: "off", trial: false, notes: FREE_NOTE + " " + A.now().slice(0, 10) });
+    const made = createCustomer(req, { id, name, email, adminName, rate: 19, maxSites: FREE_MAX_SITES, trial: false, notes: FREE_NOTE + " " + A.now().slice(0, 10) });
     Q.run("UPDATE companies SET ai_allowed = 0 WHERE id = ?", id);
     return made;
   });
   console.log("[buildkeep] Free signup: " + name);
   AL.send("New free account: " + name, adminName + " · " + email, { tags: ["tada"], click: publicUrl(req) + "/admin" });
   return U.send(req, res, 200, { ok: true, link: out.link });
-}
-
-// ---------- Stripe webhook: billing changes after signup ----------
-// Stripe posts events here (set the endpoint up in Stripe and its signing secret in STRIPE_WEBHOOK_SECRET). Events are
-// matched to a customer by their Stripe customer id (saved at online signup, or entered in the Master Console); events
-// for anyone else are ignored. Each event is handled once, however often Stripe resends it.
-//   invoice.paid (more than $0)     the trial ends; a pause that a Stripe event made is lifted; the billing note clears
-//   invoice.payment_failed          a "payment failed" note on the customer's card, and an alert to you
-//   subscription deleted/canceled   the account is paused, with a note, and an alert to you
-//   subscription updated            a scheduled cancellation gets a note and an alert; past due gets a note
-const billDay = sec => new Date((Number(sec) || Date.now() / 1000) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
-const money = cents => "$" + (Number(cents || 0) / 100).toFixed(2).replace(/\.00$/, "");
-function stripeEvent(ev){
-  const o = (ev.data && ev.data.object) || {}, alerts = [];
-  const cust = typeof o.customer === "string" ? o.customer : o.customer && o.customer.id;
-  const sub = ev.type.startsWith("customer.subscription.") ? o.id : (typeof o.subscription === "string" ? o.subscription : "") || (o.parent && o.parent.subscription_details && o.parent.subscription_details.subscription) || "";
-  const c = (cust && Q.get("SELECT * FROM companies WHERE stripe_customer = ?", cust)) || (sub && Q.get("SELECT * FROM companies WHERE stripe_subscription = ?", sub));
-  if(!c) return { handled: false, alerts };
-  const set = (fields) => { const k = Object.keys(fields); Q.run(`UPDATE companies SET ${k.map(x => x + " = ?").join(", ")} WHERE id = ?`, ...k.map(x => fields[x]), c.id); };
-  const pause = note => {
-    set({ status: "suspended", billing_paused: c.status === "active" ? 1 : c.billing_paused, billing_note: note });
-    alerts.push(["Canceled: " + c.name, `${note}. BuildKeep paused the account. Their records stay until you delete the customer.`, "warning"]);
-  };
-  if(ev.type === "invoice.paid"){
-    if(Number(o.amount_paid) > 0){
-      const endedTrial = !!c.trial_until, resume = c.billing_paused && c.status !== "active";
-      set({ trial_until: null, billing_note: "", ...(resume ? { status: "active", billing_paused: 0 } : {}) });
-      if(endedTrial) alerts.push(["Paid: " + c.name, `First payment of ${money(o.amount_paid)} went through, so BuildKeep ended their free trial. Downloads and AI are open.`, "moneybag"]);
-      else if(resume) alerts.push(["Paid again: " + c.name, `A payment of ${money(o.amount_paid)} went through, so BuildKeep turned the account back on.`, "moneybag"]);
-    }
-  }else if(ev.type === "invoice.payment_failed"){
-    const note = `Payment of ${money(o.amount_due)} failed ${billDay(ev.created)}`;
-    set({ billing_note: note });
-    alerts.push(["Payment failed: " + c.name, `${note}. Stripe will retry. If it keeps failing, Stripe cancels the subscription and BuildKeep pauses the account.`, "warning"]);
-  }else if(ev.type === "customer.subscription.deleted"){
-    if(c.status !== "suspended" || !/^Subscription canceled/.test(c.billing_note)) pause(`Subscription canceled ${billDay(o.ended_at || o.canceled_at || ev.created)}`);
-  }else if(ev.type === "customer.subscription.updated"){
-    if(["canceled", "unpaid", "incomplete_expired"].includes(o.status)){
-      if(c.status !== "suspended" || !/^Subscription (canceled|unpaid)/.test(c.billing_note)) pause(`Subscription ${o.status === "unpaid" ? "unpaid" : "canceled"} ${billDay(o.canceled_at || ev.created)}`);
-    }else if(o.cancel_at_period_end || o.cancel_at){
-      const note = `Cancels ${billDay(o.cancel_at || o.current_period_end || (o.items && o.items.data && o.items.data[0] && o.items.data[0].current_period_end))}`;
-      if(c.billing_note !== note){ set({ billing_note: note }); alerts.push(["Cancellation: " + c.name, `${note}${o.status === "trialing" ? ", at the end of their free trial" : ""}. They keep access until then.`, "warning"]); }
-    }else if(o.status === "past_due"){
-      if(!/^Payment/.test(c.billing_note)) set({ billing_note: "Payment past due" });
-    }else if(["active", "trialing"].includes(o.status) && /^Cancels /.test(c.billing_note)){
-      set({ billing_note: "" });   // they took the cancellation back
-    }
-  }else return { handled: false, alerts };
-  return { handled: true, company: c.id, alerts };
-}
-async function stripeWebhook(req, res){
-  const secret = String(process.env.STRIPE_WEBHOOK_SECRET || "").trim();
-  if(!secret) return U.fail(req, res, 503, "not_configured", "Stripe webhooks aren't set up.");
-  const raw = (await U.readBody(req, 1024 * 1024)).toString("utf8");
-  if(!ST.verifySignature(raw, req.headers["stripe-signature"], secret)) return U.fail(req, res, 400, "bad_signature", "The Stripe signature didn't match.");
-  let ev; try{ ev = JSON.parse(raw); }catch(e){ return U.fail(req, res, 400, "bad_json"); }
-  if(!ev || typeof ev.id !== "string" || typeof ev.type !== "string") return U.fail(req, res, 400, "bad_request");
-  if(ev.type === "checkout.session.completed") return stripeCheckoutEvent(req, res, ev);
-  let out = { duplicate: true, handled: false, alerts: [] };
-  Q.tx(() => {
-    if(Q.get("SELECT 1 AS x FROM stripe_events WHERE id = ?", ev.id)) return;
-    Q.run("INSERT INTO stripe_events(id, type, at) VALUES (?, ?, ?)", ev.id, ev.type, A.now());
-    out = { duplicate: false, ...stripeEvent(ev) };
-  });
-  if(out.company && Q.get("SELECT status FROM companies WHERE id = ?", out.company).status !== "active") closeStreams(cid => cid === out.company);
-  for(const [title, msg, tag] of out.alerts) AL.send(title, msg, { tags: [tag], click: publicUrl(req) + "/admin" });
-  if(out.handled) console.log(`[buildkeep] Stripe ${ev.type} for customer ${out.company}`);
-  return U.send(req, res, 200, { received: true, duplicate: out.duplicate, handled: out.handled });
-}
-
-// checkout.session.completed: open the account if the welcome page hasn't already. The checkout is read again from
-// Stripe (as the welcome page does) to see the subscription's trial; if Stripe can't be reached the event is left
-// unrecorded and answered 502, so Stripe sends it again later.
-async function stripeCheckoutEvent(req, res, ev){
-  const seen = () => !!Q.get("SELECT 1 AS x FROM stripe_events WHERE id = ?", ev.id);
-  const record = () => Q.run("INSERT OR IGNORE INTO stripe_events(id, type, at) VALUES (?, ?, ?)", ev.id, ev.type, A.now());
-  if(seen()) return U.send(req, res, 200, { received: true, duplicate: true, handled: false });
-  const o = (ev.data && ev.data.object) || {}, sid = String(o.id || "");
-  let made = false, handled = false;
-  if(/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(sid) && o.mode === "subscription" && !Q.get("SELECT 1 AS x FROM companies WHERE stripe_session = ?", sid)){
-    let s = o;
-    if(ST.configured()){
-      try{ s = (await ST.checkoutSession(sid)) || o; }
-      catch(e){ console.warn("[buildkeep] Webhook couldn't read a Stripe checkout: " + e.message); return U.fail(req, res, 502, "stripe_unreachable", "Stripe couldn't be reached; send again."); }
-    }
-    if(seen()) return U.send(req, res, 200, { received: true, duplicate: true, handled: false });   // the same event, handled while we waited
-    if(checkoutOk(s)){ made = openFromCheckout(req, s, sid); handled = true; }
-  }else if(Q.get("SELECT 1 AS x FROM companies WHERE stripe_session = ?", sid)) handled = true;   // the welcome page got there first
-  record();
-  return U.send(req, res, 200, { received: true, duplicate: false, handled, created: made });
-}
-
-function welcomeReply(req, c){
-  const u = Q.get("SELECT u.id, u.email, u.pw_hash FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = ? AND m.role = 'admin' ORDER BY m.created_at LIMIT 1", c.id);
-  const setup = !!(u && !u.pw_hash && Date.now() - Date.parse(c.created_at) < WELCOME_DAYS * 86400000);
-  return { company: c.name, email: u ? u.email : "", trialUntil: c.trial_until || null, kind: setup ? "setup" : "signin", link: setup ? linkUrl(req, L.create("setup", u.id)) : signInUrl(req) };
 }
 
 async function admin(req, res, me, url){
@@ -890,12 +637,11 @@ async function admin(req, res, me, url){
     const name = U.cleanText(b.name, 80), email = U.cleanEmail(b.adminEmail);
     if(!name) return U.fail(req, res, 400, "bad_request", "Enter the business or company name.");
     if(!U.validEmail(email)) return U.fail(req, res, 400, "bad_email", "Enter the Administrator's full email address.");
-    const cid = A.newId(), cfg = AI.config();
-    const allowance = b.aiAllowance !== undefined && Number(b.aiAllowance) >= 0 ? Number(b.aiAllowance) : cfg.defaultAllowance;
+    const cid = A.newId();
     const rate = b.laborRate !== undefined && Number(b.laborRate) >= 0 ? Number(b.laborRate) : 19;
     const maxSites = b.maxSites === undefined ? 1 : Number(b.maxSites);
     if(!(Number.isInteger(maxSites) && maxSites >= 1 && maxSites <= 500)) return U.fail(req, res, 400, "bad_request", "Locations must be a whole number from 1 to 500.");
-    const out = Q.tx(() => createCustomer(req, { id: cid, name, email, adminName: b.adminName, allowance, rate, maxSites, aiMode: b.aiMode, trial: b.trial === true, notes: b.notes }));
+    const out = Q.tx(() => createCustomer(req, { id: cid, name, email, adminName: b.adminName, rate, maxSites, trial: b.trial === true, notes: b.notes }));
     return U.send(req, res, 200, { id: cid, link: out.link, existing: out.existing });
   }
   let mm = p.match(/^\/api\/admin\/companies\/([A-Za-z0-9_-]{1,40})$/);
@@ -904,19 +650,10 @@ async function admin(req, res, me, url){
     const c = companyRow(mm[1]); if(!c) return U.fail(req, res, 404, "not_found");
     const sets = [], args = [];
     if(b.status === "active" || b.status === "suspended"){ sets.push("status = ?"); args.push(b.status); }
-    if(typeof b.aiAllowed === "boolean"){ sets.push("ai_allowed = ?"); args.push(b.aiAllowed ? 1 : 0); }
-    if(b.aiAllowance !== undefined){ const v = Number(b.aiAllowance); if(!(v >= 0 && v <= 10000)) return U.fail(req, res, 400, "bad_request", "Enter an allowance between $0 and $10,000."); sets.push("ai_allowance = ?"); args.push(Math.round(v * 100) / 100); }
     if(b.name !== undefined){ const n = U.cleanText(b.name, 80); if(n){ sets.push("name = ?"); args.push(n); } }
     if(b.notes !== undefined){ sets.push("notes = ?"); args.push(U.cleanText(b.notes, 500)); }
     if(b.maxSites !== undefined){ const v = Number(b.maxSites); if(!(Number.isInteger(v) && v >= 1 && v <= 500)) return U.fail(req, res, 400, "bad_request", "Locations must be a whole number from 1 to 500."); sets.push("max_sites = ?"); args.push(v); }
     if(typeof b.trial === "boolean"){ sets.push("trial_until = ?"); args.push(b.trial ? trialEnd() : null); }
-    if(b.stripeCustomer !== undefined){
-      const v = String(b.stripeCustomer || "").trim();
-      if(v && !/^cus_[A-Za-z0-9]{6,60}$/.test(v)) return U.fail(req, res, 400, "bad_request", "A Stripe customer ID starts with cus_. Copy it from the customer's page in Stripe.");
-      sets.push("stripe_customer = ?"); args.push(v || null);
-    }
-    if(b.status === "active"){ sets.push("billing_paused = 0"); }
-    if(b.billingNote === ""){ sets.push("billing_note = ''"); }
     if(sets.length) Q.run(`UPDATE companies SET ${sets.join(", ")} WHERE id = ?`, ...args, mm[1]);
     if(b.status === "suspended") closeStreams(cid => cid === mm[1]);
     return U.send(req, res, 200, { ok: true });
@@ -1033,8 +770,6 @@ async function startDemo(req, res, me){
 // ---------- routing ----------
 async function api(req, res, url){
   const p = url.pathname, m = req.method;
-  // Stripe's server posts here; it proves itself with a signature, not a cookie, so it comes before the checks below
-  if(p === "/api/stripe/webhook" && m === "POST") return stripeWebhook(req, res);
   // changes must come from BuildKeep's own pages (blocks other sites posting with your cookie)
   if(m !== "GET" && m !== "HEAD"){
     if(req.headers["x-plantkeep"] !== "1") return U.fail(req, res, 403, "forbidden");
@@ -1051,7 +786,6 @@ async function api(req, res, url){
   }
   if(p === "/api/link" && m === "GET") return linkInfo(req, res, url);
   if(p === "/api/link" && m === "POST") return linkUse(req, res);
-  if(p === "/api/welcome" && m === "POST") return welcome(req, res);
   if(p === "/api/demo" && m === "POST") return startDemo(req, res, me);
   if(p === "/api/signup" && m === "POST") return signup(req, res);
   if(!me) return U.fail(req, res, 401, "signed_out", "Sign in again.");
@@ -1085,7 +819,6 @@ async function api(req, res, url){
     if(m === "DELETE") return deleteDoc(req, res, me, coll, id);
   }
   if(p === "/api/events" && m === "GET") return events(req, res, me, url);
-  if(p === "/api/ai" && m === "POST") return aiRequest(req, res, me);
   if(p === "/api/company" && m === "PUT") return companySettings(req, res, me);
   if(p === "/api/team" && m === "GET") return team(req, res, me);
   if(p === "/api/team/invite" && m === "POST") return teamInvite(req, res, me);
@@ -1098,7 +831,7 @@ async function api(req, res, url){
 }
 
 const PAGES = { "/manifest.webmanifest": "manifest.webmanifest", "/sw.js": "sw.js", "/icon-192.png": "icon-192.png", "/icon-512.png": "icon-512.png",
-  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/welcome": "welcome.html", "/home": "landing.html", "/demo": "demo.html", "/signup": "signup.html" };
+  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/home": "landing.html", "/demo": "demo.html", "/signup": "signup.html" };
 
 async function handle(req, res){
   try{

@@ -76,9 +76,7 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
 
   <section class="strip" aria-label="Summary">
     <div class="tile"><span class="label">Customers</span><span class="big" id="tHotels">–</span><span class="muted" id="tHotelsSub" style="font-size:13px"></span></div>
-    <div class="tile"><span class="label">AI this month</span><span class="big" id="tSpend">–</span><span class="muted" id="tSpendSub" style="font-size:13px"></span></div>
     <div class="tile"><span class="label">Demos this week</span><span class="big" id="tDemo">–</span><span class="muted" id="tDemoSub" style="font-size:13px"></span></div>
-    <div class="tile"><span class="label">AI setup</span><span class="big" id="tAi" style="font-size:18px">–</span><span class="muted" id="tAiSub" style="font-size:13px"></span></div>
   </section>
 
   <section style="display:flex;flex-direction:column;gap:12px" aria-labelledby="hotelsH">
@@ -89,17 +87,14 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
   <div class="cols">
     <section class="panel" aria-labelledby="addH">
       <h2 id="addH">Add a customer</h2>
-      <p class="muted" style="font-size:14px">Do this after they pay. You get a setup link to send to their Administrator; it works once and lasts 7 days.</p>
+      <p class="muted" style="font-size:14px">Use this to add someone yourself. You get a setup link to send to their Administrator; it works once and lasts 7 days.</p>
       <form id="addForm" autocomplete="off">
         <div class="fields">
           <label>Business or company name<input name="name" required maxlength="80"></label>
           <label>Administrator's email<input name="adminEmail" type="email" required></label>
           <label>Administrator's name (optional)<input name="adminName" maxlength="80"></label>
-          <label>Plan (sets the AI allowance)<select id="tierIn"><option value="">Pick a size…</option><option value="1">Homes, up to 5,000 sq ft · $5/mo</option><option value="3">Up to 10,000 sq ft · $12/mo</option><option value="5">10,001 to 25,000 · $19/mo</option><option value="6">25,001 to 50,000 · $35/mo</option><option value="8">50,001 to 100,000 · $49/mo</option><option value="10">100,001 to 150,000 · $75/mo</option><option value="10">150,001 to 250,000 · $99/mo</option></select></label>
           <label>Locations included<input name="maxSites" type="number" min="1" max="500" step="1" value="1"></label>
-          <label>Monthly AI allowance ($)<input name="aiAllowance" type="number" min="0" max="10000" step="1" id="allowIn"></label>
-          <label>Start with<select name="aiMode"><option value="on">API on</option><option value="off">API off (manual)</option></select></label>
-          <label>Trial<select name="trial"><option value="yes">14-day free trial (no downloads or AI)</option><option value="no">Paid now (full access)</option></select></label>
+          <label>Trial<select name="trial"><option value="no">Full access</option><option value="yes">14-day trial (no downloads)</option></select></label>
         </div>
         <label>Notes for you (plan, price, contact)<input name="notes" maxlength="500"></label>
         <div class="row"><button class="btn" type="submit">Create customer and setup link</button><span class="msg" id="addMsg"></span></div>
@@ -145,7 +140,7 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
     return `<div class="linkbox"><span style="font-size:14px">${esc(label)}</span><input readonly value="${esc(link)}" aria-label="Link to send"><div><button class="btn sm" type="button" data-copy="${esc(link)}">Copy link</button></div></div>`;
   }
   function render(){
-    const cs = data.companies, ai = data.ai;
+    const cs = data.companies;
     $("#storageWarn").textContent = data.warning || "";
     $("#storageWarn").hidden = !data.warning;
     const active = cs.filter(c => c.status === "active").length;
@@ -157,41 +152,22 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
       $("#tDemo").textContent = dm.week.n;
       $("#tDemoSub").textContent = `${dm.week.used} clicked around · ${dm.today.n} today · ${dm.month.n} in 30 days`;
     }
-    $("#tSpend").textContent = money(ai.spent);
-    $("#tSpendSub").textContent = `${ai.calls} AI job${ai.calls === 1 ? "" : "s"} across all customers`;
-    const prob = ai.keySet && ai.enabled && ai.problem;
-    // the last AI job failed and none has worked since: say what Anthropic said
-    const lastErr = ai.keySet && ai.enabled && !prob && ai.lastError && (!ai.lastOk || ai.lastError.at > ai.lastOk) ? ai.lastError : null;
     const when = iso => new Date(iso).toLocaleString(undefined, {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
-    $("#tAi").textContent = !ai.keySet ? "No API key" : !ai.enabled ? "Paused" : prob ? "Problem" : lastErr ? "Error" : "On";
-    $("#tAi").style.color = prob || lastErr ? "var(--crit)" : !ai.keySet || !ai.enabled ? "var(--warn)" : "var(--ok)";
-    $("#tAiSub").textContent = !ai.keySet ? "Every customer runs in manual mode until you add ANTHROPIC_API_KEY."
-      : prob ? `${prob.message} (${when(prob.at)})`
-      : lastErr ? `The last AI job (${lastErr.action || "AI"}, ${when(lastErr.at)}) failed. Anthropic said: ${lastErr.message || lastErr.code}${lastErr.status ? ` (${lastErr.status})` : ""}`
-      : `${ai.model} at $${ai.prices.in} in / $${ai.prices.out} out per million tokens`;
-    if(!$("#tierIn").dataset.wired){ $("#tierIn").dataset.wired = "1"; $("#tierIn").addEventListener("change", e => { if(e.target.value) $("#allowIn").value = e.target.value; }); }
-    if(!$("#allowIn").value) $("#allowIn").value = ai.defaultAllowance;
     if(!cs.length){ $("#hotels").innerHTML = `<p class="muted">No customers yet. Add your first one above.</p>`; return; }
     $("#hotels").innerHTML = cs.map(c => {
-      const paused = c.status !== "active", hrs = Math.round((c.minutes || 0) / 6) / 10;
+      const paused = c.status !== "active";
       const tLeft = c.trial_until ? Math.round((Date.parse(c.trial_until) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000) : null;
       const trialChip = tLeft === null ? "" : tLeft >= 0 ? `<span class="chip off">Trial · ${tLeft} day${tLeft === 1 ? "" : "s"} left</span>` : `<span class="chip bad">Trial ended</span>`;
-      const aiChip = !c.ai_allowed ? `<span class="chip bad">AI blocked</span>` : c.ai_mode === "on" ? `<span class="chip inf">API on</span>` : `<span class="chip off">API off</span>`;
       return `<article class="hotel${paused ? " paused" : ""}" data-id="${esc(c.id)}">
-        <div><span class="name">${esc(c.name)}</span><span class="chip ${paused ? "off" : "on"}">${paused ? "Paused" : "Active"}</span>${trialChip}${aiChip}</div>
+        <div><span class="name">${esc(c.name)}</span><span class="chip ${paused ? "off" : "on"}">${paused ? "Paused" : "Active"}</span>${trialChip}</div>
         <div class="nums">${c.users} ${c.users === 1 ? "person" : "people"} · ${c.sites} of ${c.max_sites} location${c.max_sites === 1 ? "" : "s"} · ${c.equipment} equipment${c.vehicles ? ` · ${c.vehicles} vehicle${c.vehicles === 1 ? "" : "s"}` : ""} · last change ${esc(day(c.last_change))} · since ${esc(day(c.created_at))}</div>
-        <div class="nums">AI used ${money(c.spent)} of ${money(c.ai_allowance)} this month · about ${hrs} h of work saved</div>
-        ${c.trial_until ? `<div class="muted" style="font-size:14px">Free trial ${tLeft >= 0 ? "ends" : "ended"} ${esc(day(c.trial_until + "T12:00:00"))}. Downloads and AI stay off until you end the trial. End it once Stripe shows their first payment, or pause them if they cancel.</div>` : ""}
+        ${c.trial_until ? `<div class="muted" style="font-size:14px">Free trial ${tLeft >= 0 ? "ends" : "ended"} ${esc(day(c.trial_until + "T12:00:00"))}. Downloads stay off until you end the trial. End it once Stripe shows their first payment, or pause them if they cancel.</div>` : ""}
         ${c.admin_pending ? `<div style="font-size:14px"><b>Not set up yet:</b> ${esc(c.admin_email || "Their Administrator")} hasn't set a password. <button class="linkish" type="button" data-adminlink="${esc(c.admin_id)}" style="font-size:13px">Get their setup link</button></div>` : ""}
-        ${c.billing_note ? `<div style="font-size:14px;color:var(--crit)"><b>Stripe:</b> ${esc(c.billing_note)}${c.billing_paused && c.status !== "active" ? " (paused by Stripe; a new payment turns it back on)" : ""} <button class="linkish" type="button" data-act="clearnote" style="font-size:13px">Clear</button></div>` : ""}
         ${c.notes ? `<div class="muted" style="font-size:14px"><b>Your notes:</b> ${esc(c.notes)}</div>` : ""}
         <div class="row">
           <button class="btn ghost sm" type="button" data-act="edit">${open.edit[c.id] ? "Cancel edit" : "Rename / notes"}</button>
           <button class="btn ghost sm" type="button" data-act="status">${paused ? "Resume" : "Pause"}</button>
           <button class="btn ghost sm" type="button" data-act="trial">${c.trial_until ? "End trial (they paid)" : "Start 14-day trial"}</button>
-          <button class="btn ghost sm" type="button" data-act="ai">${c.ai_allowed ? "Block AI" : "Allow AI"}</button>
-          <label style="flex-direction:row;align-items:center;gap:6px;font-size:13px">Monthly AI allowance $<input type="number" min="0" max="10000" step="1" value="${esc(c.ai_allowance)}" data-allow style="width:90px"></label>
-          <button class="btn ghost sm" type="button" data-act="allow">Save</button>
           <label style="flex-direction:row;align-items:center;gap:6px;font-size:13px">Locations allowed<input type="number" min="1" max="500" step="1" value="${esc(c.max_sites)}" data-maxsites style="width:70px"></label>
           <button class="btn ghost sm" type="button" data-act="maxsites">Save</button>
           <button class="btn ghost sm" type="button" data-act="people">${open.people[c.id] ? "Hide people" : "People"}</button>
@@ -201,7 +177,6 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
         ${open.edit[c.id] ? `<div class="linkbox">
           <label style="font-size:14px">Customer name<input type="text" data-ename maxlength="80" value="${esc(c.name)}"></label>
           <label style="font-size:14px">Notes (only you see these)<input type="text" data-enotes maxlength="500" value="${esc(c.notes || "")}"></label>
-          <label style="font-size:14px">Stripe customer ID (so Stripe's updates reach this customer)<input type="text" data-estripe maxlength="64" placeholder="cus_..." value="${esc(c.stripe_customer || "")}"></label>
           <div class="row"><button class="btn sm" type="button" data-act="editsave">Save</button><span class="muted" style="font-size:13px">Their team sees the new name the next time they open BuildKeep.</span></div>
         </div>` : ""}
         ${paused && open.del[c.id] ? `<div class="linkbox" style="border:1px solid var(--crit)">
@@ -229,7 +204,7 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
         ? `${E.adminEmail.value.trim()} already has a BuildKeep sign-in, so they are now the Administrator of this customer too. Send them this sign-in link; they use their usual password and pick this account under Account.`
         : `Send this link to ${E.adminEmail.value.trim()}. It works once and lasts 7 days.`, j.link);
       $("#newLink").hidden = false;
-      f.reset(); $("#tierIn").value = ""; E.aiAllowance.value = data ? data.ai.defaultAllowance : "";
+      f.reset(); 
       await load();
     }catch(err){ $("#addMsg").textContent = (err && err.message) || "Couldn't add the customer."; $("#addMsg").className = "msg err"; }
     btn.disabled = false;
@@ -247,7 +222,7 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
       else if(act && act.dataset.act === "editsave"){
         const name = card.querySelector("[data-ename]").value.trim();
         if(!name){ msg.textContent = "Enter a name."; msg.className = "msg err"; return; }
-        await call("PUT", "/api/admin/companies/" + id, {name, notes: card.querySelector("[data-enotes]").value, stripeCustomer: card.querySelector("[data-estripe]").value});
+        await call("PUT", "/api/admin/companies/" + id, {name, notes: card.querySelector("[data-enotes]").value});
         delete open.edit[id]; await load(); $("#listMsg").textContent = `Saved ${name}.`;
       }
       else if(act && act.dataset.act === "clearnote"){ await call("PUT", "/api/admin/companies/" + id, {billingNote: ""}); await load(); }
@@ -260,9 +235,7 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
         await load(); $("#listMsg").textContent = `Deleted ${c.name}.`;
       }
       else if(act && act.dataset.act === "trial"){ await call("PUT", "/api/admin/companies/" + id, {trial: !c.trial_until}); await load(); }
-      else if(act && act.dataset.act === "ai"){ await call("PUT", "/api/admin/companies/" + id, {aiAllowed: !c.ai_allowed}); await load(); }
       else if(act && act.dataset.act === "maxsites"){ await call("PUT", "/api/admin/companies/" + id, {maxSites: Number(card.querySelector("[data-maxsites]").value)}); await load(); }
-      else if(act && act.dataset.act === "allow"){ await call("PUT", "/api/admin/companies/" + id, {aiAllowance: Number(card.querySelector("[data-allow]").value)}); await load(); }
       else if(act && act.dataset.act === "people"){
         if(open.people[id]){ delete open.people[id]; render(); return; }
         open.people[id] = "loading"; render();

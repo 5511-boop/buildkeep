@@ -455,7 +455,7 @@ details > summary.linkish{padding-block:10px;width:fit-content}
       <button class="tab" role="tab" data-tab="capital" aria-selected="false">Capital plan</button>
       <button class="tab" role="tab" data-tab="portfolio" aria-selected="false" id="tabPortfolio" hidden>Portfolio</button>
       <button class="tab" role="tab" data-tab="team" aria-selected="false" id="tabTeam" hidden>Team</button>
-      <button class="tab" role="tab" data-tab="chat" aria-selected="false">Troubleshoot</button>
+      <button class="tab" role="tab" data-tab="chat" aria-selected="false" hidden>Troubleshoot</button>
     </div>
   </header>
 
@@ -966,6 +966,7 @@ details > summary.linkish{padding-block:10px;width:fit-content}
   /*@include lib/vehicles.js*/
   // ---------- house PM rules, capitalization and equipment order (shared with the tests) ----------
   /*@include lib/pm-rules.js*/
+  /*@include lib/plate-reader.js*/
   const TAX = {get systems(){ return PK_SYSTEMS.systems; }};
   const sortEq = list => PK_sortEquipment(list, TAX);
   const isVeh = PK_isVehicle;
@@ -3664,8 +3665,10 @@ ${rows.map(({x}, i) => `<h2>${esc(x.name)}: replacement forecast</h2>${caps[i].l
       : "Couldn't read this plate. Try a closer, straight-on photo with no glare, or type it in.");
     return `${m} (${code})`;
   }
+  const canRead = () => !!sample || inWeb;   // the website always reads plates, on the device
   let photosOk = true;   // false when this view can't send photos to Claude at all
   async function readPlate(f, signal){
+    if(!sample) return PK_readPlate(f, signal);   // no AI: read the text on this device
     const opts = {images: await prepPhoto(f), cache:false}; if(signal) opts.signal = signal;
     return sample.json(`This photo shows an equipment data plate (nameplate) at a commercial building. Read it carefully. The plate may be small in the photo, at an angle, stamped or embossed, dirty or shiny, so look closely at every line before deciding a field can't be read.
 Return what it says. "name" is the kind of equipment in plain words (PTAC, water heater, ice machine, rooftop unit...). "year" is the manufacture year if printed, or decoded from the serial number when you are confident of that maker's serial date code; otherwise "". "notes" lists the key ratings printed (voltage/phase, amps, BTU/kW, gallons, refrigerant type and charge) in one short line. Copy model and serial exactly, character for character; if a character could be two things (0 or O, 1 or I, 5 or S, 8 or B), give your best reading and say which in "notes". If a field is not readable, leave it "", but still return every field you can read. Set "readable" to false only if you can't read any of the make, model or serial.
@@ -3680,7 +3683,7 @@ Reply with only a JSON array of exactly ${n} objects, one per photo, in photo or
   }
   async function onPlatePhoto(e){
     const files = e.target.files ? [...e.target.files] : []; e.target.value = ""; if(!files.length) return;
-    if(!sample || files.length > 1 || batch.rows.length){ startBatch(files); return; }
+    if(!canRead() || files.length > 1 || batch.rows.length){ startBatch(files); return; }
     const f = files[0];
     const msg = $("#scanMsg"); msg.textContent = "Reading the data plate…";
     try{
@@ -3709,7 +3712,7 @@ Reply with only a JSON array of exactly ${n} objects, one per photo, in photo or
   const normKey = x => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   const modelKey = r => normKey(r.v.model) ? normKey(r.v.make) + "|" + normKey(r.v.model) : null;
   // copy-and-paste AI: 10 photos per request; an API key: 5; inside Claude: what this view allows, up to 5
-  const batchChunk = () => sample && typeof sample.manual === "boolean" ? (sample.manual ? 10 : 5) : Math.max(1, Math.min(imgMax || 1, 3));
+  const batchChunk = () => !sample ? 1 : sample && typeof sample.manual === "boolean" ? (sample.manual ? 10 : 5) : Math.max(1, Math.min(imgMax || 1, 3));
   const isDone = r => r.status === "ok" || r.status === "fail" || r.status === "manual";
   async function makeThumb(file){
     const url = URL.createObjectURL(file);
@@ -3737,7 +3740,7 @@ Reply with only a JSON array of exactly ${n} objects, one per photo, in photo or
     updateGroups();
     if(fresh.length) $("#batchBox").scrollIntoView({block: "start", behavior: "smooth"});
     (async () => { const gen = batch.gen; for(const r of fresh){ const t = await makeThumb(r.file); if(gen !== batch.gen) return; r.thumb = t; const im = document.querySelector(`[data-br="${r.id}"] .thumb`); if(im && t) im.src = t; } })();
-    if(!sample){ toManual(fresh); return; }   // no AI: type each plate in while looking at its photo
+    if(!canRead()){ toManual(fresh); return; }   // no AI: type each plate in while looking at its photo
     readBatch();
   }
   function toManual(rows){ for(const r of rows){ r.status = "manual"; r.open = true; r.retry = false; r.solo = false; if(!r.touched.use) r.use = !!String(r.v.name || "").trim(); paintRow(r); } updateGroups(); }
@@ -3837,7 +3840,7 @@ Reply with only a JSON array of exactly ${n} objects, one per photo, in photo or
   }
   function failRow(r, text, retry){ r.status = "fail"; r.err = text; r.retry = !!retry; r.open = true; if(!r.touched.use) r.use = false; paintRow(r); }
   async function readBatch(){
-    if(batch.reading || !sample) return;
+    if(batch.reading || !canRead()) return;
     const gen = batch.gen;
     batch.reading = true; batch.stopped = false; paintBatch();
     try{
@@ -3881,7 +3884,7 @@ Reply with only a JSON array of exactly ${n} objects, one per photo, in photo or
           if(x) used.add(x);
           // not read as part of a group: give it a second look on its own, where it gets Claude's full attention
           // (not with copy-and-paste AI, where a second look would mean another round of pasting)
-          if(chunk.length > 1 && !sample.manual && !(x && (x.name || x.make || x.model || x.serial))){ r.status = "wait"; r.solo = true; paintRow(r); return; }
+          if(chunk.length > 1 && !(sample && sample.manual) && !(x && (x.name || x.make || x.model || x.serial))){ r.status = "wait"; r.solo = true; paintRow(r); return; }
           applyRead(r, x);
         });
         updateGroups();
@@ -4115,7 +4118,7 @@ Reply with only a JSON array of exactly ${n} objects, one per photo, in photo or
       if(took.length){ saveEq(eq.id, {parts: stockParts}); stockMsg = ` Took from stock: ${took.join(", ")}.`; }
     }
     ui.rDraft = null; renderRepairForm(); renderAll();
-    $("#rScanMsg").textContent = `Saved S/N ${serial}${room ? ` in ${room}` : ""}${parts.length ? ` with ${parts.length} part${parts.length > 1 ? "s" : ""}` : ""}.${stockMsg} ${sample && photosOk ? "Scan the next unit or type a serial:" : "Type the next serial:"}`;
+    $("#rScanMsg").textContent = `Saved S/N ${serial}${room ? ` in ${room}` : ""}${parts.length ? ` with ${parts.length} part${parts.length > 1 ? "s" : ""}` : ""}.${stockMsg} ${canRead() && photosOk ? "Scan the next unit or type a serial:" : "Type the next serial:"}`;
   }
   $("#rForm").addEventListener("submit", e => { if(e.target.id === "rSave"){ e.preventDefault(); saveRepair(e.target); } });
   $("#rForm").addEventListener("click", e => {
@@ -4129,7 +4132,7 @@ Reply with only a JSON array of exactly ${n} objects, one per photo, in photo or
   async function onRepairPhoto(e){
     const f = e.target.files && e.target.files[0]; e.target.value = ""; if(!f) return;
     const msg = $("#rScanMsg");
-    if(!sample){ msg.textContent = "Scanning isn't available in this view. Type the serial number:"; return; }
+    if(!canRead()){ msg.textContent = "Scanning isn't available in this view. Type the serial number:"; return; }
     msg.textContent = "Reading the data plate…";
     try{
       const r = await readPlate(f);
@@ -4153,9 +4156,8 @@ Reply with only a JSON array of exactly ${n} objects, one per photo, in photo or
     $("#uSpend").textContent = money(thisYear.reduce((t, h) => t + (Number(h.total) || 0), 0));
     const flagged = a => { const n = newUnitCost(current(a.eqId)); return n && spendOf(a) >= n / 2; };
     $("#uFlag").textContent = active.filter(flagged).length;
-    $("#rPlateBtn").hidden = !sample || !photosOk; $("#rPlateLibBtn").hidden = !sample || !photosOk;
-    // scanning needs AI; with API off it's typed in
-    const scan = !!sample && photosOk;
+    $("#rPlateBtn").hidden = !canRead() || !photosOk; $("#rPlateLibBtn").hidden = !canRead() || !photosOk;
+    const scan = canRead() && photosOk;
     $("#rIntro").textContent = scan ? "Scan the unit's data plate" : "Type the unit's serial number";
     if(/^(Or type|Type) the serial number:$/.test($("#rScanMsg").textContent)) $("#rScanMsg").textContent = scan ? "Or type the serial number:" : "Type the serial number:";
     const q = ui.rSearch.trim().toUpperCase();
@@ -4163,7 +4165,7 @@ Reply with only a JSON array of exactly ${n} objects, one per photo, in photo or
     const groups = new Map();
     for(const a of shown){ const k = a.eqId || "none"; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(a); }
     const list = $("#rList");
-    if(!mine.length){ list.innerHTML = `<div class="panel empty"><h3>No units on file yet</h3><p class="muted">${sample && photosOk ? "Scan a unit's data plate" : "Type a unit's serial number"} the next time you work on one. Each one records where the unit is, and any parts you replaced stay with its serial number.</p></div>`; return; }
+    if(!mine.length){ list.innerHTML = `<div class="panel empty"><h3>No units on file yet</h3><p class="muted">${canRead() && photosOk ? "Scan a unit's data plate" : "Type a unit's serial number"} the next time you work on one. Each one records where the unit is, and any parts you replaced stay with its serial number.</p></div>`; return; }
     if(!shown.length){ list.innerHTML = `<div class="panel empty"><p class="muted">No unit matches "${esc(ui.rSearch)}".</p></div>`; return; }
     let html = "";
     for(const [eqId, arr] of groups){
@@ -4271,7 +4273,7 @@ Reply with only a JSON array of exactly ${n} objects, one per photo, in photo or
         body += a
           ? `<div><span class="serial">S/N ${esc(a.serial)}</span> · ${repairsOf(a).length} repair${repairsOf(a).length === 1 ? "" : "s"}, ${money(spendOf(a))} in parts${a.warrantyUntil && a.warrantyUntil >= tIso ? ` · <b>under warranty until ${esc(fmt(parseD(a.warrantyUntil)))}</b>` : ""}</div>
              ${repairsOf(a)[0] ? `<div class="task-meta">Last repair ${esc(fmt(parseD(repairsOf(a)[0].date)))}: ${esc(repairsOf(a)[0].parts.map(p => p.part).join(", "))}</div>` : ""}`
-          : `<div class="task-meta">No unit on file here yet. ${sample && photosOk ? "Scan its data plate" : "Log a repair with its serial number"} to start its repair history.</div>`;
+          : `<div class="task-meta">No unit on file here yet. ${canRead() && photosOk ? "Scan its data plate" : "Log a repair with its serial number"} to start its repair history.</div>`;
         if(u) body += tasks.map(t => {
           const last = (t.unitDone || {})[u.id] || null, info = {};
           const due = seasonDue(t, last, since, info), left = Math.round((due - today()) / DAY);
@@ -5201,62 +5203,6 @@ Rules:
       where: () => "cloud", loaded, refresh: resync
     };
   }
-  function webSample(){
-    // which AI job a request is, so the server can price it and check it's worth it
-    const JOBS = [[/These \d+ photos each show an equipment data plate/, "plate"], [/This photo shows an equipment data plate/, "plate"], [/You are reviewing a preventive maintenance plan/, "review"],
-      [/writing a preventive maintenance \(PM\) plan/, "plan"], [/You advise a .{1,40} on which outside contractor work/, "contractor"], [/Give the typical service life/, "life"],
-      [/List the parts a maintenance engineer should keep/, "parts"], [/Turn this equipment list into structured rows/, "parse"],
-      [/List the property-wide outside contractor inspections/, "property"], [/List the recurring in-house checks/, "logs"], [/Reply with only this JSON: \{"ok":true\}/, "test"]];
-    const jobOf = p => (JOBS.find(([re]) => re.test(p)) || [null, "chat"])[1];
-    async function photos(images){
-      const list = !images ? [] : Array.isArray(images) ? images : (typeof FileList !== "undefined" && images instanceof FileList) ? [...images] : [images];
-      const out = [];
-      for(const f of list.slice(0, 5)){
-        const b = await prepPhoto(f);
-        if(!/^image\/(jpeg|png|webp|gif)$/.test(b.type || "")) throw {code: "image_rejected"};
-        const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] || ""); fr.onerror = () => rej({code: "image_rejected"}); fr.readAsDataURL(b); });
-        out.push({type: b.type, data});
-      }
-      return out;
-    }
-    const s = async (messages, opts = {}) => {
-      const body = {kind: "text", action: "chat", stream: true, messages, images: await photos(opts.images)};
-      let r;
-      try{
-        r = await fetch("/api/ai", {method: "POST", credentials: "same-origin", signal: opts.signal,
-          headers: {"content-type": "application/json", "x-plantkeep": "1", "x-client-id": web.clientId, ...(web.companyId ? {"x-company": web.companyId} : {})}, body: JSON.stringify(body)});
-      }catch(e){ throw {code: e && e.name === "AbortError" ? "cancelled" : "upstream_error"}; }
-      if(r.status === 401){ location.href = "/login"; throw {code: "session_expired"}; }
-      if(!r.ok){ let j = null; try{ j = await r.json(); }catch(e){} if(j && j.code === "account_changed") location.reload(); throw {code: (j && j.code) || "upstream_error"}; }
-      const reader = r.body.getReader(), dec = new TextDecoder();
-      let buf = "", text = "";
-      try{
-        for(;;){
-          const {done, value} = await reader.read(); if(done) break;
-          buf += dec.decode(value, {stream: true});
-          let i;
-          while((i = buf.indexOf("\n")) >= 0){
-            const line = buf.slice(0, i); buf = buf.slice(i + 1);
-            if(!line.trim()) continue;
-            let m; try{ m = JSON.parse(line); }catch(e){ continue; }
-            if(m.t){ text += m.t; if(opts.onText) opts.onText({text, delta: m.t}); }
-            else if(m.error) throw {code: m.error.code || "upstream_error", text};
-          }
-        }
-      }catch(e){
-        if(e && e.code) throw e;
-        throw {code: e && e.name === "AbortError" ? "cancelled" : "upstream_error", text};
-      }
-      if(!text) throw {code: "empty_completion"};
-      return {text};
-    };
-    s.json = async (prompt, opts = {}) => {
-      const j = await api("/api/ai", {method: "POST", signal: opts.signal, body: {kind: "json", action: jobOf(prompt), prompt, images: await photos(opts.images)}});
-      return extractJson(j.text);
-    };
-    s.limits = async () => ({maxPromptBytes: 262144, images: {maxCount: 5, maxInputBytes: 20000000, mediaTypes: ["image/jpeg", "image/png", "image/webp", "image/gif"]}});
-    return s;
-  }
   // ---------- account, AI and team settings (Locations tab) ----------
   const money2 = v => "$" + (Number(v) || 0).toFixed(2);
   const cents = v => { v = Number(v) || 0; return v < 0.01 ? (v * 100).toFixed(2) + "¢" : v < 1 ? (v * 100).toFixed(1) + "¢" : "$" + v.toFixed(2); };
@@ -5264,13 +5210,9 @@ Rules:
     const me = web.me; if(!me){ box.innerHTML = `<div class="task-meta">Loading your account…</div>`; return; }
     const u = me.user, co = me.company || {}, ai = me.ai || {}, admin = u.role === "admin", P = web.panel;
     const who = u.name ? `${esc(u.name)} (${esc(u.email)})` : esc(u.email);
-    const stateNote = {no_key: "AI isn't set up on the BuildKeep server yet, so BuildKeep is in manual mode.", paused: "BuildKeep has paused AI for everyone for now, so BuildKeep is in manual mode.",
-      trial: "AI opens when your free trial ends and your plan starts. Until then BuildKeep is in manual mode: you get its built-in plans and type plate details yourself.",
-      blocked: "AI isn't included on your plan, so BuildKeep is in manual mode. Contact BuildKeep to add it."}[ai.state] || "";
-    const hrs = Math.round((ai.minutesSaved || 0) / 6) / 10;
     if(isDemo()){
       box.innerHTML = `<div><div class="task-title">Live demo</div>
-        <div class="task-meta">You're trying BuildKeep with a sample office building. In your own account you'd sign in with your email, invite your team, turn on AI for data plates and plans, and download reports and backups.</div>
+        <div class="task-meta">You're trying BuildKeep with a sample office building. In your own account you'd sign in with your email, invite your team, and download reports and backups.</div>
         <div class="form-foot" style="margin-top:8px"><a class="btn sm" href="/signup">Create your free account</a><button class="btn ghost sm" type="button" id="wOut" data-ro-ok>Leave the demo</button></div></div>`;
       return;
     }
@@ -5289,19 +5231,6 @@ Rules:
           <b>${esc(a.name)}</b><span class="muted">${esc(ROLE_LABEL[a.role] || "Team member")}${a.paused ? " · paused" : ""}</span>
           ${a.id === me.current ? `<span class="chip c-ok">Current</span>` : a.paused ? "" : `<button class="btn ghost sm" type="button" data-switch="${esc(a.id)}" data-ro-ok>Switch</button>`}</div>`).join("")}</div>
         <div class="muted" id="wSwitchMsg" style="font-size:13px"></div></div>` : ""}
-      <div><div class="task-title">AI</div>
-        ${stateNote ? `<div class="task-meta">${stateNote}</div>` : `<div class="task-meta">With API on, BuildKeep reads data plates, writes PM plans and checks requirements by itself, but only when the AI costs less than your engineer's time. With API off, nothing uses AI: you get BuildKeep's built-in plans and type plate details yourself.</div>`}
-        ${stateNote ? "" : `<form id="wAiForm" style="display:flex;flex-direction:column;gap:10px;margin-top:10px"${admin ? "" : " data-ro-ok"}>
-          <label class="ai-opt"><input type="radio" name="mode" value="on" ${ai.mode === "on" ? "checked" : ""} ${admin ? "" : "disabled"}><span><b>API on.</b> Automate as much as possible while it's cheaper than doing it by hand.</span></label>
-          <label class="ai-opt"><input type="radio" name="mode" value="off" ${ai.mode !== "on" ? "checked" : ""} ${admin ? "" : "disabled"}><span><b>API off.</b> Manual mode, no AI at all.</span></label>
-          ${admin ? `<div class="form-foot"><button class="btn sm" type="submit">Save AI setting</button><span class="muted" id="wAiMsg" style="font-size:13px"></span></div>` : `<div class="muted" style="font-size:13px">Only the Administrator can change this.</div>`}
-        </form>
-        ${admin ? `<div class="task-meta" style="margin-top:8px">This month: ${money2(ai.spent)} of AI used out of your ${money2(ai.allowance)} allowance · about ${hrs} hour${hrs === 1 ? "" : "s"} of work saved. The time it's weighed against comes from each person's pay on the <button class="linkish" type="button" data-go="team">Team</button> tab.</div>
-        <details class="ai-jobs" style="margin-top:8px"${P.jobsOpen ? " open" : ""}><summary class="linkish" style="cursor:pointer">Show what each AI job costs</summary>
-        <div style="overflow-x:auto;margin-top:8px"><table class="hist"><thead><tr><th>Job</th><th>AI cost</th><th>Your time</th><th>Done by</th></tr></thead><tbody>
-          ${(ai.jobs || []).map(j => `<tr><td>${esc(j.label)}</td><td>${cents(j.cost)}</td><td>${money2(j.value)}</td><td>${ai.mode !== "on" ? "You" : j.auto ? "AI" : "You (AI costs more)"}</td></tr>`).join("")}
-        </tbody></table></div></details>` : ""}`}
-      </div>
       ${isMgrRole() ? `<div><div class="task-title">Team</div><div class="task-meta">See the team and divide the work on the <button class="linkish" type="button" data-go="team">Team</button> tab.</div></div>` : ""}
 `;
     renderTeamTab();
@@ -5501,7 +5430,7 @@ Rules:
     wireWebPanel();
     if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     return api("/api/me").then(me => {
-      web.me = me; web.companyId = me.current || null; web.aiOn = !!(me.ai && me.ai.state === "on"); applyRole(); renderAcctSwitch();
+      web.me = me; web.companyId = me.current || null; applyRole(); renderAcctSwitch();
       if(me.company && me.company.status !== "active") throw {code: "suspended"};
       renderModePanel(true);
       return me;
@@ -5631,7 +5560,7 @@ Rules:
     $("#dbErr").hidden = false; return false;
   }) : null;
   const cap = name => inClaude ? claude.use(name)
-    : inWeb ? webBoot.then(ok => !ok ? null : name === "db" ? webDb() : name === "sample" ? (web.aiOn ? webSample() : null) : name === "downloads" ? localDownloads() : null)
+    : inWeb ? webBoot.then(ok => !ok ? null : name === "db" ? webDb() : name === "sample" ? null : name === "downloads" ? localDownloads() : null)
     : Promise.resolve(name === "db" ? localDb() : name === "sample" ? localSample() : name === "downloads" ? localDownloads() : null);
   if(fileMode) $("#chatTip").hidden = !aiSettings || aiSettings().mode === "key";
   // Phones usually open a downloaded file in a preview that forgets everything when it closes.
@@ -5702,9 +5631,9 @@ Rules:
     if(s && inWeb && viewOnly()) hideChat();   // view-only accounts can't use AI
     if(!s){
       hideChat();
-      if(inWeb && web.me){   // API off: photos still help, you type what each plate says
+      if(inWeb && web.me){
         $("#scanBox").hidden = false;
-        $("#scanMsg").textContent = "API is off, so BuildKeep won't read plates. Pick photos of the data plates and type what each one says while looking at it.";
+        $("#scanMsg").textContent = "Take or pick photos of data plates. BuildKeep reads them on your device; check every field against the plate.";
       }
       renderAll(); pump(); return;
     }

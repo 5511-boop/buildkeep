@@ -1,5 +1,5 @@
 "use strict";
-// Small pure-function tests: client IP behind Cloudflare, Stripe webhook signatures, R2 (S3) request signing, vehicle mileage.
+// Small pure-function tests: client IP behind Cloudflare, R2 (S3) request signing, vehicle mileage.
 const assert = require("node:assert");
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log("PASS", name); };
 const U = require("../server/util.js");
@@ -33,16 +33,6 @@ ok("R2 request signing matches AWS's published examples", () => {
   assert.strictEqual(sign({ ...s3, method: "GET", url: "https://examplebucket.s3.amazonaws.com/?max-keys=2&prefix=J", headers: { "x-amz-content-sha256": EMPTY } }).signature,
     "34b48302e7b5fa45bde8084f4b7868a86f0a534bc59db6670ed5711ef69dc6f7");
 });
-ok("Stripe webhook signatures: only the right secret, the exact body and a recent time pass", () => {
-  const { verifySignature } = require("../server/stripe.js"), crypto = require("node:crypto");
-  const body = '{"id":"evt_1"}', t = 1700000000, v1 = crypto.createHmac("sha256", "whsec_x").update(`${t}.${body}`).digest("hex");
-  assert(verifySignature(body, `t=${t},v1=${v1}`, "whsec_x", 300, t + 10));
-  assert(verifySignature(body, `t=${t},v1=deadbeef,v1=${v1}`, "whsec_x", 300, t));
-  assert(!verifySignature(body + " ", `t=${t},v1=${v1}`, "whsec_x", 300, t));
-  assert(!verifySignature(body, `t=${t},v1=${v1}`, "whsec_y", 300, t));
-  assert(!verifySignature(body, `t=${t},v1=${v1}`, "whsec_x", 300, t + 301));
-  assert(!verifySignature(body, "", "whsec_x", 300, t) && !verifySignature(body, `t=${t},v1=${v1}`, "", 300, t));
-});
 
 // vehicles: the tab's name, and mileage (or hours) due, done and undone
 const V = require("../lib/vehicles.js");
@@ -75,6 +65,16 @@ ok("vehicles: Done with a reading resets the next-due mileage; Undo has the read
   const t2 = {intervalMeter: 6000}; V.PK_stampMeter(van, t2);               // Done on Today: the latest reading
   assert.strictEqual(t2.lastMeter, 47500); assert.strictEqual(t2.prevMeter, null);
   const pump = {intervalDays: 30}; V.PK_stampMeter({name: "Pump"}, pump); assert.deepStrictEqual(pump, {intervalDays: 30});
+});
+
+ok("data plate text is split into make, model, serial and year", () => {
+  const P = require("../lib/plate-reader.js").PK_parsePlate;
+  const a = P("RHEEM\nELECTRIC WATER HEATER\nMODEL NO. XE50M06ST45U1\nSERIAL NO: Q291912345\nMFG DATE 07/2019");
+  assert.deepStrictEqual([a.name, a.make, a.model, a.serial, a.year, a.readable], ["Water heater", "Rheem", "XE50M06ST45U1", "Q291912345", "2019", true]);
+  const b = P("Amana\nM/N PTH123G35AXXX S/N 1712345678\nVOLTS 230");
+  assert.deepStrictEqual([b.make, b.model, b.serial], ["Amana", "PTH123G35AXXX", "1712345678"]);
+  const c = P("MODEL\nKM-515MAJ\nstate of the art");
+  assert.deepStrictEqual([c.model, c.serial, c.make, c.readable], ["KM-515MAJ", "", "", false]);
 });
 
 // house PM rules (lib/pm-rules.js)

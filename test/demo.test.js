@@ -33,7 +33,7 @@ const dayNum = s => Date.parse(s.slice(0, 10) + "T00:00:00Z") / DAY;
     r = await v.call("POST", "/api/demo", {}, ip(1));
     check("opening a demo signs the visitor in for one day", r.status === 200 && r.body.next === "/" && /Max-Age=86400/.test(r.headers.get("set-cookie")) && !!v.cookie, r.body);
     const me = (await v.call("GET", "/api/me")).body;
-    check("the visitor is the Administrator of a demo account", me.company && me.company.demo === true && me.user.role === "admin" && /^demo-/.test(me.current) && me.ai.state !== "on", me);
+    check("the visitor is the Administrator of a demo account", me.company && me.company.demo === true && me.user.role === "admin" && /^demo-/.test(me.current) && me.ai.state === "off", me);
     const data = (await v.call("GET", "/api/data")).body.collections;
     const today = D.todayCentral();
     const lastDone = data.equipment.flatMap(e => (e.data.plan && e.data.plan.tasks) || []).map(t => t.lastDone).filter(Boolean).sort();
@@ -45,8 +45,6 @@ const dayNum = s => Date.parse(s.slice(0, 10) + "T00:00:00Z") / DAY;
     const eq = data.equipment[0];
     r = await v.call("PUT", "/api/docs/equipment/" + encodeURIComponent(eq.id), { data: { ...eq.data, notes: "Tried the demo" } });
     check("the visitor can change records", r.status === 200, r.body);
-    r = await v.call("POST", "/api/ai", { kind: "json", action: "plan", prompt: "x" });
-    check("AI is off in a demo", r.status === 403 && r.body.code === "demo" && fake.calls.length === 0, r.body);
     // adding a person works in a demo, but the email is only a box: nothing is sent and no real sign-in is touched
     const real = client(base); await real.call("POST", "/api/login", { email: "owner@example.com", password: "owner-password-123" });
     r = await v.call("POST", "/api/team/invite", { name: "Tess Tech", email: "owner@example.com", role: "technician", payRate: 21 });
