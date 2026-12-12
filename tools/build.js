@@ -34,3 +34,18 @@ const web = common + `<meta name="theme-color" content="#16323A">
 `;
 fs.writeFileSync(path.join(root, "public", "app.html"), web + body);
 console.log("built public/app.html");
+
+// npm run build also writes artifact/buildkeep.html: the same app as one file to publish as a Claude artifact. Inside
+// Claude it saves records in the artifact's own database and uses the viewer's Claude to read plates and write plans.
+const art = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+` + body.replace("</title>", `</title>
+<meta name="claude:search" content="BuildKeep, a preventive maintenance tracker for buildings and equipment. Add locations and equipment, get maintenance plans and a daily task list, and log repairs.">`)
+  .replace('aria-selected="false" hidden>Troubleshoot', 'aria-selected="false">Troubleshoot')
+  .replace(/href="\/(terms|privacy)"/g, 'href="https://buildkeeppro.com/$1"');
+fs.mkdirSync(path.join(root, "artifact"), {recursive: true});
+fs.writeFileSync(path.join(root, "artifact", "buildkeep.html"), art);
+console.log("built artifact/buildkeep.html");

@@ -24,6 +24,10 @@ Some file and setting names still say `plantkeep`, the app's earlier name. They'
 
 [GNU AGPL-3.0](LICENSE). You can use, change and share BuildKeep. If you run a changed version as a service for others, you must share your source code with them.
 
+## Use it inside Claude
+
+No server needed. Download [`artifact/buildkeep.html`](artifact/buildkeep.html), give it to Claude and ask it to publish it as an artifact with the db, sample (images) and downloads capabilities. Records are saved in that artifact, and Claude reads your data plates. `npm run build` updates the file.
+
 ## What's in here
 
 | Path | What it is |
