@@ -24,9 +24,9 @@ Some file and setting names still say `plantkeep`, the app's earlier name. They'
 
 [GNU AGPL-3.0](LICENSE). You can use, change and share BuildKeep. If you run a changed version as a service for others, you must share your source code with them.
 
-## Use it inside Claude
+## Use it with your own AI account
 
-No server needed. Download [`artifact/buildkeep.html`](artifact/buildkeep.html), give it to Claude and ask it to publish it as an artifact with the db, sample (images) and downloads capabilities. Records are saved in that artifact, and Claude reads your data plates. `npm run build` updates the file.
+No server needed. Download [`artifact/buildkeep.html`](artifact/buildkeep.html) and open it in a browser on a computer. Records stay in that browser, and it works with any AI chat by copy and paste. `npm run build` updates the file.
 
 ## What's in here
 

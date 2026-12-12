@@ -12,290 +12,92 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BuildKeep: your building's maintenance, on record</title>
-<meta name="description" content="BuildKeep gives your maintenance engineer a daily list on their phone and keeps a clear record of the work: every machine, required inspection and log, dated and initialed. For any building or home.">
+<title>BuildKeep: building maintenance, on record</title>
+<meta name="description" content="A free, open-source preventive maintenance tracker for any building or home.">
 <meta property="og:title" content="BuildKeep">
-<meta property="og:description" content="Your building's maintenance, on record. Free preventive maintenance for any building or home.">
+<meta property="og:description" content="A free, open-source preventive maintenance tracker for any building or home.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#16323A">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap">
 <style>
-body{margin:0}
-a{color:#16323A}a:hover{color:#0B1D22}
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F2;color:#16323A;font-family:'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif;font-size:17px;line-height:1.6}
+a{color:#16323A}
 :focus-visible{outline:3px solid #F0A500;outline-offset:3px;border-radius:4px}
-html{-webkit-text-size-adjust:100%}
-.bk *{box-sizing:border-box}
-.bk h1,.bk h2,.bk h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;margin:0;line-height:.95;letter-spacing:.005em}
-.bk p{margin:0}
-.bk h2,.bk h3{overflow-wrap:break-word}
-.stat-n{white-space:nowrap}
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
-.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 32px}
-.split{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:56px;align-items:start}
-.hero > *{min-width:0}
-.shots{position:relative;padding:0 44px 64px 0}
-.shot-desk{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #D3DCD8;box-shadow:0 30px 60px -24px rgba(22,50,58,.45);background:#F3F5F2}
-.shot-phone{position:absolute;right:0;bottom:0;width:31%;max-width:210px;height:auto;border-radius:24px;border:7px solid #16323A;box-shadow:0 24px 44px -16px rgba(22,50,58,.55);background:#F3F5F2}
-.shot{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #D3DCD8;background:#FFFFFF;box-shadow:0 18px 40px -24px rgba(22,50,58,.35)}
-.head-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:48px;align-items:end}
-.keeps{margin-top:32px;padding:22px 24px;border-radius:12px;background:#FFFFFF;border:1px solid #D3DCD8}
-.keeps li{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:16px;color:#2E4247}
-.keeps li:first-child{margin-top:0}
-.keeps li::before{content:"";flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:#F0A500}
-.row-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
-@media (max-width:980px){.hero,.split,.head-row{grid-template-columns:1fr;gap:36px}.head-row{gap:18px}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:1fr;gap:24px}}
-@media (max-width:640px){.shots{padding:0}.shot-desk{display:none}.shot-phone{position:static;display:block;width:min(300px,82%);max-width:none;margin:0 auto}.pad-sm{padding:26px 20px !important}.stat-n{font-size:26px !important}.stat{padding:10px !important}.two,.four{grid-template-columns:1fr}.hide-sm{display:none}.row-item{grid-template-columns:1fr}.row-item > span{justify-self:start}}
-@media (max-width:640px){.price s{display:block;font-size:14px !important;line-height:1.1;margin:0 !important;text-align:right}.price{text-align:right;line-height:1.05}}
+h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;margin:0;line-height:1}
+h1{font-size:clamp(40px,6vw,76px)} h2{font-size:clamp(30px,3.6vw,42px)} h3{font-size:25px}
+p{margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding-top:18px;padding-bottom:18px}
+.brand{font:800 28px 'Barlow Condensed',sans-serif;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600}
+nav a{text-decoration:none;padding:8px 0}
+section{padding:56px 0;border-top:1px solid #D3DCD8}
+.lead{font-size:20px;color:#4E6267;max-width:36em;margin-top:18px}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:12px 24px;border-radius:8px;border:1.5px solid #16323A;font-weight:600;text-decoration:none}
+.btn.primary{background:#F0A500;border-color:#F0A500}
+.shots{display:flex;gap:20px;align-items:flex-end;margin-top:40px}
+.shots img{display:block;height:auto;border-radius:14px;border:1px solid #D3DCD8;background:#fff}
+.desk{flex:1;min-width:0;width:100%} .phone{width:200px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.card{background:#fff;border:1px solid #D3DCD8;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:8px;color:#2E4247}
+.card h3{color:#16323A} .card a{font-weight:600}
+ol{padding-left:22px} li{margin-top:12px}
+.muted{color:#5C7075;font-size:14px}
+footer{border-top:1px solid #D3DCD8;padding:26px 0 40px;font-size:14px;color:#5C7075}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+footer a{color:#5C7075}
+@media (max-width:800px){.grid{grid-template-columns:1fr}.desk{display:none !important}.shots{justify-content:center}.phone{width:min(280px,80%)}}
 </style>
 </head>
-<body style="margin:0;background:#F3F5F2">
-<div class="bk" style="background: #F3F5F2; color: #16323A; font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.6; min-height: 100%;">
-
-<!-- header -->
-<header style="max-width: 1180px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-  <a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #16323A; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; letter-spacing: .02em;">
-    <span style="width: 34px; height: 34px; border-radius: 7px; background: #F0A500; display: grid; place-items: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16323A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.2-.6-.6-2.2z"></path></svg></span>BUILDKEEP
-  </a>
-  <nav aria-label="Main" style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
-    <a class="hide-sm" href="#managers" style="padding: 10px 12px; text-decoration: none; font-weight: 500;">For managers</a>
-    <a class="hide-sm" href="#how" style="padding: 10px 12px; text-decoration: none; font-weight: 500;">How it works</a>
-    <a class="hide-sm" href="/signup" style="padding: 10px 12px; text-decoration: none; font-weight: 500;">Sign up free</a>
-    <a class="hide-sm" href="/demo" style="padding: 10px 12px; text-decoration: none; font-weight: 600;">Live demo</a>
-    <a class="signin" href="/login" style="padding: 10px 16px; min-height: 44px; display: inline-flex; align-items: center; border: 1px solid #D3DCD8; border-radius: 8px; text-decoration: none; font-weight: 600; margin-left: 6px;">Sign in</a>
-  </nav>
+<body>
+<header class="wrap">
+  <a class="brand" href="/home">BUILDKEEP</a>
+  <nav aria-label="Main"><a href="/demo">Live demo</a><a href="/use">Use your AI</a><a href="/login">Sign in</a></nav>
 </header>
-
-<!-- hero -->
-<section style="max-width: 1180px; margin: 0 auto; padding: 36px 24px 88px;">
-  <div class="hero">
-    <div>
-      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #9A5B00;">Preventive maintenance for buildings and homes</p>
-      <h1 style="font-size: clamp(44px, 6.4vw, 92px); line-height: .86; margin-top: 16px;">Your building's <span style="white-space: nowrap;">maintenance,</span> on record.</h1>
-      <p style="font-size: 20px; color: #4E6267; margin-top: 24px; max-width: 34em;">BuildKeep is preventive-maintenance software for any building or home. Add your equipment and required inspections, and it builds the plan: what to do, how often, and when each job is next due. Your team opens a short list on their phones each day, and every task and log is saved with its date and initials.</p>
-      <p style="font-size: 20px; color: #4E6267; margin-top: 14px; max-width: 34em;">You need it because maintenance kept on clipboards, spreadsheets and memory fails quietly. An inspection lapses, a filter gets skipped, a compressor dies early, and then no one can show what was done. BuildKeep catches those before they cost you, and keeps the proof in one place.</p>
-      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px;">
-        <a href="/demo" style="display: inline-flex; align-items: center; min-height: 50px; padding: 12px 24px; border-radius: 8px; background: #F0A500; color: #16323A; font-weight: 600; text-decoration: none;">Try the live demo</a>
-        <a href="/signup" style="display: inline-flex; align-items: center; min-height: 50px; padding: 12px 24px; border-radius: 8px; border: 1px solid #C9D3CF; color: #16323A; font-weight: 600; text-decoration: none;">Sign up free</a>
-      </div>
-      <p style="font-size: 14px; color: #5C7075; margin-top: 16px;">The demo opens a sample building right away, with no sign-up and no card. BuildKeep is free, with your whole team included.</p>
-    </div>
-
-    <!-- hero visual: the real app, on a computer and a phone -->
-    <div class="shots">
-      <img class="shot-desk" src="/img/app-today-desktop.webp?v=ffe2cfdf" width="1400" height="1021" alt="BuildKeep's Today list on a computer: 3 of 7 tasks done today, with an overdue boiler check at the top">
-      <img class="shot-phone" src="/img/app-today-phone.webp?v=5139d232" width="600" height="1230" alt="The same Today list on the engineer's phone">
-    </div>
+<main class="wrap">
+<section style="border-top:0;padding-top:28px">
+  <h1>Building maintenance, on record.</h1>
+  <p class="lead">A free, open-source preventive maintenance tracker for any building or home. Add your equipment, get a short list each day, and keep a dated record of what was done.</p>
+  <div class="buttons">
+    <a class="btn primary" href="/signup">Create a free account</a>
+    <a class="btn" href="/demo">Try the demo</a>
+    <a class="btn" href="/use">Use it with your AI account</a>
   </div>
-  <p style="font-size: 13px; color: #6B7E83; margin-top: 18px;">Real BuildKeep screens, filled in with a sample office building. <a href="/demo">Open that building yourself</a>.</p>
-</section>
-
-<!-- managers vs engineers -->
-<section id="managers" style="border-top: 1px solid #D3DCD8; background: #FFFFFF;">
-  <div style="max-width: 1180px; margin: 0 auto; padding: 84px 24px;">
-    <div class="head-row">
-      <h2 style="font-size: clamp(36px, 4.6vw, 56px);">Built for the person who signs the checks and the person who turns the wrenches.</h2>
-      <p style="font-size: 18px; color: #4E6267;">Owners get a record they can show and a budget they can plan around. The engineer gets a list that fits the day. Both are looking at the same plan.</p>
-    </div>
-    <div class="two" style="margin-top: 44px;">
-      <div style="background: #F3F5F2; border-radius: 16px; padding: 32px;">
-        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #9A5B00;">For owners and managers</p>
-        <div style="display: flex; flex-direction: column; gap: 22px; margin-top: 18px;">
-          <div><h3 style="font-size: 26px;">A record of every job</h3><p style="color: #4E6267; margin-top: 6px;">Each task and log is saved with the date and who did it, so the history is always easy to find.</p></div>
-          <div><h3 style="font-size: 26px;">Inspections on schedule</h3><p style="color: #4E6267; margin-top: 6px;">Fire alarm, sprinklers, extinguishers, backflow, boilers and elevators, each with its next date and the rule behind it.</p></div>
-          <div><h3 style="font-size: 26px;">See the big bills coming</h3><p style="color: #4E6267; margin-top: 6px;">Install years and typical service life become a 1 to 3 year and 3 to 10 year replacement budget.</p></div>
-          <div><h3 style="font-size: 26px;">Turnover doesn't reset you</h3><p style="color: #4E6267; margin-top: 6px;">The plan, the history and the vendor contacts belong to the building. A new hire opens the same list on day one.</p></div>
-        </div>
-      </div>
-      <div style="background: #16323A; color: #E6EEEC; border-radius: 16px; padding: 32px;">
-        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #F5B52A;">For the maintenance engineer</p>
-        <div style="display: flex; flex-direction: column; gap: 22px; margin-top: 18px;">
-          <div><h3 style="font-size: 26px; color: #FFFFFF;">A list that fits your day</h3><p style="color: #B9C9C6; margin-top: 6px;">Tell it how many hours you have for PM. BuildKeep spreads the year's work so nothing piles up at the end of the quarter.</p></div>
-          <div><h3 style="font-size: 26px; color: #FFFFFF;">Room-by-room work, tracked</h3><p style="color: #B9C9C6; margin-top: 6px;">Ninety identical wall units are one plan, done in batches. BuildKeep remembers which rooms are done and which are next.</p></div>
-          <div><h3 style="font-size: 26px; color: #FFFFFF;">Set up from the data plates</h3><p style="color: #B9C9C6; margin-top: 6px;">Snap a plate and BuildKeep fills in the make, model and serial, then builds a plan from the manufacturer's schedule.</p></div>
-          <div><h3 style="font-size: 26px; color: #FFFFFF;">No more clipboards</h3><p style="color: #B9C9C6; margin-top: 6px;">Logs, repairs and contractor visits go in from your phone, so the record is there when someone asks.</p></div>
-        </div>
-      </div>
-    </div>
+  <div class="shots">
+    <img class="desk" src="/img/app-today-desktop.webp?v=ffe2cfdf" width="1400" height="1021" alt="BuildKeep's Today list on a computer">
+    <img class="phone" src="/img/app-today-phone.webp?v=5139d232" width="600" height="1230" alt="The same Today list on a phone">
   </div>
 </section>
-
-<!-- the problem -->
-<section style="border-top: 1px solid #D3DCD8;">
-  <div class="split" style="max-width: 1180px; margin: 0 auto; padding: 84px 24px;">
-    <div>
-      <h2 style="font-size: clamp(36px, 4.6vw, 56px);">Most buildings run maintenance on memory.</h2>
-      <p style="font-size: 19px; color: #4E6267; margin-top: 18px; max-width: 30em;">It works until the one person who remembers is out sick, busy with a flood, or gone for good. Then the costs show up all at once.</p>
-      <ul class="keeps" style="list-style: none;">
-        <li>Every PM task, with its steps and next due date</li>
-        <li>Every required inspection, with the rule behind it</li>
-        <li>Every log and repair, dated and initialed</li>
-        <li>Every vendor contact and replacement date</li>
-      </ul>
-      <p style="margin-top: 14px; font-size: 16px; color: #4E6267;">BuildKeep gives your maintenance engineer a daily list on their phone, and keeps a clear record of the work: every machine, every required inspection and every log, dated and initialed. When people change, the plan stays with the building. <a href="#how" style="color: #16323A; font-weight: 600;">See how it works</a></p>
-    </div>
-    <div style="display: flex; flex-direction: column; gap: 14px;">
-      <div style="background: #FFFFFF; border: 1px solid #D3DCD8; border-radius: 12px; padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start;">
-        <span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #F9E2DC; display: grid; place-items: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E2E1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
-        <div><p style="font-weight: 600;">A missed inspection</p><p style="color: #5C7075; font-size: 15px;">An expired certificate can mean a fine, an insurance question or a closed pool on a holiday weekend.</p></div>
-      </div>
-      <div style="background: #FFFFFF; border: 1px solid #D3DCD8; border-radius: 12px; padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start;">
-        <span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #FCEFD4; display: grid; place-items: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A5200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"></path><circle cx="12" cy="12" r="4"></circle></svg></span>
-        <div><p style="font-weight: 600;">A compressor that dies early</p><p style="color: #5C7075; font-size: 15px;">Dirty coils and skipped filters turn a small, routine job into an emergency replacement.</p></div>
-      </div>
-      <div style="background: #FFFFFF; border: 1px solid #D3DCD8; border-radius: 12px; padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start;">
-        <span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #E1ECF4; display: grid; place-items: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F4E79" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16V9M12 16V5M18 16v-4"></path></svg></span>
-        <div><p style="font-weight: 600;">A budget with no warning</p><p style="color: #5C7075; font-size: 15px;">Equipment installed together wears out together. Without a forecast, it all lands in one year.</p></div>
-      </div>
-      <div style="background: #FFFFFF; border: 1px solid #D3DCD8; border-radius: 12px; padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start;">
-        <span style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: #E9EEEB; display: grid; place-items: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16323A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c.8-3.5 3.2-5.5 6-5.5M15 11l6 6M21 11l-6 6"></path></svg></span>
-        <div><p style="font-weight: 600;">A new hire starting from zero</p><p style="color: #5C7075; font-size: 15px;">When the schedule lives in one head, it walks out the door with them.</p></div>
-      </div>
-    </div>
+<section>
+  <h2>What it does</h2>
+  <div class="grid">
+    <div class="card"><h3>Daily list</h3><p>Spreads the year's work over your workdays, so you open a short list each morning.</p></div>
+    <div class="card"><h3>Equipment plans</h3><p>Built-in PM steps and intervals for common equipment. Edit anything to fit your building.</p></div>
+    <div class="card"><h3>Data plates</h3><p>Take a photo of a plate to fill in make, model and serial. Check them against the plate.</p></div>
+    <div class="card"><h3>Logs and inspections</h3><p>Required inspections and in-house logs with their next dates.</p></div>
+    <div class="card"><h3>Rooms and repairs</h3><p>See which rooms are done, and keep each unit's repair history by serial number.</p></div>
+    <div class="card"><h3>Your records</h3><p>Excel reports, printable log forms and a full backup whenever you want.</p></div>
   </div>
 </section>
-
-<!-- how it works -->
-<section id="how" style="border-top: 1px solid #D3DCD8; background: #FFFFFF;">
-  <div style="max-width: 1180px; margin: 0 auto; padding: 84px 24px;">
-    <h2 style="font-size: clamp(36px, 4.6vw, 56px);">Up and running in an afternoon.</h2>
-    <div class="three" style="margin-top: 40px;">
-      <div>
-        <span style="display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #16323A; color: #F3F5F2; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px;">1</span>
-        <h3 style="font-size: 26px; margin-top: 14px;">Set up your building</h3>
-        <p style="color: #4E6267; margin-top: 8px;">Pick the kind of building and check off its critical systems, like fire sprinklers, a generator or elevators. Then load your state's required inspections and logs with one tap.</p>
-      </div>
-      <div>
-        <span style="display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #16323A; color: #F3F5F2; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px;">2</span>
-        <h3 style="font-size: 26px; margin-top: 14px;">Add your machines and rooms</h3>
-        <p style="color: #4E6267; margin-top: 8px;">Photograph the data plates or type them in. Add rooms in one go: Laundry, Pool, 101-115, 201-215.</p>
-      </div>
-      <div>
-        <span style="display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #16323A; color: #F3F5F2; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px;">3</span>
-        <h3 style="font-size: 26px; margin-top: 14px;">Follow the list</h3>
-        <p style="color: #4E6267; margin-top: 8px;">Each day's work shows up on your team's phones. Tap Done and the next date sets itself. Anything late turns red.</p>
-      </div>
-    </div>
-
-    <!-- every machine gets a plan -->
-    <div class="split pad-sm" style="margin-top: 64px; background: #F3F5F2; border-radius: 18px; padding: 36px;">
-      <div>
-        <h3 style="font-size: clamp(30px, 3.4vw, 42px);">Every machine gets a plan.</h3>
-        <p style="color: #4E6267; margin-top: 14px; max-width: 30em;">Add a rooftop unit, a boiler or an ice machine and BuildKeep lays out what to do and how often, with the steps for each task. It tracks install years and typical service life too, so replacements show up in your budget before they show up as a breakdown.</p>
-      </div>
-      <img class="shot" src="/img/app-equipment.webp?v=9ac8b7e4" width="1100" height="562" loading="lazy" alt="A rooftop unit in BuildKeep with its five PM tasks and how often each one is due">
-    </div>
-
-    <!-- inspection-ready strip -->
-    <div class="split pad-sm" style="margin-top: 64px; background: #F3F5F2; border-radius: 18px; padding: 36px;">
-      <div>
-        <h3 style="font-size: clamp(30px, 3.4vw, 42px);">When the inspector asks, open your phone.</h3>
-        <p style="color: #4E6267; margin-top: 14px; max-width: 30em;">Your state's required inspections and the in-house logs your fire code expects are set up for you, with the rule behind each one. Every entry keeps its date and initials, and the whole history exports to Excel.</p>
-      </div>
-      <img class="shot" src="/img/app-logs.webp?v=1eb95757" width="1100" height="744" loading="lazy" alt="BuildKeep's fire extinguisher log: the rule behind it and five months of dated, initialed entries">
-    </div>
+<section>
+  <h2>Three ways to use it</h2>
+  <div class="grid">
+    <div class="card"><h3>On this site</h3><p>Free account, on a phone or computer, shared with your team.</p><a href="/signup">Create an account</a></div>
+    <div class="card"><h3>With your AI</h3><p>Download one file, run it on your computer and use the AI account you already have.</p><a href="/use">How it works</a></div>
+    <div class="card"><h3>Your own server</h3><p>The code is open source under AGPL-3.0.</p><a href="https://github.com/5511-boop/buildkeep">Get it on GitHub</a></div>
   </div>
 </section>
-
-<!-- everything in one place -->
-<section style="border-top: 1px solid #D3DCD8;">
-  <div style="max-width: 1180px; margin: 0 auto; padding: 84px 24px;">
-    <h2 style="font-size: clamp(36px, 4.6vw, 56px);">Everything your building needs, in one place.</h2>
-    <div class="four" style="margin-top: 40px;">
-      <div><h3 style="font-size: 23px;">PM plans</h3><p style="color: #4E6267; margin-top: 6px; font-size: 16px;">What to do, how often, the steps and the parts, for every machine. Company vehicles too (personal vehicles for homes).</p></div>
-      <div><h3 style="font-size: 23px;">Required inspections</h3><p style="color: #4E6267; margin-top: 6px; font-size: 16px;">Last date, next date and the rule behind it. Contractors and contacts on file.</p></div>
-      <div><h3 style="font-size: 23px;">In-house logs</h3><p style="color: #4E6267; margin-top: 6px; font-size: 16px;">Monthly tests and checks with dates and initials, not a clipboard.</p></div>
-      <div><h3 style="font-size: 23px;">Replacement budget</h3><p style="color: #4E6267; margin-top: 6px; font-size: 16px;">A 1 to 3 year and 3 to 10 year forecast owners can plan around.</p></div>
-      <div><h3 style="font-size: 23px;">Repairs by serial</h3><p style="color: #4E6267; margin-top: 6px; font-size: 16px;">Each unit's history follows it, even when it moves rooms.</p></div>
-      <div><h3 style="font-size: 23px;">Your whole team</h3><p style="color: #4E6267; margin-top: 6px; font-size: 16px;">Managers, technicians and view-only owners. Divide the work by equipment type.</p></div>
-      <div><h3 style="font-size: 23px;">Reports</h3><p style="color: #4E6267; margin-top: 6px; font-size: 16px;">A weekly summary, an owner report and a full Excel workbook.</p></div>
-      <div><h3 style="font-size: 23px;">Every location</h3><p style="color: #4E6267; margin-top: 6px; font-size: 16px;">Run one building or twenty, with a portfolio view across all of them. Add buildings to your plan any time.</p></div>
-    </div>
-    <div style="margin-top: 44px;">
-      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #5C7075;">Set up for</p>
-      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;">
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Hotels</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Apartments</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Schools</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Retail stores</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Gas stations</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Manufacturing plants</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Offices</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Clinics</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Warehouses</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Restaurants</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Churches</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Homes</span>
-        <span style="border: 1px solid #D3DCD8; background: #FFFFFF; border-radius: 8px; padding: 8px 14px; font-weight: 500;">Condos</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- free -->
-<section id="free" style="border-top: 1px solid #D3DCD8;">
-  <div class="split" style="max-width: 1180px; margin: 0 auto; padding: 84px 24px;">
-    <div>
-      <h2 style="font-size: clamp(36px, 4.6vw, 56px);">Free to use.</h2>
-      <p style="font-size: 19px; color: #4E6267; margin-top: 16px;">No price, no trial period and no card. Your whole team is included.</p>
-      <p style="font-size: 16px; color: #4E6267; margin-top: 10px;">Want to look around first? <a href="/demo" style="font-weight: 600;">Open the live demo</a>. No sign-up needed.</p>
-      <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px;"><a href="/signup" style="display: inline-flex; align-items: center; min-height: 50px; padding: 12px 24px; border-radius: 8px; background: #F0A500; color: #16323A; font-weight: 600; text-decoration: none;">Create your free account</a><a href="https://claude.ai/artifact/A1b9QLTaKMWK44dNFN3SAC" style="display: inline-flex; align-items: center; min-height: 50px; padding: 12px 24px; border-radius: 8px; border: 1.5px solid #16323A; color: #16323A; font-weight: 600; text-decoration: none;">Use it in Claude</a></div>
-      <p style="font-size: 14px; color: #5C7075; margin-top: 10px;">Have Claude? Open BuildKeep there and choose Duplicate to get your own copy. Claude reads your data plates for you.</p>
-      <p style="font-size: 13px; color: #5C7075; margin-top: 14px;">BuildKeep is also <a href="https://github.com/5511-boop/buildkeep">open source</a>, so you can run it on your own server.</p>
-    </div>
-    <div>
-      <h3 style="font-size: 28px;">Every account includes</h3>
-      <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 18px;">
-        <p style="display: flex; gap: 12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 3px;" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Your whole team, with no per-user fees</p>
-        <p style="display: flex; gap: 12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 3px;" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>PM plans, inspections and in-house logs</p>
-        <p style="display: flex; gap: 12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 3px;" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Built-in plans for common equipment</p>
-        <p style="display: flex; gap: 12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 3px;" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Owner reports and Excel exports</p>
-        <p style="display: flex; gap: 12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 3px;" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Printable log forms picked for your kind of building</p>
-        <p style="display: flex; gap: 12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 3px;" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Daily backups and a full download any time</p>
-        <p style="display: flex; gap: 12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 3px;" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Works in any phone or computer browser, nothing to install</p>
-      </div>
-
-      <h3 style="font-size: 28px; margin-top: 44px;">Questions</h3>
-      <div style="display: flex; flex-direction: column; gap: 18px; margin-top: 16px;">
-        <div><p style="font-weight: 600;">Do my people need to install an app?</p><p style="color: #4E6267; font-size: 16px; margin-top: 4px;">No. BuildKeep runs in the phone's browser. They can add it to their home screen if they like.</p></div>
-        <div><p style="font-weight: 600;">We have more than one building.</p><p style="color: #4E6267; font-size: 16px; margin-top: 4px;">One free account holds up to 10 buildings, and you'll see them side by side in one view.</p></div>
-        <div><p style="font-weight: 600;">Can it track our vehicles?</p><p style="color: #4E6267; font-size: 16px; margin-top: 4px;">Yes. BuildKeep tracks company vehicles (or personal vehicles for homes): oil changes and tire rotations by mileage or date, plus registration, inspection and insurance reminders.</p></div>
-        <div><p style="font-weight: 600;">Who owns the records?</p><p style="color: #4E6267; font-size: 16px; margin-top: 4px;">You do. Download a full backup or an Excel workbook whenever you want, and take it with you if you leave.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- closing -->
-<section style="border-top: 1px solid #D3DCD8; background: #16323A; color: #E6EEEC;">
-  <div style="max-width: 1180px; margin: 0 auto; padding: 72px 24px; display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap;">
-    <h2 style="font-size: clamp(38px, 5vw, 64px); color: #FFFFFF; max-width: 12em;">Keep the building. <span style="color: #F5B52A;">Not the guesswork.</span></h2>
-    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-      <a href="/signup" style="display: inline-flex; align-items: center; min-height: 50px; padding: 12px 24px; border-radius: 8px; background: #F0A500; color: #16323A; font-weight: 600; text-decoration: none;">Sign up free</a>
-      <a href="/demo" style="display: inline-flex; align-items: center; min-height: 50px; padding: 12px 24px; border-radius: 8px; border: 1px solid #4A6A73; color: #FFFFFF; font-weight: 600; text-decoration: none;">Try the demo</a>
-    </div>
-  </div>
-</section>
-
-<footer style="border-top: 1px solid #D3DCD8;">
-  <div style="max-width: 1180px; margin: 0 auto; padding: 26px 24px 40px; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; font-size: 14px; color: #5C7075;">
-    <div style="display: flex; flex-direction: column; gap: 6px;">
-      <span>Need software built for your business? <a href="/custom" style="color: #5C7075;">Talk to us</a></span>
-      <span>© 2026 BuildKeep</span>
-    </div>
-    <nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 18px;">
-      <a href="/privacy" style="color: #5C7075;">Privacy</a>
-      <a href="/terms" style="color: #5C7075;">Terms</a>
-      <a href="/login" style="color: #5C7075;">Sign in</a>
-    </nav>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Need software built for your business? <a href="/custom">Talk to us</a></span>
+    <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/5511-boop/buildkeep">GitHub</a></span>
+    <span>© 2026 BuildKeep</span>
   </div>
 </footer>
-
-</div>
 </body>
 </html>

@@ -831,7 +831,7 @@ async function api(req, res, url){
 }
 
 const PAGES = { "/manifest.webmanifest": "manifest.webmanifest", "/sw.js": "sw.js", "/icon-192.png": "icon-192.png", "/icon-512.png": "icon-512.png",
-  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/home": "landing.html", "/demo": "demo.html", "/signup": "signup.html" };
+  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/home": "landing.html", "/demo": "demo.html", "/signup": "signup.html", "/use": "use.html" };
 
 async function handle(req, res){
   try{
@@ -842,6 +842,12 @@ async function handle(req, res){
     if(req.method !== "GET" && req.method !== "HEAD") return U.fail(req, res, 405, "method_not_allowed");
     if(p === "/healthz") return U.send(req, res, 200, "ok");
     if(PAGES[p]) return serveFile(req, res, PAGES[p]);
+    // the one-file copy of the app, for people to run on their own computer
+    if(p === "/download/buildkeep.html"){
+      let buf; try{ buf = fs.readFileSync(path.join(__dirname, "..", "artifact", "buildkeep.html")); }catch(e){ return U.fail(req, res, 404, "not_found", "Page not found."); }
+      res.writeHead(200, U.securityHeaders(req, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "content-disposition": 'attachment; filename="buildkeep.html"' }));
+      return res.end(buf);
+    }
     if(/^\/img\/[a-z0-9-]+\.(webp|png)$/.test(p)) return serveFile(req, res, p.slice(1), 200, /^[0-9a-f]{8}$/.test(url.searchParams.get("v") || ""));   // the home page's screenshots
     const token = U.parseCookies(req)[COOKIE];
     const me = token ? S.lookup(token) : null;

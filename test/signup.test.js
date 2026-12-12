@@ -11,6 +11,13 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? "PAS
   try{
     const page = await fetch(base + "/signup");
     check("the sign-up page is served", page.status === 200 && /Create your free account/.test(await page.text()));
+    const use = await fetch(base + "/use");
+    check("the download page is served", use.status === 200 && /Download buildkeep\.html/.test(await use.text()));
+    const file = await fetch(base + "/download/buildkeep.html");
+    const body = await file.text();
+    check("the one-file app downloads, without the website's sign-in code", file.status === 200 && /attachment; filename="buildkeep\.html"/.test(file.headers.get("content-disposition")) && body.length > 100000 && !/window\.PLANTKEEP_WEB = \{/.test(body));
+    const home = await (await fetch(base + "/home")).text();
+    check("the home page offers it", /href="\/use"/.test(home) && !/For managers|claude\.ai\/artifact/.test(home));
     const v = client(base);
     const who = { name: "Fran Free", company: "Free Inn", email: "fran@free.test" };
     let r = await v.call("POST", "/api/signup", who, ip(1));
