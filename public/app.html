@@ -448,6 +448,8 @@ details > summary.linkish{padding-block:10px;width:fit-content}
 .pf{width:100%;border-collapse:collapse;font-size:14px}.pf th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}.pf td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}.pf tr.tot td{font-weight:700;border-top:2px solid var(--ink)}.pf .bad{color:var(--crit);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header class="top">
@@ -526,9 +528,6 @@ details > summary.linkish{padding-block:10px;width:fit-content}
           <span class="muted" id="backupMsg" style="font-size:13px"></span>
         </div>
         <div id="restoreBox"></div>
-      </div>
-      <div class="panel" style="margin-top:18px;padding:16px">
-        <div class="task-title">Feedback</div>
       </div>
     </section>
 
@@ -951,7 +950,7 @@ details > summary.linkish{padding-block:10px;width:fit-content}
     cancelled:"Stopped."
   };
   const HIDE = new Set(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"]);
-  const AI_REFUSED = new Set(["not_worth_it", "budget", "ai_off", "ai_config"]);   // the web app said no to AI for this job
+  const AI_REFUSED = new Set([...HIDE, "not_worth_it", "budget", "ai_off", "ai_config"]);   // Claude is declined or unavailable: use the built-in tools
   const errText = e => HIDE.has(e && e.code) ? "Claude isn't available in this view." : (ERR[e && e.code] || ERR.upstream_error);
 
   // ---------- state ----------
@@ -1471,7 +1470,7 @@ if(typeof module !== "undefined" && module.exports) module.exports = {PK_parsePl
     const n = $("#dbErr");
     n.textContent = e && e.code === "quota_exceeded" ? "This account's storage is full. Remove old records."
       : e && e.code === "forbidden" ? "Your role doesn't allow that change."
-      : e && e.code === "location_limit" ? "Your plan doesn't include another location."
+      : e && e.code === "location_limit" ? "This account can't hold another location."
       : e && e.code === "suspended" ? "This BuildKeep account is paused, so changes can't be saved."
       : !fileMode ? "Couldn't save that change. Check your connection and try again." : "Couldn't save that change in this browser. Try again, and download a backup under Settings (top right).";
     n.hidden = false; setTimeout(() => n.hidden = true, 6000);
@@ -2916,8 +2915,8 @@ Reply with only JSON: {"items":[{"title":"","category":"law|code","intervalDays"
         $("#siteFormTitle").textContent = "Your locations";
         // only the Administrator buys more locations; other managers are pointed to them
         $("#siteLimit").innerHTML = myRole() === "admin"
-          ? `Your plan includes ${max === 1 ? "one location" : max + " locations"}, and ${max === 1 ? "it's" : "they're all"} set up.`
-          : `Your plan includes ${max === 1 ? "one location" : max + " locations"}, and ${max === 1 ? "it's" : "they're all"} set up. To add another, ask your Administrator.`;
+          ? `This account holds ${max === 1 ? "one location" : max + " locations"}, and ${max === 1 ? "it's" : "they're all"} set up.`
+          : `This account holds ${max === 1 ? "one location" : max + " locations"}, and ${max === 1 ? "it's" : "they're all"} set up. To add another, ask your Administrator.`;
       }else if(!ui.editSite) $("#siteFormTitle").textContent = "Add a location";
     }
     $("#siteIntro").innerHTML = sites.length
@@ -3125,7 +3124,7 @@ Reply with only JSON: {"items":[{"title":"","category":"law|code","intervalDays"
     const max = inWeb && web.me && web.me.company && web.me.company.maxSites ? web.me.company.maxSites : Infinity, nSites = keep.sites.size;
     if(nSites > max){
       ui.restore = null;
-      box.innerHTML = `<div class="notice err">This backup has ${nSites} locations but your plan includes ${max}.</div>`;
+      box.innerHTML = `<div class="notice err">This backup has ${nSites} locations but this account holds ${max}.</div>`;
       return;
     }
     box.innerHTML = `<div class="notice" id="restoreProg">Restoring… 0 of ${total}</div>`;
@@ -3147,7 +3146,7 @@ Reply with only JSON: {"items":[{"title":"","category":"law|code","intervalDays"
       box.innerHTML = `<div class="notice">Restored ${done} records from the backup.</div>`;
     }catch(err){
       box.innerHTML = err && err.code === "location_limit"
-        ? `<div class="notice err">This backup has more locations than your plan includes.</div>`
+        ? `<div class="notice err">This backup has more locations than this account holds.</div>`
         : `<div class="notice err">The restore stopped partway${err && err.code ? ` (${esc(err.code)})` : ""}. Your backup file is fine. Try the restore again.</div>`;
     }
   }
@@ -3828,13 +3827,13 @@ Reply with only JSON: {"items":[{"title":"","intervalDays":30,"minutes":30,"cate
     b.hidden = left === null;
     if(left === null) return;
     b.textContent = left >= 0
-      ? `Free trial: ${left === 0 ? "last day" : left === 1 ? "1 day left" : left + " days left"}. Everything works except downloads (reports, Excel files and backups) and AI, which open when your plan starts. Everything you enter now stays.`
-      : "Your free trial has ended. Downloads and AI open as soon as your first payment goes through.";
+      ? `Trial: ${left === 0 ? "last day" : left === 1 ? "1 day left" : left + " days left"}. Everything works except downloads (reports, Excel files and backups). Everything you enter now stays.`
+      : "Your trial has ended. Downloads are off for this account.";
   }
   function trialBlocked(say){
     if(isDemo()){ say("Downloads work in your own account"); return true; }
     if(trialLeft() === null) return false;
-    say("Downloads open when your plan starts");
+    say("Downloads are off during a trial");
     return true;
   }
   function flashBtn(btn, text){

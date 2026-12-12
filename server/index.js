@@ -358,7 +358,7 @@ async function putDoc(req, res, me, coll, id){
   if(coll === "sites" && !prev){
     const n = Q.get("SELECT COUNT(*) AS n FROM docs WHERE company_id = ? AND coll = 'sites'", me.company_id).n;
     const max = Math.max(1, Number(me.max_sites) || 1);
-    if(n >= max) return U.fail(req, res, 403, "location_limit", D.isDemo(me.company_id) ? `The demo holds up to ${max} locations. In your own account, each building is added to your plan.` : `Your plan includes ${max === 1 ? "one location" : max + " locations"}.`);
+    if(n >= max) return U.fail(req, res, 403, "location_limit", D.isDemo(me.company_id) ? `The demo holds up to ${max} locations. Create a free account to add your own.` : `This account holds ${max === 1 ? "one location" : max + " locations"}.`);
   }
   const only = allowedSites(me);
   if(only){
@@ -794,7 +794,7 @@ async function api(req, res, url){
   const fm = p.match(/^\/api\/forms\/([a-z-]{2,30})\.pdf$/);
   if(fm && m === "GET"){
     if(!me.company_id) return U.fail(req, res, 403, "forbidden");
-    if(me.trial_until) return U.fail(req, res, 403, "trial", "Downloads open when your plan starts.");
+    if(me.trial_until) return U.fail(req, res, 403, "trial", "Downloads are off during a trial.");
     if(D.isDemo(me.company_id)) return U.fail(req, res, 403, "demo", "Downloads work in your own account.");
     let buf; try{ buf = fs.readFileSync(path.join(FORMS, fm[1] + ".pdf")); }catch(e){ return U.fail(req, res, 404, "not_found"); }
     res.writeHead(200, U.securityHeaders(req, { "content-type": "application/pdf", "cache-control": "private, max-age=3600",
