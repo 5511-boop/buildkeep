@@ -1107,6 +1107,7 @@ details > summary.linkish{padding-block:10px;width:fit-content}
       : e && e.code === "forbidden" ? "Your role doesn't allow that change."
       : e && e.code === "location_limit" ? "This account can't hold another location."
       : e && e.code === "suspended" ? "This BuildKeep account is paused, so changes can't be saved."
+      : inClaude && e && e.code === "invalid_argument" ? "This shared copy can't be changed. Open the ··· menu next to the title and duplicate it to get your own."
       : !fileMode ? "Couldn't save that change. Check your connection and try again." : "Couldn't save that change in this browser. Try again, and download a backup under Settings (top right).";
     n.hidden = false; setTimeout(() => n.hidden = true, 6000);
   }
@@ -5574,7 +5575,7 @@ Rules:
   cap("db").then(d => {
     db = d;
     if(d && d.loaded) d.loaded.then(() => { if(d.where() === "memory"){ $("#dbErr").textContent = "This browser won't let BuildKeep save here, so anything you enter is lost when you close it. Open the file in Chrome, Edge or Firefox on your computer."; $("#dbErr").hidden = false; } renderModePanel(); });
-    if(!d){ if(!inWeb) $("#dbErr").textContent = "Saving isn't available in this view, so equipment can't be stored."; $("#dbErr").hidden = false; $("#addBtn").disabled = true; return; }
+    if(!d){ if(!inWeb) $("#dbErr").textContent = "To use BuildKeep here, sign in to Claude. Then open the ··· menu next to the title and duplicate this artifact, so you have your own copy to save in."; $("#dbErr").hidden = false; $("#addBtn").disabled = true; return; }
     if(inWeb) d.loaded.catch(() => { $("#dbErr").textContent = "Couldn't load your records. Check your connection, then reload the page."; $("#dbErr").hidden = false; });
     d.collection("equipment").onSnapshot(snap => {
       const fresh = snap.docs.map(x => ({id: x.id, ...JSON.parse(JSON.stringify(x.data()))}));
