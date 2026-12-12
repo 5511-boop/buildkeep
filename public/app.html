@@ -3820,7 +3820,7 @@ Reply with only JSON: {"items":[{"title":"","intervalDays":30,"minutes":30,"cate
     if(isDemo()){
       b.hidden = false;
       b.innerHTML = `<div><b>You're in the BuildKeep demo.</b> This sample office building is yours to try: tap Done on today's tasks, open a machine's PM plan, add equipment, look through the logs and the capital plan. Nobody else sees it, and it's deleted after a day.</div>
-        <div class="demo-acts"><a class="btn sm" href="/signup">Create your free account</a><button class="btn ghost sm" type="button" id="demoLeave" data-ro-ok>Leave the demo</button></div>`;
+        <div class="demo-acts"><a class="btn sm" href="/use">Get BuildKeep</a><button class="btn ghost sm" type="button" id="demoLeave" data-ro-ok>Leave the demo</button></div>`;
       return;
     }
     b.hidden = left === null;
@@ -3830,7 +3830,7 @@ Reply with only JSON: {"items":[{"title":"","intervalDays":30,"minutes":30,"cate
       : "Your trial has ended. Downloads are off for this account.";
   }
   function trialBlocked(say){
-    if(isDemo()){ say("Downloads work in your own account"); return true; }
+    if(isDemo()){ say("Downloads are off in the demo"); return true; }
     if(trialLeft() === null) return false;
     say("Downloads are off during a trial");
     return true;
@@ -5573,8 +5573,8 @@ Rules:
     const who = u.name ? `${esc(u.name)} (${esc(u.email)})` : esc(u.email);
     if(isDemo()){
       box.innerHTML = `<div><div class="task-title">Live demo</div>
-        <div class="task-meta">You're trying BuildKeep with a sample office building. In your own account you'd sign in with your email, invite your team, and download reports and backups.</div>
-        <div class="form-foot" style="margin-top:8px"><a class="btn sm" href="/signup">Create your free account</a><button class="btn ghost sm" type="button" id="wOut" data-ro-ok>Leave the demo</button></div></div>`;
+        <div class="task-meta">You're trying BuildKeep with a sample office building. Download BuildKeep to keep your own records, reports and backups.</div>
+        <div class="form-foot" style="margin-top:8px"><a class="btn sm" href="/use">Get BuildKeep</a><button class="btn ghost sm" type="button" id="wOut" data-ro-ok>Leave the demo</button></div></div>`;
       return;
     }
     box.innerHTML = `<div><div class="task-title">Signed in</div>
@@ -5709,7 +5709,7 @@ Rules:
           const j = await api("/api/team/invite", {method: "POST", body: {name: E.name.value, email: E.email.value, role: E.role.value, payRate: !["manager", "technician"].includes(E.role.value) ? "" : E.pay.value,
             ...(sites.length > 1 && picked.length < sites.length ? {sites: picked} : {})}});
           web.team = j.users;
-          if(j.demo){ tm.invite = null; tm.msg = `Added ${E.name.value.trim() || "a teammate"}. In your own account you'd get a setup link to send them.`; f.reset(); loadPeople(); renderTeamTab(true); return; }
+          if(j.demo){ tm.invite = null; tm.msg = `Added ${E.name.value.trim() || "a teammate"}. This is only a demo.`; f.reset(); loadPeople(); renderTeamTab(true); return; }
           // someone who already has a BuildKeep sign-in gets the sign-in page instead of a setup link
           tm.invite = {label: /[?&]t=/.test(j.link) ? `Send this link to ${E.email.value.trim()}. It works once and lasts 7 days.`
             : `${E.email.value.trim()} already has a BuildKeep sign-in. Send them this link; they sign in with their usual password and pick this account under Account.`, link: j.link};

@@ -357,7 +357,7 @@ async function putDoc(req, res, me, coll, id){
   if(coll === "sites" && !prev){
     const n = Q.get("SELECT COUNT(*) AS n FROM docs WHERE company_id = ? AND coll = 'sites'", me.company_id).n;
     const max = Math.max(1, Number(me.max_sites) || 1);
-    if(n >= max) return U.fail(req, res, 403, "location_limit", D.isDemo(me.company_id) ? `The demo holds up to ${max} locations. Create a free account to add your own.` : `This account holds ${max === 1 ? "one location" : max + " locations"}.`);
+    if(n >= max) return U.fail(req, res, 403, "location_limit", D.isDemo(me.company_id) ? `The demo holds up to ${max} locations.` : `This account holds ${max === 1 ? "one location" : max + " locations"}.`);
   }
   const only = allowedSites(me);
   if(only){
@@ -386,7 +386,7 @@ async function putDoc(req, res, me, coll, id){
   const txt = JSON.stringify(data);
   if(txt.length > DOC_MAX) return U.fail(req, res, 413, "quota_exceeded", "That record is too large to save.");
   // a live demo is kept small: it's thrown away after a day
-  const demo = D.isDemo(me.company_id), full = demo ? "The demo is full. Create a free account to keep going." : STORAGE_FULL;
+  const demo = D.isDemo(me.company_id), full = demo ? "The demo is full." : STORAGE_FULL;
   if(!prev && Q.get("SELECT COUNT(*) AS n FROM docs WHERE company_id = ?", me.company_id).n >= (demo ? D.MAX_DOCS : COMPANY_MAX_DOCS)) return U.fail(req, res, 413, "quota_exceeded", full);
   // a save that doesn't grow the account always goes through, so people can trim records even when storage is full
   const newBytes = Buffer.byteLength(txt), oldBytes = prev ? Buffer.byteLength(prev.data) : 0;
@@ -506,7 +506,7 @@ function demoInvite(req, res, me, b){
   const pay = r0(role) ? null : cleanPay(b.payRate); if(pay === undefined) return U.fail(req, res, 400, "bad_request", "Enter pay between $0 and $500 an hour, or leave it empty.");
   const sites = inviteSites(me.company_id, b.sites, role); if(sites === undefined) return U.fail(req, res, 400, "bad_request", "One of those locations doesn't exist.");
   const out = Q.tx(() => {
-    if(Q.get("SELECT COUNT(*) AS n FROM memberships WHERE company_id = ?", me.company_id).n >= 10) return { status: 409, code: "team_full", message: "The demo holds up to 10 people. In your own account you can add up to 50." };
+    if(Q.get("SELECT COUNT(*) AS n FROM memberships WHERE company_id = ?", me.company_id).n >= 10) return { status: 409, code: "team_full", message: "The demo holds up to 10 people." };
     const id = A.newId(), at = A.now();
     Q.run("INSERT INTO users(id, company_id, email, name, created_at) VALUES (?, NULL, ?, ?, ?)", id, `team-${crypto.randomBytes(8).toString("hex")}@demo.invalid`, name, at);
     Q.run("INSERT INTO memberships(user_id, company_id, role, sites, pay_rate, created_at) VALUES (?, ?, ?, ?, ?, ?)", id, me.company_id, role, sites, pay, at);
@@ -549,7 +549,7 @@ async function teamSites(req, res, me){
 }
 async function teamLink(req, res, me){
   if(me.role !== "admin") return U.fail(req, res, 403, "forbidden", "Only the Administrator can do this.");
-  if(D.isDemo(me.company_id)) return U.fail(req, res, 403, "demo", "That works in your own account.");
+  if(D.isDemo(me.company_id)) return U.fail(req, res, 403, "demo", "That is off in the demo.");
   const b = await U.readJson(req, 10000);
   // a password reset covers every account the person belongs to: they have one password
   const u = memberOf(String(b.userId || ""), me.company_id);
@@ -603,30 +603,6 @@ function createCustomer(req, c){
   return { existing: !!(ex && ex.pw_hash), link: ex && ex.pw_hash ? signInUrl(req) : linkUrl(req, L.create("setup", uid)) };
 }
 
-// ---------- free signup: anyone can open an account ----------
-// Emails that already have a sign-in are refused, so nobody can get a link into someone else's account.
-const signupLimit = U.limiter(5, 60 * 60 * 1000);
-const FREE_NOTE = "Free signup";
-const FREE_MAX_SITES = 10, FREE_PER_DAY = 50;   // the daily cap keeps a flood of signups from filling the disk
-async function signup(req, res){
-  const b = await U.readJson(req, 2000);
-  const name = U.cleanText(b.company, 80), adminName = U.cleanText(b.name, 80), email = U.cleanEmail(b.email);
-  if(!name || !adminName) return U.fail(req, res, 400, "bad_request", "Enter your name and your business or building name.");
-  if(!U.validEmail(email)) return U.fail(req, res, 400, "bad_request", "Enter a valid email address.");
-  if(!signupLimit("ip:" + U.clientIp(req))) return U.fail(req, res, 429, "rate_limited", "Too many tries. Wait a while, then try again.");
-  if(Q.get("SELECT 1 AS x FROM users WHERE email = ?", email)) return U.fail(req, res, 409, "exists", "That email already has a BuildKeep account. Sign in instead.");
-  const dayAgo = new Date(Date.now() - 86400000).toISOString();
-  if(Q.get("SELECT COUNT(*) AS n FROM companies WHERE notes LIKE ? AND created_at >= ?", FREE_NOTE + "%", dayAgo).n >= FREE_PER_DAY) return U.fail(req, res, 503, "busy", "We've had a lot of signups today. Try again tomorrow.");
-  const id = A.newId();
-  const out = Q.tx(() => {
-    const made = createCustomer(req, { id, name, email, adminName, rate: 19, maxSites: FREE_MAX_SITES, trial: false, notes: FREE_NOTE + " " + A.now().slice(0, 10) });
-    Q.run("UPDATE companies SET ai_allowed = 0 WHERE id = ?", id);
-    return made;
-  });
-  console.log("[buildkeep] Free signup: " + name);
-  AL.send("New free account: " + name, adminName + " · " + email, { tags: ["tada"], click: publicUrl(req) + "/admin" });
-  return U.send(req, res, 200, { ok: true, link: out.link });
-}
 
 async function admin(req, res, me, url){
   const p = url.pathname, m = req.method;
@@ -786,7 +762,6 @@ async function api(req, res, url){
   if(p === "/api/link" && m === "GET") return linkInfo(req, res, url);
   if(p === "/api/link" && m === "POST") return linkUse(req, res);
   if(p === "/api/demo" && m === "POST") return startDemo(req, res, me);
-  if(p === "/api/signup" && m === "POST") return signup(req, res);
   if(!me) return U.fail(req, res, 401, "signed_out", "Sign in again.");
   if(p === "/api/me" && m === "GET") return meInfo(req, res, me);
   // printable log forms for a building type: for customers, not during a free trial (like the other downloads)
@@ -794,7 +769,7 @@ async function api(req, res, url){
   if(fm && m === "GET"){
     if(!me.company_id) return U.fail(req, res, 403, "forbidden");
     if(me.trial_until) return U.fail(req, res, 403, "trial", "Downloads are off during a trial.");
-    if(D.isDemo(me.company_id)) return U.fail(req, res, 403, "demo", "Downloads work in your own account.");
+    if(D.isDemo(me.company_id)) return U.fail(req, res, 403, "demo", "Downloads are off in the demo.");
     let buf; try{ buf = fs.readFileSync(path.join(FORMS, fm[1] + ".pdf")); }catch(e){ return U.fail(req, res, 404, "not_found"); }
     res.writeHead(200, U.securityHeaders(req, { "content-type": "application/pdf", "cache-control": "private, max-age=3600",
       "content-disposition": `attachment; filename="buildkeep-log-forms-${fm[1]}.pdf"` }));
@@ -830,7 +805,7 @@ async function api(req, res, url){
 }
 
 const PAGES = { "/manifest.webmanifest": "manifest.webmanifest", "/sw.js": "sw.js", "/icon-192.png": "icon-192.png", "/icon-512.png": "icon-512.png",
-  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/home": "landing.html", "/demo": "demo.html", "/signup": "signup.html", "/use": "use.html" };
+  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/home": "landing.html", "/demo": "demo.html", "/use": "use.html" };
 
 async function handle(req, res){
   try{
@@ -840,6 +815,7 @@ async function handle(req, res){
     if(p.startsWith("/api/")) return await api(req, res, url);
     if(req.method !== "GET" && req.method !== "HEAD") return U.fail(req, res, 405, "method_not_allowed");
     if(p === "/healthz") return U.send(req, res, 200, "ok");
+    if(p === "/signup") return redirect(req, res, "/use");   // there is no sign-up: the download replaces it
     if(PAGES[p]) return serveFile(req, res, PAGES[p]);
     // the one-file copy of the app, for people to run on their own computer
     if(p === "/download/buildkeep.html"){

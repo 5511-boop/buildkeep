@@ -45,7 +45,7 @@ const rulesOf = body => ((body.collections.team || []).find(x => x.id === "rules
     check("security headers are set", r.headers.get("x-content-type-options") === "nosniff" && r.headers.get("x-frame-options") === "DENY" && r.headers.get("referrer-policy") === "same-origin");
     r = await fetch(base + "/", { redirect: "manual" });
     const home = await r.text();
-    check("signed-out visitors get the home page with a sign-in link", r.status === 200 && /Building maintenance, on record/.test(home) && /href="\/login"/.test(home));
+    check("signed-out visitors get the home page", r.status === 200 && /Building maintenance, on record/.test(home));
     r = await fetch(base + "/home");
     check("the home page is also at /home, even when signed in", r.status === 200 && /© 2026 BuildKeep</.test(await r.text()));
     r = await fetch(base + "/", { redirect: "manual", headers: { "x-forwarded-proto": "https" } });
