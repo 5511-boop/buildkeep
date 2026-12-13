@@ -174,21 +174,21 @@
         </div>
         <div>
           <label>Floor Area (sq ft)</label>
-          <input type="number" id="sqft" value="1800" min="100" step="50" />
+          <input type="number" id="sqft" value="" min="100" step="50" />
         </div>
         <div>
           <label id="roomsLabel">Bedrooms</label>
-          <input type="number" id="rooms" value="3" min="1" max="1000" />
+          <input type="number" id="rooms" value="" min="1" max="1000" />
         </div>
         <div>
           <label>Avg Occupancy (%)</label>
-          <input type="number" id="occupancy" value="72" min="10" max="100" />
+          <input type="number" id="occupancy" value="" min="10" max="100" />
         </div>
       </div>
       <div class="grid-4" style="margin-top:14px">
         <div>
           <label>Year Built</label>
-          <input type="number" id="yearBuilt" value="1995" min="1900" max="2026" />
+          <input type="number" id="yearBuilt" value="" min="1900" max="2026" />
         </div>
         <div>
           <label>Climate Zone (US)</label>
@@ -221,16 +221,16 @@
       <div class="grid-4">
         <div>
           <label>Annual Electricity (kWh)</label>
-          <input type="number" id="annualKwh" value="12500" min="1" step="100" />
+          <input type="number" id="annualKwh" value="" min="1" step="100" />
         </div>
         <div>
           <label>Annual Electric Cost ($)</label>
-          <input type="number" id="annualCost" value="1750" min="0" step="10" />
+          <input type="number" id="annualCost" value="" min="0" step="10" />
         </div>
         <div>
           <label>Annual Gas Usage</label>
           <div style="display:flex;gap:6px">
-            <input type="number" id="annualGas" value="650" min="0" step="10" style="flex:1" />
+            <input type="number" id="annualGas" value="" min="0" step="10" style="flex:1" />
             <select id="gasUnit" style="width:105px">
               <option value="therms">Therms</option>
               <option value="dollars">$ USD</option>
@@ -314,7 +314,7 @@
 
   <script>
     let equipment = [];
-    let monthlyKwh = [980, 920, 890, 860, 940, 1280, 1520, 1490, 1140, 870, 910, 1020];
+    let monthlyKwh = [0,0,0,0,0,0,0,0,0,0,0,0];
     // The placeholder months above are only an example. They count in the analysis once the
     // user types a month, imports a CSV, or loads a sample.
     let monthlyEntered = false;
@@ -337,7 +337,6 @@
 
     document.getElementById('propType').addEventListener('change', updateLabels);
     updateLabels();
-    addCommon();
     renderMonthlyGrid();
 
     function updateLabels() {

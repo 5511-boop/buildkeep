@@ -26,10 +26,10 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.app{display:fle
  <button data-page="analytics"><span class="ico">▥</span>Spending &amp; analytics</button>
  <button data-page="map"><span class="ico">⌖</span>Building map</button>
  </nav></div>
- <div class="side-bottom"><small>ACTIVE FACILITY</small><div style="font-weight:800;margin:4px 0" id="sideFacility">Riverside Hotel</div><small id="sideNote">Isolated facility dataset · Local persistence</small></div>
+ <div class="side-bottom"><small>ACTIVE FACILITY</small><div style="font-weight:800;margin:4px 0" id="sideFacility">My Building</div><small id="sideNote">Isolated facility dataset · Local persistence</small></div>
 </aside>
 <main class="main">
- <header class="topbar"><div style="display:flex;gap:12px;align-items:center"><button class="btn ghost mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">FACILITY OPERATIONS</div><h1 id="pageTitle">Overview</h1></div></div><div class="top-actions"><select class="select" id="facilitySelect"><option value="Riverside Hotel">Riverside Hotel</option><option value="Northside Apartments">Northside Apartments</option><option value="West Warehouse">West Warehouse</option></select><button class="btn primary" id="quickAdd">＋ New work order</button></div></header>
+ <header class="topbar"><div style="display:flex;gap:12px;align-items:center"><button class="btn ghost mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">FACILITY OPERATIONS</div><h1 id="pageTitle">Overview</h1></div></div><div class="top-actions"><select class="select" id="facilitySelect"><option value="My Building">My Building</option></select><button class="btn primary" id="quickAdd">＋ New work order</button></div></header>
 
  <section class="content active" id="overview">
   <div class="welcome"><div><h2>Operations overview</h2><p>Live metrics computed from the active facility's work orders, PM schedule, and assets.</p></div><span class="muted" id="today"></span></div>
@@ -89,84 +89,7 @@ const plus=n=>{let d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
 const SEED_FACILITIES={
-  'Riverside Hotel':{
-    badge:'Riverside · Main building',
-    orders:[
-      {id:'WO-1048',title:'Guest room PTAC not cooling',area:'Room 204',asset:'HVAC-02',assigned:'Maintenance',due:plus(0),priority:'High',status:'Open',cost:180,notes:'Guest reported warm room.'},
-      {id:'WO-1047',title:'Repair leaking sink drain',area:'Room 118',asset:'PL-01',assigned:'Maintenance',due:plus(1),priority:'Medium',status:'In progress',cost:95,notes:''},
-      {id:'WO-1046',title:'Inspect pool chemical readings',area:'Pool',asset:'PL-02',assigned:'Facilities',due:plus(0),priority:'High',status:'Open',cost:60,notes:'Verify sanitizer and pH.'},
-      {id:'WO-1045',title:'Replace hallway light fixture',area:'West hall',asset:'EL-01',assigned:'Maintenance',due:plus(2),priority:'Low',status:'Open',cost:110,notes:''},
-      {id:'WO-1044',title:'Clear laundry room floor drain',area:'Laundry',asset:'AP-01',assigned:'Maintenance',due:plus(-15),priority:'Medium',status:'Completed',cost:145,notes:''},
-      {id:'WO-1043',title:'Investigate boiler short cycling',area:'Mechanical',asset:'HVAC-01',assigned:'HVAC vendor',due:plus(-35),priority:'High',status:'Completed',cost:640,notes:'Vendor replaced flame sensor.'}
-    ],
-    pms:[
-      {id:'PM-021',task:'Inspect PTAC filters and coils',asset:'HVAC-02',frequency:'Monthly',due:plus(-2),assigned:'Maintenance',status:'Overdue'},
-      {id:'PM-022',task:'Test emergency lighting',asset:'EL-01',frequency:'Monthly',due:plus(0),assigned:'Maintenance',status:'Scheduled'},
-      {id:'PM-023',task:'Inspect water heater and connections',asset:'PL-01',frequency:'Quarterly',due:plus(1),assigned:'Maintenance',status:'Scheduled'},
-      {id:'PM-024',task:'Check pool circulation equipment',asset:'PL-02',frequency:'Weekly',due:plus(-1),assigned:'Facilities',status:'Overdue'},
-      {id:'PM-025',task:'Clean laundry dryer exhaust area',asset:'AP-01',frequency:'Monthly',due:plus(-5),assigned:'Maintenance',status:'Completed'},
-      {id:'PM-026',task:'Inspect fire extinguisher tags',asset:'SF-01',frequency:'Monthly',due:plus(6),assigned:'Safety lead',status:'Scheduled'}
-    ],
-    assets:[
-      {id:'HVAC-01',name:'Boiler system',type:'HVAC',location:'Mechanical room',manufacturer:'Lochinvar',model:'Commercial boiler',last:plus(-35),condition:'Good',icon:'♨'},
-      {id:'HVAC-02',name:'Guest room PTAC fleet',type:'HVAC',location:'Guest rooms',manufacturer:'Amana',model:'PTAC series',last:plus(-45),condition:'Monitor',icon:'❄'},
-      {id:'PL-01',name:'Domestic water heater',type:'Plumbing',location:'Mechanical room',manufacturer:'Rheem',model:'Commercial tank',last:plus(-60),condition:'Good',icon:'♨'},
-      {id:'PL-02',name:'Pool circulation pump',type:'Plumbing',location:'Pool',manufacturer:'Pentair',model:'Commercial pump',last:plus(-90),condition:'Monitor',icon:'◉'},
-      {id:'EL-01',name:'Main electrical distribution',type:'Electrical',location:'Electrical room',manufacturer:'Square D',model:'400A Panel',last:plus(-120),condition:'Good',icon:'ϟ'},
-      {id:'SF-01',name:'Fire alarm panel',type:'Safety',location:'Front desk',manufacturer:'Notifier',model:'NFS2-640',last:plus(-30),condition:'Good',icon:'⌁'},
-      {id:'AP-01',name:'Commercial dryer',type:'Appliance',location:'Laundry',manufacturer:'Speed Queen',model:'ST075',last:plus(-15),condition:'Good',icon:'◌'}
-    ],
-    floors:{
-      'Ground floor':[['Front desk','Front desk','▣'],['Lobby','Lobby','⌂'],['Pool','Pool area','◉'],['Laundry','Laundry','▤'],['Kitchen','Kitchen','♨'],['Guest rooms','Rooms 101–110','▦'],['Mechanical','Plant room','ϟ']],
-      'Second floor':[['Guest rooms','Rooms 201–210','▦'],['East hall','East corridor','↔'],['West hall','West corridor','↔'],['Housekeeping','Linen closet','▤'],['Guest baths','Common plumbing','♨'],['Electrical','Panel closet','ϟ'],['Stairwell','North stair','↗']],
-      'Mechanical':[['Boiler','Boiler room','♨'],['Water','Water heater','◉'],['Electrical','Distribution','ϟ'],['Pool plant','Pool equipment','◉'],['HVAC','Air handling','❄'],['Laundry plant','Dryer exhaust','▤'],['Roof access','Roof drains','⌂']]
-    },
-    audit:[]
-  },
-  'Northside Apartments':{
-    badge:'Northside · Residential complex',
-    orders:[
-      {id:'WO-2011',title:'Unit 3B heat pump noisy compressor',area:'Building A',asset:'NS-HVAC-01',assigned:'HVAC Tech',due:plus(0),priority:'High',status:'Open',cost:320,notes:'Tenant reported rattling.'},
-      {id:'WO-2010',title:'Replace courtyard gate keypad',area:'Courtyard',asset:'NS-SF-01',assigned:'Security Vendor',due:plus(2),priority:'Medium',status:'In progress',cost:240,notes:'Keypad backlight failed.'},
-      {id:'WO-2009',title:'Clear main stack cleanout',area:'Basement',asset:'NS-PL-01',assigned:'Plumbing Co.',due:plus(-10),priority:'High',status:'Completed',cost:410,notes:'Cleared root intrusion.'}
-    ],
-    pms:[
-      {id:'PM-201',task:'Inspect common hallway smoke detectors',asset:'NS-SF-01',frequency:'Monthly',due:plus(-1),assigned:'Maintenance',status:'Overdue'},
-      {id:'PM-202',task:'Flush central booster pump strainers',asset:'NS-PL-01',frequency:'Quarterly',due:plus(5),assigned:'Maintenance',status:'Scheduled'}
-    ],
-    assets:[
-      {id:'NS-HVAC-01',name:'Central heat pump bank',type:'HVAC',location:'Building A',manufacturer:'Carrier',model:'38APD',last:plus(-25),condition:'Monitor',icon:'❄'},
-      {id:'NS-PL-01',name:'Domestic booster pump',type:'Plumbing',location:'Basement',manufacturer:'Grundfos',model:'CR-15',last:plus(-10),condition:'Good',icon:'◉'},
-      {id:'NS-SF-01',name:'Access control & intercom',type:'Safety',location:'Courtyard',manufacturer:'DoorKing',model:'1835',last:plus(-40),condition:'Good',icon:'⌁'}
-    ],
-    floors:{
-      'Site & Ground':[['Leasing office','Main entrance','▣'],['Courtyard','Gate & access','⌁'],['Building A','Units 101–108','▦'],['Building B','Units 109–116','▦'],['Laundry','Shared laundry','▤'],['Mailroom','Parcel lockers','⌂'],['Basement','Pump & mechanical','◉']],
-      'Upper Floors':[['Bldg A Upper','Units 201–308','▦'],['Bldg B Upper','Units 209–316','▦'],['Roof HVAC','Condenser deck','❄'],['East Stair','Fire exit','↗'],['West Stair','Fire exit','↗'],['Riser Closet','Main plumbing','♨'],['Utility Room','Sub-panels','ϟ']]
-    },
-    audit:[]
-  },
-  'West Warehouse':{
-    badge:'West · Logistics hub',
-    orders:[
-      {id:'WO-3004',title:'Dock 3 hydraulic leveler slow',area:'Loading Bay',asset:'WW-MH-01',assigned:'Fleet Maint.',due:plus(0),priority:'High',status:'Open',cost:480,notes:'Check hydraulic fluid & seals.'},
-      {id:'WO-3003',title:'Replace high-bay LED ballast',area:'Storage Zone B',asset:'WW-EL-01',assigned:'Electrician',due:plus(1),priority:'Low',status:'In progress',cost:150,notes:''},
-      {id:'WO-3002',title:'Forklift charger breaker trip',area:'Charging Station',asset:'WW-MH-02',assigned:'Electrician',due:plus(-20),priority:'High',status:'Completed',cost:290,notes:'Replaced 60A breaker.'}
-    ],
-    pms:[
-      {id:'PM-301',task:'Inspect dock lock & leveler hydraulics',asset:'WW-MH-01',frequency:'Monthly',due:plus(2),assigned:'Fleet Maint.',status:'Scheduled'},
-      {id:'PM-302',task:'Test warehouse sprinkler pressure',asset:'WW-SF-01',frequency:'Quarterly',due:plus(-3),assigned:'Fire Safety',status:'Overdue'}
-    ],
-    assets:[
-      {id:'WW-MH-01',name:'Dock 1–4 hydraulic levelers',type:'Material Handling',location:'Loading Bay',manufacturer:'Rite-Hite',model:'RHH-4000',last:plus(-20),condition:'Monitor',icon:'▤'},
-      {id:'WW-MH-02',name:'48V Forklift charging array',type:'Electrical',location:'Charging Station',manufacturer:'EnerSys',model:'iQ-48',last:plus(-20),condition:'Good',icon:'ϟ'},
-      {id:'WW-EL-01',name:'High-bay lighting & switchgear',type:'Electrical',location:'Storage Zone B',manufacturer:'Eaton',model:'PRL4',last:plus(-60),condition:'Good',icon:'ϟ'},
-      {id:'WW-SF-01',name:'Wet-pipe sprinkler riser',type:'Safety',location:'Sprinkler Room',manufacturer:'Victaulic',model:'Series 768',last:plus(-90),condition:'Good',icon:'⌁'}
-    ],
-    floors:{
-      'Warehouse Floor':[['Shipping Office','Dispatch desk','▣'],['Loading Bay','Docks 1–4','▤'],['Storage Zone A','Pallet racks A','▦'],['Storage Zone B','Pallet racks B','▦'],['Charging Station','Forklift bay','ϟ'],['Cold Storage','Chiller zone','❄'],['Sprinkler Room','Fire riser','⌁']]
-    },
-    audit:[]
-  }
+  'My Building':{badge:'My Building',orders:[],pms:[],assets:[],floors:{'Ground floor':[]},audit:[]}
 };
 
 function deepClone(x){return JSON.parse(JSON.stringify(x))}
@@ -190,15 +113,15 @@ function loadStore(){
     let legOrders=JSON.parse(localStorage.getItem('fc_orders')||'null');
     let legPms=JSON.parse(localStorage.getItem('fc_pms')||'null');
     let legAssets=JSON.parse(localStorage.getItem('fc_assets')||'null');
-    let store={active:'Riverside Hotel',facilities:deepClone(SEED_FACILITIES)};
+    let store={active:'My Building',facilities:deepClone(SEED_FACILITIES)};
     if(Array.isArray(legOrders)&&Array.isArray(legPms)&&Array.isArray(legAssets)){
-      store.facilities['Riverside Hotel'].orders=legOrders;
-      store.facilities['Riverside Hotel'].pms=legPms;
-      store.facilities['Riverside Hotel'].assets=legAssets;
+      store.facilities['My Building'].orders=legOrders;
+      store.facilities['My Building'].pms=legPms;
+      store.facilities['My Building'].assets=legAssets;
     }
     return store;
   }catch(e){
-    return {active:'Riverside Hotel',facilities:deepClone(SEED_FACILITIES)};
+    return {active:'My Building',facilities:deepClone(SEED_FACILITIES)};
   }
 }
 
@@ -206,7 +129,7 @@ let store=loadStore();
 Object.values(store.facilities||{}).forEach(f=>(f.pms||[]).forEach(p=>{if(p.status==='Overdue')p.status='Scheduled'}));
 let selectedArea='';
 let activeFloor='';
-function curFac(){return store.facilities[store.active]||store.facilities['Riverside Hotel']}
+function curFac(){return store.facilities[store.active]||store.facilities['My Building']}
 // PM status comes from the due date: past due and not done means Overdue.
 function pmStatus(p){if(p.status==='Completed')return 'Completed';return p.due&&p.due<iso(new Date())?'Overdue':'Scheduled'}
 const PM_STEP={Weekly:[0,7],Monthly:[1,0],Quarterly:[3,0],Semiannual:[6,0],Annual:[12,0]};

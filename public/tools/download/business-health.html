@@ -32,6 +32,7 @@
     .status-warn { background: linear-gradient(135deg, #d97706, #f59e0b); }
     .status-crit { background: linear-gradient(135deg, #dc2626, #ef4444); }
   </style>
+<style>[onclick="resetSampleData()"]{display:none!important}</style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
 <div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
@@ -320,27 +321,7 @@
 
   <script>
     const STORAGE_KEY = 'bhm_data_v2';
-    const DEFAULT_DATA = {
-      company: "NovaTech Solutions",
-      cash: 485000,
-      months: [
-        { label: "Jul", revenue: 142000, expenses: 128000 },
-        { label: "Aug", revenue: 151000, expenses: 131000 },
-        { label: "Sep", revenue: 138000, expenses: 145000 },
-        { label: "Oct", revenue: 167000, expenses: 134000 },
-        { label: "Nov", revenue: 178000, expenses: 139000 },
-        { label: "Dec", revenue: 185000, expenses: 142000 }
-      ],
-      customers: [
-        { name: "Apex Logistics", revenue: 312000 },
-        { name: "BrightForge Inc", revenue: 198000 },
-        { name: "CloudPeak Systems", revenue: 145000 },
-        { name: "DeltaWave Media", revenue: 98000 },
-        { name: "Others (12)", revenue: 267000 }
-      ],
-      fixedCosts: 92000,
-      varPct: 28
-    };
+    const DEFAULT_DATA = {company: "My Business", cash: 0, months: [{label: "Jan", revenue: 0, expenses: 0}], customers: [], fixedCosts: 0, varPct: 0};
 
     function loadSavedData() {
       try {

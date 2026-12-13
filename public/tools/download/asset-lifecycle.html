@@ -24,6 +24,7 @@
     input[type="range"] { accent-color: #4f46e5; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
+<style>#btnResetFleet{display:none!important}</style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
 <div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
@@ -486,118 +487,7 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg shadow-lg"></div>
 
   <script>
-    const DEFAULT_ASSETS = [
-      {
-        id: 'eq-1',
-        tag: 'CNC-204',
-        name: 'Haas VF-3 CNC Vertical Mill',
-        category: 'Manufacturing',
-        purchasePrice: 92000,
-        salvageValue: 18500,
-        currentAge: 8,
-        usefulLife: 10,
-        depMethod: 'ddb',
-        annualMaint: 12400,
-        maintGrowth: 16,
-        downtimeCost: 7500,
-        repairCost: 14500,
-        repairExt: 4,
-        repairRed: 45,
-        replacePrice: 108000,
-        replaceLife: 10,
-        replaceMaint: 3200,
-        efficiencyGain: 4800,
-        discountRate: 8
-      },
-      {
-        id: 'eq-2',
-        tag: 'HVAC-07',
-        name: 'Trane 25-Ton Rooftop Chiller',
-        category: 'HVAC & Facilities',
-        purchasePrice: 64000,
-        salvageValue: 6500,
-        currentAge: 11,
-        usefulLife: 14,
-        depMethod: 'straight',
-        annualMaint: 6200,
-        maintGrowth: 12,
-        downtimeCost: 3400,
-        repairCost: 6500,
-        repairExt: 5,
-        repairRed: 55,
-        replacePrice: 82000,
-        replaceLife: 15,
-        replaceMaint: 2100,
-        efficiencyGain: 3200,
-        discountRate: 8
-      },
-      {
-        id: 'eq-3',
-        tag: 'FLT-112',
-        name: 'Ford E-Transit Delivery Van #4',
-        category: 'Fleet Vehicles',
-        purchasePrice: 54000,
-        salvageValue: 26000,
-        currentAge: 2,
-        usefulLife: 7,
-        depMethod: 'ddb',
-        annualMaint: 1600,
-        maintGrowth: 8,
-        downtimeCost: 800,
-        repairCost: 2200,
-        repairExt: 2,
-        repairRed: 20,
-        replacePrice: 56500,
-        replaceLife: 7,
-        replaceMaint: 1200,
-        efficiencyGain: 600,
-        discountRate: 8
-      },
-      {
-        id: 'eq-4',
-        tag: 'MAT-019',
-        name: 'Toyota 8FGCU25 Forklift',
-        category: 'Material Handling',
-        purchasePrice: 34000,
-        salvageValue: 4500,
-        currentAge: 9,
-        usefulLife: 9,
-        depMethod: 'straight',
-        annualMaint: 6800,
-        maintGrowth: 18,
-        downtimeCost: 4200,
-        repairCost: 9200,
-        repairExt: 3,
-        repairRed: 30,
-        replacePrice: 38500,
-        replaceLife: 9,
-        replaceMaint: 1600,
-        efficiencyGain: 2400,
-        discountRate: 8
-      },
-      {
-        id: 'eq-5',
-        tag: 'SRV-041',
-        name: 'Dell PowerEdge R750 Cluster',
-        category: 'IT & Servers',
-        purchasePrice: 42000,
-        salvageValue: 7500,
-        currentAge: 4,
-        usefulLife: 6,
-        depMethod: 'ddb',
-        annualMaint: 2800,
-        maintGrowth: 10,
-        downtimeCost: 1500,
-        repairCost: 3500,
-        repairExt: 2,
-        repairRed: 35,
-        replacePrice: 46000,
-        replaceLife: 6,
-        replaceMaint: 1800,
-        efficiencyGain: 2200,
-        discountRate: 8
-      }
-    ];
+    const DEFAULT_ASSETS = [];   // the downloaded copy starts empty
 
     const STORAGE_KEY = 'asset_lifecycle_predictor_v1';
     let state = {
@@ -706,7 +596,7 @@
         }
       } catch (e) {}
       state.assets = JSON.parse(JSON.stringify(DEFAULT_ASSETS)).map(ensureAssetDefaults);
-      state.selectedId = state.assets[0].id;
+      state.selectedId = null;
     }
 
     function saveState() {

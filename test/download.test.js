@@ -32,6 +32,12 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? "PAS
     }
     check("each opens with only hosted scripts and its own strict policy, and downloads", ok);
     check("nothing outside the vendor folder is served through it", (await fetch(base + "/vendor/..%2Fapp.html")).status === 404 && (await fetch(base + "/tools/..%2Fapp")).status === 404);
+    let filled = [];
+    for(const [s, sample] of [["asset-lifecycle", "Haas VF-3"], ["business-health", "NovaTech"], ["facility-command", "Riverside Hotel"], ["stockwise", "Guest room soap"]]){
+      const demo = await (await fetch(base + "/tools/" + s)).text(), dl = await (await fetch(base + "/tools/download/" + s + ".html")).text();
+      if(!demo.includes(sample) || dl.includes(sample)) filled.push(s);
+    }
+    check("demos have sample data and downloads start empty", !filled.length, filled);
   }catch(e){ console.error("CRASH", e); results.push(false); }
   finally{ await h.stop(); }
   const ok = results.filter(Boolean).length;

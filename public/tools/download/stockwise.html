@@ -101,16 +101,7 @@
 
 <script>
 function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
-const seedItems=[
-{id:1,name:"Guest room soap",sku:"HK-001",category:"Housekeeping",vendor:"Metro Hospitality Supply",qty:84,use:5.2,cost:0.42,reorder:45,lead:4,target:30,previousCost:0.38,seasonality:115,reliability:96,stockouts:0},
-{id:2,name:"Bath towels",sku:"HK-014",category:"Linen",vendor:"Linen & Co.",qty:62,use:1.1,cost:7.8,reorder:30,lead:12,target:30,previousCost:7.8,seasonality:100,reliability:88,stockouts:1},
-{id:3,name:"Laundry detergent",sku:"LN-003",category:"Laundry",vendor:"CleanSource",qty:18,use:1.4,cost:24.5,reorder:14,lead:6,target:30,previousCost:21.9,seasonality:110,reliability:92,stockouts:2},
-{id:4,name:"LED A19 bulbs",sku:"MT-021",category:"Maintenance",vendor:"Metro Hospitality Supply",qty:39,use:.35,cost:2.15,reorder:15,lead:5,target:30,previousCost:2.15,seasonality:100,reliability:97,stockouts:0},
-{id:5,name:"Toilet paper cases",sku:"HK-008",category:"Housekeeping",vendor:"PaperPro",qty:27,use:2.3,cost:31.2,reorder:25,lead:3,target:30,previousCost:29.5,seasonality:120,reliability:90,stockouts:1},
-{id:6,name:"Pool test strips",sku:"PL-004",category:"Pool",vendor:"AquaCheck",qty:9,use:.22,cost:12.6,reorder:8,lead:8,target:30,previousCost:12.6,seasonality:140,reliability:85,stockouts:1},
-{id:7,name:"HVAC air filters",sku:"MT-011",category:"Maintenance",vendor:"AirCare Parts",qty:48,use:1.6,cost:4.7,reorder:20,lead:7,target:30,previousCost:4.7,seasonality:100,reliability:95,stockouts:0},
-{id:8,name:"Trash liners",sku:"HK-019",category:"Housekeeping",vendor:"PaperPro",qty:110,use:3.1,cost:18.4,reorder:40,lead:4,target:30,previousCost:17.9,seasonality:105,reliability:94,stockouts:0}
-];
+const seedItems=[];
 function load(k,f){try{let v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:f}catch{return f}}
 let items=load("stockwise_items",seedItems).map(i=>({seasonality:100,reliability:95,stockouts:0,...i}));
 let prices=load("stockwise_prices",[]);

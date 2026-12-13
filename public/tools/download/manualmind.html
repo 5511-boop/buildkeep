@@ -39,6 +39,7 @@
       background: #94a3b8;
     }
   </style>
+<style>div:has(> .suggestion-chip){display:none!important}</style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
 <div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
@@ -365,134 +366,7 @@
 
     const STORAGE_KEY = 'manualmind_library_v1';
 
-    const SAMPLE_DOCS = [
-      {
-        id: 'doc-bosch-800',
-        title: 'Bosch 800 Series Dishwasher — Owner & Service Manual',
-        category: 'Manual',
-        fileType: 'PDF (Indexed)',
-        addedAt: '2026-11-14',
-        pages: [
-          {
-            pageNumber: 1,
-            heading: 'Safety & Model Identification',
-            content: 'Bosch 800 Series Dishwasher (Models SHP878ZD5N, SHXM78Z55N). Read all safety instructions before operating or servicing. Disconnect electrical power at the circuit breaker before removing the lower kickplate or accessing the base pan. Grounding instructions: This appliance must be connected to a grounded metal, permanent wiring system (120V AC, 60 Hz, 12A dedicated circuit).'
-          },
-          {
-            pageNumber: 2,
-            heading: 'Control Panel & Cycle Overview',
-            content: 'Available wash cycles: Heavy (160°F sanitize option), Auto (sensor-controlled 130°F-150°F), Normal (eco wash), Speed60 (1-hour wash & dry), and Rinse. CrystalDry technology uses natural zeolite minerals in a sealed compartment to absorb moisture and release heat up to 176°F for dry plastics. Press and hold Start for 3 seconds to cancel an active cycle and initiate a 1-minute drain.'
-          },
-          {
-            pageNumber: 3,
-            heading: 'Error Codes: E01 – E09 (Heating & Power)',
-            content: 'E01 / E02 / E03 / E04 / E05: Power module relay or control board failure. Turn off breaker for 5 minutes to reset; if persistent, replace the main control module.\nE09: Heating circuit failure. The circulation pump heating element resistance should measure 10–15 ohms at room temperature. If open circuit, replace the heat pump assembly.'
-          },
-          {
-            pageNumber: 4,
-            heading: 'Error Codes: E14 – E18 (Water Inlet & Leak Protection)',
-            content: 'E14: Flow meter / reed switch fault — water inlet valve is open but no pulse is detected. Check house water supply valve and inlet screen.\nE15: Water detected in the base pan (AquaStop flood protection activated). The styrofoam float switch in the bottom sump tray has tripped, shutting off the inlet valve and running the drain pump continuously. Tip: Do not tilt the unit forward onto electronics; unplug power, remove lower toe-kick panel, dry the base pan completely with towels, and inspect door seal, sump gasket, and drain hose for leaks.\nE18: Low water supply pressure (< 15 PSI) or kinked supply line.'
-          },
-          {
-            pageNumber: 5,
-            heading: 'Error Codes: E22 – E25 (Drainage & Filters)',
-            content: 'E22: Residual water in sump due to clogged fine micro-filter. Twist the cylindrical filter assembly counter-clockwise, rinse under warm water, and reseat until arrows align.\nE24: Drain blockage or kinked drain hose. Check the garbage disposal knockout plug (must be removed on new installs), inspect the air gap, and verify the drain pump cover inside the sump snaps firmly into place (a loose pump cover causes E24).\nE25: Drain pump impeller jammed by glass or debris. Remove sump filter and snap off the white pump cover to clear the impeller.'
-          },
-          {
-            pageNumber: 6,
-            heading: 'Routine Maintenance & Filter Cleaning',
-            content: 'Clean the triple-stage filter system (coarse, fine, and micro-filter) every 2–4 weeks. Inspect spray arm nozzles for hard water scale and clear with a toothpick. Run a monthly cleaning cycle with a dishwasher cleaner tablet on Heavy cycle with no detergent or dishes.'
-          }
-        ]
-      },
-      {
-        id: 'doc-carrier-warranty',
-        title: 'Carrier Infinity 24VNA6 Heat Pump — Limited Warranty Certificate',
-        category: 'Warranty',
-        fileType: 'PDF (Indexed)',
-        addedAt: '2026-10-02',
-        pages: [
-          {
-            pageNumber: 1,
-            heading: 'Covered Equipment & Registration Requirement',
-            content: 'Carrier Corporation warrants the Infinity Series Variable-Speed Heat Pump (Model 24VNA6) against defects in materials and workmanship under normal residential use. Timely registration within 90 days of installation extends standard coverage from 5 years to 10 years for the original owner.'
-          },
-          {
-            pageNumber: 2,
-            heading: 'Duration of Coverage (Compressor & Parts)',
-            content: 'Registered Original Owner: 10-year limited warranty on all functional parts AND 10-year limited warranty on the inverter compressor from the date of original installation.\nUnregistered or Subsequent Owner: 5-year limited parts warranty and 5-year compressor warranty. Coastal installations within 1 mile of saltwater require factory SeaCoast protection to maintain coil coverage.'
-          },
-          {
-            pageNumber: 3,
-            heading: 'Exclusions & Labor Terms',
-            content: 'This limited warranty covers replacement parts only and does NOT cover labor, refrigerant recharge costs, diagnostic fees, or shipping charges. Damage caused by improper installation, lack of annual preventive maintenance, power surges without a surge protector, or non-Carrier approved refrigerants is excluded.'
-          },
-          {
-            pageNumber: 4,
-            heading: 'How to File a Warranty Claim',
-            content: 'Contact an authorized Carrier dealer with your model number, serial number, and proof of installation date. The dealer will diagnose the failed component, submit the RMA claim through Carrier Warranty Portal, and exchange the defective part. Keep annual maintenance invoices on file.'
-          }
-        ]
-      },
-      {
-        id: 'doc-fluke-87v',
-        title: 'Fluke 87V Industrial Multimeter — Technical Reference',
-        category: 'Technical',
-        fileType: 'PDF (Indexed)',
-        addedAt: '2026-09-19',
-        pages: [
-          {
-            pageNumber: 1,
-            heading: 'Safety Ratings & Specifications',
-            content: 'Fluke 87V True-RMS Industrial Multimeter. Safety compliance: IEC 61010-1 CAT III 1000 V, CAT IV 600 V, Pollution Degree 2. DC Voltage accuracy: ±(0.05% + 1). AC Bandwidth: 20 kHz. Operating temperature: -20°C to +55°C.'
-          },
-          {
-            pageNumber: 2,
-            heading: 'Low-Pass Filter & Variable Frequency Drives (VFDs)',
-            content: 'Press the yellow Function button while in AC Volts mode to activate the 800 Hz low-pass filter. This blocks high-frequency carrier noise from variable frequency motor drives (VFDs) so you can measure accurate fundamental voltage and frequency on motor terminals.'
-          },
-          {
-            pageNumber: 3,
-            heading: 'Display Alerts: LEAd, bAtt, OL, and Err',
-            content: 'LEAd alert: Appears briefly when the rotary switch is moved to or from an mA/µA/A position, reminding you to verify test lead placement in the correct current jack.\nOL: Input exceeds selected range or open circuit in Ohms/Diode mode.\nbAtt: 9V battery is low; replace immediately to maintain accuracy.\nErr / CAL Err: Internal calibration checksum error; requires factory recalibration.'
-          },
-          {
-            pageNumber: 4,
-            heading: 'Fuse Specifications & Replacement',
-            content: 'Never substitute fuses with lower voltage or interrupting ratings. Required high-energy fuses:\n1) mA/µA input: 440 mA, 1000 V fast-blow fuse (Fluke PN 943121), 10 kA interrupt rating.\n2) 10A input: 11 A, 1000 V fast-blow fuse (Fluke PN 803293), 20 kA interrupt rating.\nTo test fuses without opening the case: set meter to Ohms, insert red probe into V/Ω jack and touch the tip into the mA/µA jack (should read < 10 Ω) or 10A jack (should read < 0.5 Ω).'
-          }
-        ]
-      },
-      {
-        id: 'doc-loto-sop',
-        title: 'SOP-402: Facility Lockout/Tagout (LOTO) & Zero-Energy Verification',
-        category: 'Procedure',
-        fileType: 'Markdown SOP',
-        addedAt: '2026-12-01',
-        pages: [
-          {
-            pageNumber: 1,
-            heading: 'Purpose & Scope',
-            content: 'SOP-402 establishes mandatory energy control procedures before servicing, cleaning, or repairing any energized equipment (electrical, pneumatic, hydraulic, thermal, or gravitational). Applies to all maintenance technicians, contractors, and operators.'
-          },
-          {
-            pageNumber: 2,
-            heading: '6-Step Lockout/Tagout Sequence',
-            content: 'Step 1: Prepare for shutdown — review equipment energy sources and notify affected operators.\nStep 2: Shut down equipment using normal stopping controls.\nStep 3: Isolate all energy sources (open disconnects, close isolation valves).\nStep 4: Apply personal padlock and danger tag to each isolating device. Color codes: Red = Electrical, Blue = Mechanical/Pneumatic, Yellow = Contractor.\nStep 5: Release stored energy (bleed air lines, ground capacitors, block elevated loads).\nStep 6: Verify ZERO ENERGY STATE — test with a calibrated multimeter (Live-Dead-Live test) and attempt normal start control, then return control to OFF.'
-          },
-          {
-            pageNumber: 3,
-            heading: 'Group Lockout & Shift Handover',
-            content: 'When multiple technicians work on the same machine, place isolation keys inside a group lockbox and each technician must apply their own personal lock to the lockbox hasp. During shift handover, incoming technician applies their lock BEFORE the outgoing technician removes theirs.'
-          },
-          {
-            pageNumber: 4,
-            heading: 'Re-Energization Checklist',
-            content: '1) Inspect work area to ensure all tools are removed and machine guards are reinstalled.\n2) Verify all personnel are clear of hazard zones.\n3) Remove personal locks and tags (only the person who applied a lock may remove it).\n4) Restore energy sources and verify normal operation.'
-          }
-        ]
-      }
-    ];
+    const SAMPLE_DOCS = [];   // the downloaded copy starts empty
 
     const STOP_WORDS = new Set([
       'a','an','the','is','are','was','were','be','been','being','have','has','had',
@@ -1529,7 +1403,7 @@
     loadDocs().then(() => {
       renderSidebar();
       // Run an initial helpful query so the workspace opens rich and demonstrates page citations immediately
-      runQuery('What does error code E15 mean?');
+      
     });
   </script>
 </body>
