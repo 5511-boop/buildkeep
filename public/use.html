@@ -52,20 +52,37 @@ footer a{color:#5C7075}
 <main class="wrap">
 <section style="border-top:0;padding-top:28px">
   <h1>Use it with your AI account</h1>
-  <p class="lead">BuildKeep also comes as one file that runs on your own computer. It works with Claude, ChatGPT, Gemini or another AI chat by copy and paste. No sign-up.</p>
+  <p class="lead">BuildKeep comes as one file. Share it with the AI you already use, or open it yourself in a web browser. No sign-up.</p>
   <div class="buttons"><a class="btn primary" href="/download/buildkeep.html" download>Download buildkeep.html</a></div>
 </section>
 <section>
   <h2>Directions</h2>
   <ol>
-    <li><b>Download the file</b> and move it somewhere you'll find it, such as your Documents folder. Keep it there.</li>
-    <li><b>Open it in Chrome, Edge or Safari</b> on a computer. Double-clicking it usually does this.</li>
-    <li><b>Add your building</b>, then your equipment.</li>
-    <li><b>When BuildKeep needs AI</b>, it shows a request. Copy it into your AI chat, attach any photos it asks for, then paste the answer back into BuildKeep.</li>
-    <li><b>Download a backup</b> now and then from Settings. Your records are saved only in that browser on that computer.</li>
+    <li><b>Download the file</b> with the button above.</li>
+    <li><b>Open the AI account you want to use</b>, such as Claude, ChatGPT or Gemini, and start a new chat.</li>
+    <li><b>Attach buildkeep.html</b> to your message.</li>
+    <li><b>Paste this message</b> with it and send:
+      <p id="prompt" style="background:#fff;border:1px solid #D3DCD8;border-radius:10px;padding:14px 16px;margin-top:10px">This is BuildKeep, a building maintenance app in one HTML file. Run it for me as an app exactly as it is, without rewriting or shortening it. If you make it a Claude artifact, give it the db, sample (with images) and downloads capabilities. If you can't run it, tell me, and help me open it in my web browser instead.</p>
+      <button type="button" class="btn" id="copy" style="margin-top:10px;background:none;cursor:pointer;font:inherit;font-weight:600">Copy message</button></li>
+    <li><b>Open the app it gives you</b>, add your building, then your equipment.</li>
   </ol>
-  <p class="muted" style="margin-top:22px">Use a computer for this: most phones can't run a downloaded page. On a phone, you can still <a href="/demo">try the demo</a>. What you paste into an AI chat goes to that company, under its terms.</p>
 </section>
+<section>
+  <h2>If your AI can't run it</h2>
+  <p style="margin-top:14px">The file is large, and not every AI can run it. You can run it yourself instead:</p>
+  <ol>
+    <li><b>Open the file in Chrome, Edge or Safari</b> on a computer.</li>
+    <li><b>When BuildKeep needs AI</b>, it shows a request. Copy it into your AI chat, attach any photos it asks for, then paste the answer back.</li>
+    <li><b>Download a backup</b> now and then from Settings. Your records are saved only in that browser.</li>
+  </ol>
+  <p class="muted" style="margin-top:22px">What you share with an AI goes to that company, under its terms. No computer? <a href="/demo">Try the demo</a>.</p>
+</section>
+<script>
+document.getElementById("copy").addEventListener("click", function(){
+  var b = this;
+  navigator.clipboard.writeText(document.getElementById("prompt").textContent).then(function(){ b.textContent = "Copied"; }, function(){ b.textContent = "Select the text and copy it"; });
+});
+</script>
 </main>
 <footer>
   <div class="wrap">
