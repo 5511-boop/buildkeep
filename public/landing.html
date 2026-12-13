@@ -4,90 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BuildKeep: building maintenance, on record</title>
-<meta name="description" content="A free, open-source preventive maintenance tracker for any building or home.">
-<meta property="og:title" content="BuildKeep">
-<meta property="og:description" content="A free, open-source preventive maintenance tracker for any building or home.">
+<meta name="description" content="Free, open-source maintenance software for any building or home. Use it with your own AI, or without one.">
+<meta property="og:title" content="BuildKeep: building maintenance, on record">
+<meta property="og:description" content="Free, open-source maintenance software for any building or home. Use it with your own AI, or without one.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#16323A">
+<meta name="theme-color" content="#0C1A20">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#F3F5F2;color:#16323A;font-family:'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif;font-size:17px;line-height:1.6}
-a{color:#16323A}
-:focus-visible{outline:3px solid #F0A500;outline-offset:3px;border-radius:4px}
-h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;margin:0;line-height:1}
-h1{font-size:clamp(40px,6vw,76px)} h2{font-size:clamp(30px,3.6vw,42px)} h3{font-size:25px}
-p{margin:0}
-.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding-top:18px;padding-bottom:18px}
-.brand{font:800 28px 'Barlow Condensed',sans-serif;text-decoration:none}
-nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600}
-nav a{text-decoration:none;padding:8px 0}
-section{padding:56px 0;border-top:1px solid #D3DCD8}
-.lead{font-size:20px;color:#4E6267;max-width:36em;margin-top:18px}
-.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.btn{display:inline-flex;align-items:center;min-height:50px;padding:12px 24px;border-radius:8px;border:1.5px solid #16323A;font-weight:600;text-decoration:none}
-.btn.primary{background:#F0A500;border-color:#F0A500}
-.shots{display:flex;gap:20px;align-items:flex-end;margin-top:40px}
-.shots img{display:block;height:auto;border-radius:14px;border:1px solid #D3DCD8;background:#fff}
-.desk{flex:1;min-width:0;width:100%} .phone{width:200px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
-.card{background:#fff;border:1px solid #D3DCD8;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:8px;color:#2E4247}
-.card h3{color:#16323A} .card a{font-weight:600}
-ol{padding-left:22px} li{margin-top:12px}
-.muted{color:#5C7075;font-size:14px}
-footer{border-top:1px solid #D3DCD8;padding:26px 0 40px;font-size:14px;color:#5C7075}
-footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
-footer a{color:#5C7075}
-@media (max-width:800px){.grid{grid-template-columns:1fr}.desk{display:none !important}.shots{justify-content:center}.phone{width:min(280px,80%)}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<header class="wrap">
-  <a class="brand" href="/home">BUILDKEEP</a>
-  <nav aria-label="Main"><a href="/demo">Live demo</a><a href="/use">Use your AI</a></nav>
-</header>
-<main class="wrap">
-<section style="border-top:0;padding-top:28px">
-  <h1>Building maintenance, on record.</h1>
-  <p class="lead">A free, open-source preventive maintenance tracker for any building or home. Add your equipment, get a short list each day, and keep a dated record of what was done.</p>
-  <div class="buttons">
-    <a class="btn primary" href="/use">Use it with your AI account</a>
-    <a class="btn" href="/demo">Try the demo</a>
-  </div>
-  <div class="shots">
+<header class="top"><div class="wrap">
+  <a class="brand" href="/home"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0C1A20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.2-.6-.6-2.2z"/></svg></i>BuildKeep</a>
+  <nav aria-label="Main"><a href="/home#software">Software</a><a href="/tools">Toolbox</a><a href="/use">Use your AI</a><a href="/demo">Live demo</a><a href="https://github.com/5511-boop/buildkeep">GitHub</a></nav>
+</div></header>
+<main>
+<section class="dark hero"><div class="wrap">
+  <p class="eyebrow">Free and open source</p>
+  <h1>Building maintenance, <em>on record.</em></h1>
+  <p class="lead">A calm, dependable plan for every machine you look after. Add your equipment, get a short list each day, and keep a dated record of what was done.</p>
+  <div class="buttons"><a class="btn gold" href="/use">Use it with your AI</a><a class="btn" href="/demo">Try the live demo</a></div>
+  <div class="stage">
     <img class="desk" src="/img/app-today-desktop.webp?v=ffe2cfdf" width="1400" height="1021" alt="BuildKeep's Today list on a computer">
     <img class="phone" src="/img/app-today-phone.webp?v=5139d232" width="600" height="1230" alt="The same Today list on a phone">
   </div>
-</section>
-<section>
-  <h2>What it does</h2>
-  <div class="grid">
-    <div class="card"><h3>Daily list</h3><p>Spreads the year's work over your workdays, so you open a short list each morning.</p></div>
-    <div class="card"><h3>Equipment plans</h3><p>Built-in PM steps and intervals for common equipment. Edit anything to fit your building.</p></div>
-    <div class="card"><h3>Data plates</h3><p>Take a photo of a plate to fill in make, model and serial. Check them against the plate.</p></div>
-    <div class="card"><h3>Logs and inspections</h3><p>Required inspections and in-house logs with their next dates.</p></div>
-    <div class="card"><h3>Rooms and repairs</h3><p>See which rooms are done, and keep each unit's repair history by serial number.</p></div>
-    <div class="card"><h3>Your records</h3><p>Excel reports, printable log forms and a full backup whenever you want.</p></div>
+</div></section>
+<div class="facts"><div><b>Free</b><span>No price, no trial, no card</span></div><div><b>No account</b><span>We don't ask for your name</span></div><div><b>Yours</b><span>Records stay in your browser</span></div><div><b>Open</b><span>AGPL-3.0 on GitHub</span></div></div>
+
+<section class="pad" id="software"><div class="wrap">
+  <p class="eyebrow">The software</p><h2>Everything a maintenance day needs.</h2>
+  <div class="feature">
+    <div><h3>Start with what you own</h3><p class="lead">Add equipment by hand, paste a whole list, or work from a photo of the data plate.</p>
+      <ul><li>Built-in plans for common equipment</li><li>Edit any step or interval to fit your building</li><li>Rooms and repeat units tracked together</li></ul></div>
+    <img class="shot" loading="lazy" src="/img/app-equipment.webp" alt="The equipment list with each item's maintenance plan">
   </div>
-</section>
-<section>
-  <h2>How to use it</h2>
-  <div class="grid">
-    <div class="card"><h3>Try the demo</h3><p>A sample building in your browser. Nothing to sign up for, deleted after a day.</p><a href="/demo">Open the demo</a></div>
-    <div class="card"><h3>Download it</h3><p>Download one file, run it on your computer and use the AI account you already have.</p><a href="/use">How it works</a></div>
-    <div class="card"><h3>Your own server</h3><p>The code is open source under AGPL-3.0.</p><a href="https://github.com/5511-boop/buildkeep">Get it on GitHub</a></div>
+  <div class="feature">
+    <div><h3>Keep proof of the work</h3><p class="lead">Logs, inspections and repairs are saved with dates and initials.</p>
+      <ul><li>Required inspections with their next dates</li><li>Repair history by serial number</li><li>Excel reports, printable forms and full backups</li></ul></div>
+    <img class="shot" loading="lazy" src="/img/app-logs.webp" alt="The logs screen showing inspections and their due dates">
   </div>
-</section>
+</div></section>
+
+<section class="pad dark"><div class="wrap">
+  <p class="eyebrow">The Toolbox</p><h2>More tools, same promise.</h2>
+  <p class="lead">Eight small apps for work orders, parts, energy, jobs and more. Open them here or download them.</p>
+  <div class="cards"><div class="card"><h3>Facility Command</h3><p>Work orders, recurring PM and overdue dates in one board.</p><div class="links"><a href="/tools/facility-command">Open</a></div></div><div class="card"><h3>Asset Lifecycle</h3><p>Compare repairing and replacing, with cost trends from your own history.</p><div class="links"><a href="/tools/asset-lifecycle">Open</a></div></div><div class="card"><h3>Energy Detective</h3><p>Screen your energy bills for waste and likely upgrades.</p><div class="links"><a href="/tools/energy-detective">Open</a></div></div><div class="card"><h3>ManualMind</h3><p>Search your own equipment manuals and error codes.</p><div class="links"><a href="/tools/manualmind">Open</a></div></div><div class="card"><h3>Stockwise</h3><p>Parts inventory, reorder suggestions and purchase orders.</p><div class="links"><a href="/tools/stockwise">Open</a></div></div><div class="card"><h3>JobLedger</h3><p>Quotes, jobs, payments and what each job really made.</p><div class="links"><a href="/tools/jobledger">Open</a></div></div></div>
+  <div class="buttons"><a class="btn gold" href="/tools">See all the tools</a></div>
+</div></section>
+
+<section class="pad alt"><div class="wrap">
+  <p class="eyebrow">Bring your own AI</p><h2>Your AI does the thinking. You keep the judgement.</h2>
+  <p class="lead">Give the BuildKeep file to the AI you already use, or open it yourself and copy and paste. A free AI, or one running on your own computer, works too.</p>
+  <div class="cards">
+    <div class="card"><span class="tag">With a subscription</span><h3>Claude, then ChatGPT</h3><p>Our picks. Claude can turn an HTML file into an app called an artifact.</p></div>
+    <div class="card"><span class="tag">Free</span><h3>Gemini</h3><p>Our pick for a free account. Copy BuildKeep's requests in and paste the answers back.</p></div>
+    <div class="card"><span class="tag">Private</span><h3>A local AI</h3><p>Ollama or LM Studio on your own computer. No subscription, and nothing leaves your machine.</p></div>
+  </div>
+  <div class="buttons"><a class="btn gold" href="/use">How to set it up</a></div>
+</div></section>
+
+<section class="pad"><div class="wrap narrow">
+  <p class="eyebrow">Before you rely on it</p><h2>Check what matters.</h2>
+  <p class="note" style="margin-top:28px">BuildKeep and any AI you use with it can be wrong or incomplete. Always review AI-generated plans, intervals, model numbers, code requirements and costs against the manufacturer's manual, your local rules and a licensed professional. It does not replace inspectors, engineers, lawyers or your own judgement. <a href="/terms">Read the full terms</a>.</p>
+</div></section>
 </main>
-<footer>
-  <div class="wrap">
-    <span>Need software built for your business? <a href="/custom">Talk to us</a></span>
-    <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/5511-boop/buildkeep">GitHub</a></span>
-    <span>© 2026 BuildKeep</span>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="brand" href="/home" style="margin:0">BuildKeep</a><p style="margin-top:8px">Free, open-source maintenance software.</p></div>
+    <div><a href="/tools">Toolbox</a><a href="/use">Use your AI</a><a href="/demo">Demo</a><a href="/privacy">Privacy</a><a href="/terms">Terms &amp; disclaimers</a></div>
   </div>
-</footer>
+  <p style="margin-top:22px">Need software built for your business? <a href="/custom" style="margin:0">Talk to us</a></p>
+  <div class="fine"><p>BuildKeep is a set of planning aids, provided "as is" with no warranty. It is not engineering, legal, safety or financial advice. AI-generated answers can be wrong: check model numbers, intervals, codes and costs against the manufacturer, your local rules and a licensed professional before acting. You are responsible for your own inspections, records and compliance. Back up your data.</p><p style="margin-top:10px">© 2026 BuildKeep</p></div>
+</div></footer>
 </body>
 </html>

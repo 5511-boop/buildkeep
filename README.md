@@ -28,6 +28,12 @@ Some file and setting names still say `plantkeep`, the app's earlier name. They'
 
 No server needed. Download [`artifact/buildkeep.html`](artifact/buildkeep.html) and open it in a browser on a computer. Records stay in that browser, and it works with any AI chat by copy and paste. `npm run build` updates the file.
 
+## Toolbox
+
+Eight standalone apps in `public/tools/` (served at `/tools`) keep their data in the browser. The hosted copies use the libraries in `public/vendor/`; the copies in `public/tools/download/` load them from the internet so the file stays small.
+
+Everything here is provided as is, with no warranty. Review anything an AI produces before relying on it.
+
 ## What's in here
 
 | Path | What it is |

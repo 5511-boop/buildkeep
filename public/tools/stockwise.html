@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stockwise | Inventory Intelligence</title>
+<style>
+:root{--bg:#0b1018;--panel:#121b28;--panel2:#172333;--line:#26364a;--text:#edf3fb;--muted:#91a2b8;--teal:#55dfbd;--blue:#79a9ff;--amber:#f3bd67;--red:#ff7d83;--green:#78d9a0;--shadow:0 18px 45px #0004}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#18314a 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}.sidebar{background:#0d1520;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:25px}.brand{display:flex;align-items:center;gap:11px;padding:0 10px;font-size:19px;font-weight:750;letter-spacing:-.6px}.brandmark{height:34px;width:34px;border-radius:11px;background:linear-gradient(135deg,var(--teal),#3e8bd8);display:grid;place-items:center;color:#07151b;font-weight:900}.workspace{padding:0 10px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1.4px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#9fb0c4;text-align:left;padding:11px 13px;border-radius:9px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#1a2b3d;color:white}.nav .ico{width:19px;text-align:center;color:var(--teal)}.sidebottom{margin-top:auto;border:1px solid var(--line);background:#121d2a;border-radius:12px;padding:14px;color:var(--muted);font-size:12px}.sidebottom strong{display:block;color:var(--text);font-size:13px;margin-bottom:4px}.main{min-width:0;padding:30px clamp(18px,3vw,42px) 55px;max-width:1600px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:27px;flex-wrap:wrap}.eyebrow{color:var(--teal);font-size:11px;text-transform:uppercase;letter-spacing:1.6px;font-weight:700}.topbar h1{font-size:27px;letter-spacing:-.8px;margin:4px 0 0}.top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.date{color:var(--muted);font-size:12px;margin-right:8px}.btn{border:1px solid var(--line);background:#172435;color:var(--text);padding:9px 13px;border-radius:8px;font-weight:600}.btn:hover{border-color:#54708d;background:#1c3045}.btn.primary{background:var(--teal);border-color:var(--teal);color:#071a1a}.btn.primary:hover{background:#76edcf}.btn.small{font-size:12px;padding:7px 10px}.btn.danger{color:var(--red)}.grid{display:grid;gap:15px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}.panel,.metric{background:linear-gradient(145deg,#152131,#111a26);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.metric{padding:17px 18px;min-height:116px}.metric-head{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.metric-icon{color:var(--teal);font-size:17px}.metric-value{font-size:27px;font-weight:750;letter-spacing:-1px;margin:10px 0 2px}.metric-foot{font-size:11px;color:var(--muted)}.up{color:var(--red)}.down{color:var(--green)}.dashboard-grid{grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);align-items:start}.panel{padding:18px;margin-bottom:15px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;flex-wrap:wrap}.panel-head h2{font-size:15px;margin:0;letter-spacing:-.2px}.sub{color:var(--muted);font-size:11px;margin-top:3px}.chart{height:190px;position:relative;padding:9px 4px 22px}.chart svg{width:100%;height:100%;overflow:visible}.legend{display:flex;gap:16px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}.alerts{display:grid;gap:9px}.alert{display:flex;gap:11px;padding:11px;border-radius:9px;background:#1a2736;border:1px solid #2b3c50}.alert .symbol{font-size:17px}.alert strong{display:block;font-size:12px}.alert p{margin:2px 0 0;color:var(--muted);font-size:11px}.alert.warn{border-left:3px solid var(--amber)}.alert.bad{border-left:3px solid var(--red)}.alert.good{border-left:3px solid var(--green)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:650;padding:10px 9px;border-bottom:1px solid var(--line)}td{padding:12px 9px;border-bottom:1px solid #223144;font-size:12px}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#ffffff06}.item-name{font-weight:650}.muted{color:var(--muted)}.pill{display:inline-flex;align-items:center;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700}.pill.green{color:var(--green);background:#17382f}.pill.amber{color:var(--amber);background:#3a3020}.pill.red{color:var(--red);background:#3d242b}.pill.blue{color:var(--blue);background:#1d2e4a}.bar{height:5px;background:#27374a;border-radius:8px;overflow:hidden;min-width:70px;margin-top:6px}.bar span{display:block;height:100%;border-radius:8px;background:var(--teal)}.section{display:none}.section.active{display:block}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.search{background:#111c29;border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:8px;min-width:210px;outline:none}.search:focus,input:focus,select:focus{border-color:var(--teal)!important;outline:none}.toolbar select,.field input,.field select{background:#111c29;border:1px solid var(--line);color:var(--text);padding:9px 10px;border-radius:8px}.toolbar select{font-size:12px}.section-title{display:flex;justify-content:space-between;align-items:end;margin:0 0 16px;gap:12px;flex-wrap:wrap}.section-title h2{font-size:20px;margin:0}.section-title p{color:var(--muted);font-size:12px;margin:4px 0 0}.split{display:grid;grid-template-columns:1fr 1fr;gap:15px}.forecast-list{display:grid;gap:13px}.forecast-row{display:grid;grid-template-columns:1fr auto;gap:4px}.forecast-row strong{font-size:12px}.forecast-row small{color:var(--muted)}.forecast-row .bar{grid-column:1/-1;height:7px}.vendor-change{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #223144;font-size:12px}.vendor-change:last-child{border:0}.positive{color:var(--red)}.negative{color:var(--green)}.empty{padding:28px;text-align:center;color:var(--muted)}.modal-backdrop{position:fixed;inset:0;background:#03070dcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-backdrop.show{display:flex}.modal{width:min(580px,100%);background:#142131;border:1px solid #34485e;border-radius:15px;padding:22px;box-shadow:0 30px 90px #0009;max-height:90vh;overflow:auto}.modal h2{margin:0 0 4px;font-size:18px}.modal .sub{margin-bottom:18px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:var(--muted)}.field input,.field select{width:100%}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}.po-preview{background:#f4f6f8;color:#172333;border-radius:9px;padding:20px;font-family:Arial,sans-serif}.po-preview h2{font-size:22px}.po-preview table th,.po-preview table td{color:#172333;border-color:#ccd3db}.po-preview th{font-size:10px}.po-preview td{font-size:12px}.po-qty{width:70px;padding:4px 6px;border:1px solid #9aa8b8;border-radius:5px;background:#fff;color:#172333;font-weight:700}.toast{position:fixed;bottom:20px;right:20px;background:#1e3d37;border:1px solid #397f6d;color:#c9fff0;padding:11px 15px;border-radius:9px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:9}.toast.show{opacity:1;transform:translateY(0)}.toast.err{background:#3d242b;border-color:#9e4959;color:#ffc4c9}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}.sidebar{width:210px}.app{grid-template-columns:210px 1fr}}
+@media(max-width:700px){.app{display:block}.sidebar{position:sticky;top:0;z-index:3;width:100%;padding:10px 13px;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:10px}.brand{padding:0 4px;font-size:16px}.brandmark{width:29px;height:29px}.workspace,.sidebottom{display:none}.nav{display:flex;overflow-x:auto;gap:3px}.nav button{white-space:nowrap;padding:8px 10px;font-size:11px}.nav .ico{display:none}.main{padding:22px 13px 40px}.topbar{align-items:flex-start}.topbar h1{font-size:22px}.date{display:none}.top-actions .btn{padding:8px;font-size:11px}.metrics{gap:9px}.metric{padding:13px;min-height:105px}.metric-value{font-size:23px}.panel{padding:13px}.split{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.section-title{align-items:start;gap:10px}.section-title .btn{white-space:nowrap}.toolbar{gap:7px}.search{min-width:0;flex:1}.table-wrap{margin:0 -5px}.table-wrap table{min-width:660px}}
+</style>
+</head>
+<body>
+<div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><a href="/tools" style="color:#F2BC48;font-weight:600;text-decoration:none">&#8592; BuildKeep Toolbox</a><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">S</div> stockwise</div>
+  <div class="workspace">Operations workspace</div>
+  <nav class="nav" id="nav">
+    <button class="active" data-page="overview"><span class="ico">◫</span> Overview</button>
+    <button data-page="inventory"><span class="ico">▦</span> Inventory</button>
+    <button data-page="forecast"><span class="ico">⌁</span> Forecasting</button>
+    <button data-page="vendors"><span class="ico">◇</span> Vendors &amp; pricing</button>
+    <button data-page="orders"><span class="ico">▤</span> Purchase orders</button>
+  </nav>
+  <div class="sidebottom"><strong>Inventory intelligence</strong>Seasonality, supplier reliability, stockout risk &amp; PO receiving saved locally.</div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <div><div class="eyebrow">Inventory intelligence</div><h1 id="pageTitle">Operations overview</h1></div>
+  <div class="top-actions"><span class="date" id="today"></span><input type="file" id="usageCsvInput" accept=".csv,text/csv" style="display:none"><button class="btn" onclick="document.getElementById('usageCsvInput').click()">↑ Import Usage CSV</button><button class="btn" onclick="exportCSV()">↓ Export</button><button class="btn primary" onclick="openItemModal()">＋ Add item</button></div>
+</header>
+
+<section class="section active" id="overview">
+  <div class="grid metrics" id="metrics"></div>
+  <div class="grid dashboard-grid">
+    <div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Inventory value trend</h2><div class="sub">Saved on-hand value, one point per day</div></div><span class="pill blue" id="valueChartPill">history</span></div>
+        <div class="chart"><svg id="valueChart" viewBox="0 0 650 190" preserveAspectRatio="none"></svg></div>
+        <div class="legend"><span><i class="dot" style="background:var(--teal)"></i>Inventory value</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Items needing attention</h2><div class="sub">Seasonality-adjusted runout &amp; reliability safety buffer</div></div><button class="btn small" onclick="showPage('inventory')">View inventory →</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Item</th><th>On hand</th><th>Days left</th><th>Suggested order</th><th>Status</th></tr></thead><tbody id="attentionRows"></tbody></table></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel"><div class="panel-head"><div><h2>Intelligence feed</h2><div class="sub">Signals generated from stock, reliability &amp; prices</div></div><span class="pill amber" id="alertCount">0 alerts</span></div><div class="alerts" id="alerts"></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>Fast moving supplies</h2><div class="sub">Seasonality-adjusted daily consumption</div></div></div><div class="forecast-list" id="fastMoving"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="inventory">
+  <div class="section-title"><div><h2>Inventory catalog</h2><p>Quantities, adjusted consumption, supplier reliability, and stockout history.</p></div><button class="btn primary" onclick="openItemModal()">＋ Add item</button></div>
+  <div class="toolbar"><input class="search" id="inventorySearch" placeholder="Search items, SKU, vendor…" oninput="renderInventory()"><select id="stockFilter" onchange="renderInventory()"><option value="all">All stock levels</option><option value="low">Reorder soon</option><option value="healthy">Healthy stock</option></select><button class="btn small" onclick="exportCSV()">Export CSV</button></div>
+  <div class="panel"><div class="table-wrap"><table><thead><tr><th>Item / SKU</th><th>Category</th><th>On hand</th><th>Adj. daily use</th><th>Days left</th><th>Reliability / Stockouts</th><th>Unit cost</th><th>Status</th><th></th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
+</section>
+
+<section class="section" id="forecast">
+  <div class="section-title"><div><h2>Demand forecasting</h2><p>Incorporates seasonality multipliers, vendor reliability buffers, and past stockouts.</p></div><div style="display:flex;gap:8px;align-items:center"><button class="btn small" onclick="document.getElementById('usageCsvInput').click()">↑ Import Usage CSV</button><span class="pill blue">Adjusted model</span></div></div>
+  <div class="grid metrics" id="forecastMetrics"></div>
+  <div class="grid split">
+    <div class="panel"><div class="panel-head"><div><h2>Days of stock remaining</h2><div class="sub">Sorted by earliest projected runout</div></div></div><div class="forecast-list" id="runoutList"></div></div>
+    <div class="panel"><div class="panel-head"><div><h2>Replenishment recommendations</h2><div class="sub">Target coverage + reliability safety stock</div></div></div><div class="table-wrap"><table><thead><tr><th>Item</th><th>Safety buffer</th><th>Order qty</th><th>Est. cost</th></tr></thead><tbody id="recommendRows"></tbody></table></div></div>
+  </div>
+</section>
+
+<section class="section" id="vendors">
+  <div class="section-title"><div><h2>Vendors &amp; price intelligence</h2><p>Compare supplier costs, reliability, and price movements.</p></div><button class="btn primary" onclick="openPriceModal()">＋ Record price</button></div>
+  <div class="grid metrics" id="vendorMetrics"></div>
+  <div class="grid split">
+    <div class="panel"><div class="panel-head"><div><h2>Recent price movements</h2><div class="sub">Latest recorded vendor prices compared with prior cost</div></div></div><div id="priceChanges"></div></div>
+    <div class="panel"><div class="panel-head"><div><h2>Vendor directory</h2><div class="sub">Suppliers represented in your catalog</div></div></div><div class="table-wrap"><table><thead><tr><th>Vendor</th><th>Items</th><th>Avg reliability</th><th>Catalog value</th></tr></thead><tbody id="vendorRows"></tbody></table></div></div>
+  </div>
+</section>
+
+<section class="section" id="orders">
+  <div class="section-title"><div><h2>Purchase orders</h2><p>Edit quantities, email suppliers, export POs, and receive deliveries into stock.</p></div><button class="btn primary" onclick="createRecommendedPO()">＋ Build suggested order</button></div>
+  <div class="panel"><div class="panel-head"><div><h2>Order history</h2><div class="sub">Mark a Sent PO as Received to automatically increment inventory on hand</div></div></div><div class="table-wrap"><table><thead><tr><th>PO number</th><th>Created</th><th>Vendor</th><th>Line items</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="orderRows"></tbody></table></div></div>
+</section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="itemModal"><div class="modal"><h2 id="itemModalTitle">Add inventory item</h2><div class="sub">Enter stock, consumption, seasonality, and supplier reliability details.</div><form id="itemForm"><input type="hidden" id="editId"><div class="formgrid">
+<div class="field"><label>Item name</label><input id="itemName" required placeholder="e.g. Guest room soap"></div><div class="field"><label>SKU</label><input id="itemSku" placeholder="SOAP-001"></div>
+<div class="field"><label>Category</label><input id="itemCategory" required placeholder="Housekeeping"></div><div class="field"><label>Vendor</label><input id="itemVendor" placeholder="Supplier name"></div>
+<div class="field"><label>Quantity on hand</label><input id="itemQty" type="number" min="0" step="any" required></div><div class="field"><label>Base daily use</label><input id="itemUse" type="number" min="0" step="any" required></div>
+<div class="field"><label>Unit cost ($)</label><input id="itemCost" type="number" min="0" step="0.01" required></div><div class="field"><label>Reorder point</label><input id="itemReorder" type="number" min="0" step="any" required></div>
+<div class="field"><label>Lead time (days)</label><input id="itemLead" type="number" min="0" step="1" value="5"></div><div class="field"><label>Target stock (days)</label><input id="itemTarget" type="number" min="1" step="1" value="30"></div>
+<div class="field"><label>Seasonality multiplier (%)</label><input id="itemSeason" type="number" min="10" max="500" step="5" value="100"></div><div class="field"><label>Vendor on-time reliability (%)</label><input id="itemRel" type="number" min="10" max="100" step="1" value="95"></div>
+<div class="field full"><label>Historical stockouts (count)</label><input id="itemStockouts" type="number" min="0" step="1" value="0"></div>
+</div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal('itemModal')">Cancel</button><button class="btn primary" type="submit">Save item</button></div></form></div></div>
+
+<div class="modal-backdrop" id="priceModal"><div class="modal"><h2>Record vendor price</h2><div class="sub">Add a new quoted or invoiced unit price to the item's history.</div><form id="priceForm"><div class="formgrid"><div class="field full"><label>Inventory item</label><select id="priceItem" required></select></div><div class="field"><label>Vendor</label><input id="priceVendor" required></div><div class="field"><label>New unit price ($)</label><input id="priceCost" type="number" min="0" step="0.01" required></div><div class="field full"><label>Reference / note</label><input id="priceNote" placeholder="Invoice, quote, contract renewal…"></div></div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal('priceModal')">Cancel</button><button class="btn primary">Save price</button></div></form></div></div>
+
+<div class="modal-backdrop" id="poModal"><div class="modal"><div class="panel-head"><div><h2>Purchase order</h2><div class="sub" id="poSub">Review, adjust quantities, or dispatch to supplier.</div></div><button class="btn small" onclick="closeModal('poModal')">✕</button></div><div id="poContent"></div><div class="modal-actions" id="poActions"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+const seedItems=[
+{id:1,name:"Guest room soap",sku:"HK-001",category:"Housekeeping",vendor:"Metro Hospitality Supply",qty:84,use:5.2,cost:0.42,reorder:45,lead:4,target:30,previousCost:0.38,seasonality:115,reliability:96,stockouts:0},
+{id:2,name:"Bath towels",sku:"HK-014",category:"Linen",vendor:"Linen & Co.",qty:62,use:1.1,cost:7.8,reorder:30,lead:12,target:30,previousCost:7.8,seasonality:100,reliability:88,stockouts:1},
+{id:3,name:"Laundry detergent",sku:"LN-003",category:"Laundry",vendor:"CleanSource",qty:18,use:1.4,cost:24.5,reorder:14,lead:6,target:30,previousCost:21.9,seasonality:110,reliability:92,stockouts:2},
+{id:4,name:"LED A19 bulbs",sku:"MT-021",category:"Maintenance",vendor:"Metro Hospitality Supply",qty:39,use:.35,cost:2.15,reorder:15,lead:5,target:30,previousCost:2.15,seasonality:100,reliability:97,stockouts:0},
+{id:5,name:"Toilet paper cases",sku:"HK-008",category:"Housekeeping",vendor:"PaperPro",qty:27,use:2.3,cost:31.2,reorder:25,lead:3,target:30,previousCost:29.5,seasonality:120,reliability:90,stockouts:1},
+{id:6,name:"Pool test strips",sku:"PL-004",category:"Pool",vendor:"AquaCheck",qty:9,use:.22,cost:12.6,reorder:8,lead:8,target:30,previousCost:12.6,seasonality:140,reliability:85,stockouts:1},
+{id:7,name:"HVAC air filters",sku:"MT-011",category:"Maintenance",vendor:"AirCare Parts",qty:48,use:1.6,cost:4.7,reorder:20,lead:7,target:30,previousCost:4.7,seasonality:100,reliability:95,stockouts:0},
+{id:8,name:"Trash liners",sku:"HK-019",category:"Housekeeping",vendor:"PaperPro",qty:110,use:3.1,cost:18.4,reorder:40,lead:4,target:30,previousCost:17.9,seasonality:105,reliability:94,stockouts:0}
+];
+function load(k,f){try{let v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:f}catch{return f}}
+let items=load("stockwise_items",seedItems).map(i=>({seasonality:100,reliability:95,stockouts:0,...i}));
+let prices=load("stockwise_prices",[]);
+let orders=load("stockwise_orders",[]);
+let snapshots=load("stockwise_snapshots",[]);
+function recordSnapshot(){
+  let today=new Date().toISOString().slice(0,10),value=Math.round(items.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.cost)||0),0)*100)/100;
+  let last=snapshots[snapshots.length-1];
+  if(last&&last.date===today)last.value=value;else snapshots.push({date:today,value});
+  if(snapshots.length>400)snapshots=snapshots.slice(-400);
+}
+let pendingPO=null;
+
+function persist(){
+  try{
+    localStorage.setItem("stockwise_items",JSON.stringify(items));
+    localStorage.setItem("stockwise_prices",JSON.stringify(prices));
+    localStorage.setItem("stockwise_orders",JSON.stringify(orders));
+    recordSnapshot();
+    localStorage.setItem("stockwise_snapshots",JSON.stringify(snapshots));
+  }catch(e){toast("Storage quota reached; changes kept in memory",true)}
+}
+const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n||0);
+const num=n=>new Intl.NumberFormat("en-US",{maximumFractionDigits:1}).format(n||0);
+const adjUse=i=>(Number(i.use)||0)*((Number(i.seasonality)||100)/100);
+const safetyBuffer=i=>{
+  let u=adjUse(i),lead=Number(i.lead)||0,rel=Math.min(100,Math.max(10,Number(i.reliability)||95)),so=Number(i.stockouts)||0;
+  return Math.ceil(u*lead*((100-rel)/100) + so*u*0.5);
+};
+const days=i=>{let u=adjUse(i);return u>0?i.qty/u:Infinity};
+const status=i=>days(i)<=i.lead?"Critical":i.qty<=i.reorder||days(i)<=i.lead+7?"Reorder soon":"Healthy";
+const badge=s=>`<span class="pill ${s==="Healthy"?"green":s==="Critical"?"red":"amber"}">${esc(s)}</span>`;
+const lineMatches=(l,i)=>l.itemId!=null?l.itemId===i.id:(!!l.sku&&!!i.sku&&l.sku===i.sku);
+const onOrder=i=>orders.filter(o=>o.status==="Draft"||o.status==="Sent").reduce((s,o)=>s+o.lines.filter(l=>lineMatches(l,i)).reduce((a,l)=>a+(Number(l.qty)||0),0),0);
+const suggestedQty=i=>Math.max(0,Math.ceil(adjUse(i)*(i.target+i.lead)+safetyBuffer(i)-i.qty-onOrder(i)));
+
+function toast(s,err=false){let t=document.getElementById("toast");t.textContent=s;t.classList.toggle("err",err);t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500)}
+function showPage(page){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===page));document.getElementById("pageTitle").textContent=({overview:"Operations overview",inventory:"Inventory catalog",forecast:"Demand forecasting",vendors:"Vendors & pricing",orders:"Purchase orders"})[page];renderAll()}
+document.getElementById("nav").addEventListener("click",e=>{let b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page)});
+document.getElementById("today").textContent=new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+
+function recommendations(){return items.filter(i=>adjUse(i)>0&&status(i)!=="Healthy").map(i=>({item:i,safety:safetyBuffer(i),qty:suggestedQty(i)})).filter(x=>x.qty>0)}
+
+function renderMetrics(){
+  let total=items.reduce((s,i)=>s+i.qty*i.cost,0),low=items.filter(i=>status(i)!=="Healthy").length,run=items.filter(i=>adjUse(i)>0&&days(i)<=14).length,spend=items.reduce((s,i)=>s+adjUse(i)*30*i.cost,0);
+  document.getElementById("metrics").innerHTML=[
+    ["Inventory value",money(total),"Current on hand valuation","▦"],["Active SKUs",items.length,"Across all categories","▤"],["Reorder signals",low,low?"Items need replenishment":"No immediate action","⚑"],["30 day consumption",money(spend),"Seasonality-adjusted usage","⌁"]
+  ].map(x=>`<div class="metric"><div class="metric-head">${x[0]}<span class="metric-icon">${x[3]}</span></div><div class="metric-value">${x[1]}</div><div class="metric-foot">${x[2]}</div></div>`).join("");
+  let fm=document.getElementById("forecastMetrics");
+  fm.innerHTML=[["Items running out in 14 days",run],["Adjusted 30 day usage",money(spend)],["Total replenishment value",money(recommendations().reduce((s,r)=>s+r.qty*r.item.cost,0))],["Average stock coverage",num(items.reduce((s,i)=>s+(Number.isFinite(days(i))?days(i):30),0)/Math.max(items.length,1))+" days"]].map(x=>`<div class="metric"><div class="metric-head">${x[0]}</div><div class="metric-value">${x[1]}</div><div class="metric-foot">Includes seasonality &amp; safety buffer</div></div>`).join("");
+  let vm=document.getElementById("vendorMetrics");let vset=new Set(items.map(i=>i.vendor).filter(Boolean));let changes=items.filter(i=>i.previousCost>0&&i.cost!==i.previousCost);
+  vm.innerHTML=[["Active vendors",vset.size],["Tracked price changes",changes.length],["Highest unit price increase",changes.length?Math.max(...changes.map(i=>(i.cost/i.previousCost-1)*100)).toFixed(1)+"%":"0%"],["Catalog value",money(total)]].map(x=>`<div class="metric"><div class="metric-head">${x[0]}</div><div class="metric-value">${x[1]}</div><div class="metric-foot">Based on current item records</div></div>`).join("");
+}
+
+function renderOverview(){
+  let sorted=[...items].filter(i=>adjUse(i)>0).sort((a,b)=>days(a)-days(b));
+  document.getElementById("attentionRows").innerHTML=sorted.filter(i=>status(i)!=="Healthy").slice(0,6).map(i=>`<tr><td class="item-name">${esc(i.name)}</td><td>${num(i.qty)}</td><td>${num(days(i))}</td><td>${num(suggestedQty(i))}</td><td>${badge(status(i))}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">All items are adequately stocked.</td></tr>`;
+  let alerts=[];
+  items.forEach(i=>{
+    if(status(i)==="Critical")alerts.push(["bad","⚠",`${esc(i.name)} may run out soon`,`${num(days(i))} days remain (${i.seasonality}% season). Lead time: ${i.lead}d.`]);
+    else if(status(i)==="Reorder soon")alerts.push(["warn","↗",`${esc(i.name)} approaching reorder point`,`${num(days(i))} days left. Suggest ${suggestedQty(i)} units (incl. ${safetyBuffer(i)} safety).`]);
+    if(i.reliability<90||i.stockouts>0)alerts.push(["warn","◷",`${esc(i.name)} supply risk`,`Vendor reliability ${i.reliability}% · ${i.stockouts} past stockout(s).`]);
+    if(i.previousCost&&i.cost>i.previousCost*1.08)alerts.push(["warn","＄",`${esc(i.name)} price increased`,`${((i.cost/i.previousCost-1)*100).toFixed(1)}% increase vs prior cost.`]);
+  });
+  if(!alerts.length)alerts.push(["good","✓","Inventory looks healthy","No immediate stock, reliability, or price alerts detected."]);
+  document.getElementById("alertCount").textContent=alerts.length+" signals";
+  document.getElementById("alerts").innerHTML=alerts.slice(0,6).map(a=>`<div class="alert ${a[0]}"><span class="symbol">${a[1]}</span><div><strong>${a[2]}</strong><p>${a[3]}</p></div></div>`).join("");
+  let fast=[...items].sort((a,b)=>adjUse(b)-adjUse(a)).slice(0,5),max=Math.max(...fast.map(i=>adjUse(i)),1);
+  document.getElementById("fastMoving").innerHTML=fast.map(i=>`<div class="forecast-row"><strong>${esc(i.name)}</strong><small>${num(adjUse(i))} / day (${i.seasonality}%)</small><div class="bar"><span style="width:${adjUse(i)/max*100}%"></span></div></div>`).join("");
+  drawChart();
+}
+
+function drawChart(){
+  recordSnapshot();
+  try{localStorage.setItem("stockwise_snapshots",JSON.stringify(snapshots))}catch(e){}
+  let hist=snapshots.slice(-12);
+  let svg=document.getElementById("valueChart");
+  let pill=document.getElementById("valueChartPill");
+  if(pill)pill.textContent=hist.length+" day"+(hist.length===1?"":"s")+" recorded";
+  if(hist.length<2){
+    svg.innerHTML=`<text x="325" y="90" text-anchor="middle" fill="#91a2b8" font-size="13">Today's value: ${esc(money(hist[0]?hist[0].value:0))}</text><text x="325" y="112" text-anchor="middle" fill="#91a2b8" font-size="11">The trend line appears once Stockwise has saved values on two or more days.</text>`;
+    return;
+  }
+  let vals=hist.map(h=>h.value),n=vals.length,step=600/(n-1);
+  let max=Math.max(10,...vals)*1.1,min=Math.min(...vals)*0.9;
+  let pts=vals.map((v,j)=>`${(25+j*step).toFixed(1)},${(155-(v-min)/Math.max(1,max-min)*125).toFixed(1)}`).join(" ");
+  let labels=hist.map((h,j)=>(j===0||j===n-1||n<=6||j%Math.ceil(n/6)===0)?`<text x="${(25+j*step).toFixed(1)}" y="188" text-anchor="${j===n-1?"end":j===0?"start":"middle"}">${esc(h.date.slice(5))}</text>`:"").join("");
+  svg.innerHTML=`<defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#55dfbd" stop-opacity=".25"/><stop offset="1" stop-color="#55dfbd" stop-opacity="0"/></linearGradient></defs>${[35,75,115,155].map(y=>`<line x1="20" y1="${y}" x2="630" y2="${y}" stroke="#29394b" stroke-dasharray="3 5"/>`).join("")}<polygon points="25,175 ${pts} 625,175" fill="url(#area)"/><polyline points="${pts}" fill="none" stroke="#55dfbd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${pts.split(" ").map((p,j)=>{let [x,y]=p.split(",");return `<circle cx="${x}" cy="${y}" r="4" fill="#55dfbd" stroke="#142131" stroke-width="2"><title>${esc(hist[j].date)}: ${esc(money(hist[j].value))}</title></circle>`}).join("")}<g fill="#91a2b8" font-size="10">${labels}</g>`;
+}
+function renderInventory(){
+  let q=(document.getElementById("inventorySearch")?.value||"").toLowerCase(),f=document.getElementById("stockFilter")?.value||"all";
+  let list=items.filter(i=>(i.name+" "+i.sku+" "+i.category+" "+i.vendor).toLowerCase().includes(q)).filter(i=>f==="all"||(f==="low"?status(i)!=="Healthy":status(i)==="Healthy"));
+  document.getElementById("inventoryRows").innerHTML=list.map(i=>`<tr><td><span class="item-name">${esc(i.name)}</span><br><span class="muted">${esc(i.sku||"No SKU")}</span></td><td>${esc(i.category)}</td><td>${num(i.qty)}</td><td>${num(adjUse(i))} <span class="muted">(${i.seasonality}%)</span></td><td>${Number.isFinite(days(i))?num(days(i))+" days":"—"}</td><td>${i.reliability}% · ${i.stockouts}x</td><td>${money(i.cost)}</td><td>${badge(status(i))}</td><td><button class="btn small" onclick="editItem(${i.id})">Edit</button> <button class="btn small danger" onclick="deleteItem(${i.id})">×</button></td></tr>`).join("")||`<tr><td colspan="9" class="empty">No matching inventory items.</td></tr>`;
+}
+
+function renderForecast(){
+  let list=[...items].sort((a,b)=>days(a)-days(b)),max=Math.max(...list.map(i=>Number.isFinite(days(i))?days(i):45),1);
+  document.getElementById("runoutList").innerHTML=list.map(i=>`<div class="forecast-row"><strong>${esc(i.name)}</strong><small>${Number.isFinite(days(i))?num(days(i))+" days":"No usage recorded"}</small><div class="bar"><span style="width:${Math.min(100,(Number.isFinite(days(i))?days(i):max)/max*100)}%;background:${status(i)==="Critical"?"var(--red)":status(i)==="Reorder soon"?"var(--amber)":"var(--teal)"}"></span></div></div>`).join("");
+  document.getElementById("recommendRows").innerHTML=recommendations().map(r=>`<tr><td>${esc(r.item.name)}</td><td>+${num(r.safety)}</td><td>${num(r.qty)}</td><td>${money(r.qty*r.item.cost)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">No purchase recommendations right now.</td></tr>`;
+}
+
+function renderVendors(){
+  let grouped={};
+  items.forEach(i=>{if(!i.vendor)return;grouped[i.vendor]??={count:0,spend:0,relSum:0};grouped[i.vendor].count++;grouped[i.vendor].spend+=i.qty*i.cost;grouped[i.vendor].relSum+=Number(i.reliability||95)});
+  document.getElementById("vendorRows").innerHTML=Object.entries(grouped).map(([v,d])=>`<tr><td class="item-name">${esc(v)}</td><td>${d.count}</td><td>${Math.round(d.relSum/d.count)}%</td><td>${money(d.spend)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">No vendors yet.</td></tr>`;
+  let changes=items.filter(i=>i.previousCost&&i.cost!==i.previousCost);
+  document.getElementById("priceChanges").innerHTML=changes.map(i=>{let p=(i.cost/i.previousCost-1)*100;return `<div class="vendor-change"><div><strong>${esc(i.name)}</strong><div class="muted">${esc(i.vendor)}</div></div><div style="text-align:right"><strong>${money(i.cost)}</strong><div class="${p>0?"positive":"negative"}">${p>0?"+":""}${p.toFixed(1)}% vs prior</div></div></div>`}).join("")||`<div class="empty">No price changes recorded.</div>`;
+}
+
+function renderOrders(){
+  document.getElementById("orderRows").innerHTML=orders.slice().reverse().map(o=>{
+    let cls=o.status==="Received"?"green":o.status==="Sent"?"amber":"blue";
+    return `<tr><td class="item-name">${esc(o.number)}</td><td>${esc(o.date)}</td><td>${esc(o.vendor)}</td><td>${o.lines.length}</td><td>${money(o.total)}</td><td><span class="pill ${cls}">${esc(o.status)}</span></td><td><button class="btn small" onclick="viewPO('${esc(o.number)}')">View</button></td></tr>`;
+  }).join("")||`<tr><td colspan="7" class="empty">No purchase orders created yet.</td></tr>`;
+}
+
+function renderAll(){renderMetrics();renderOverview();renderInventory();renderForecast();renderVendors();renderOrders()}
+function openModal(id){document.getElementById(id).classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function openItemModal(){
+  document.getElementById("itemForm").reset();document.getElementById("editId").value="";
+  document.getElementById("itemModalTitle").textContent="Add inventory item";
+  document.getElementById("itemLead").value=5;document.getElementById("itemTarget").value=30;
+  document.getElementById("itemSeason").value=100;document.getElementById("itemRel").value=95;document.getElementById("itemStockouts").value=0;
+  openModal("itemModal");
+}
+function editItem(id){
+  let i=items.find(x=>x.id===id);if(!i)return;
+  openItemModal();document.getElementById("itemModalTitle").textContent="Edit inventory item";document.getElementById("editId").value=id;
+  for(let [k,v] of Object.entries({Name:i.name,Sku:i.sku,Category:i.category,Vendor:i.vendor,Qty:i.qty,Use:i.use,Cost:i.cost,Reorder:i.reorder,Lead:i.lead,Target:i.target,Season:i.seasonality,Rel:i.reliability,Stockouts:i.stockouts}))
+    document.getElementById("item"+k).value=v;
+}
+document.getElementById("itemForm").addEventListener("submit",e=>{
+  e.preventDefault();let id=Number(document.getElementById("editId").value),old=items.find(i=>i.id===id);
+  let i={id:id||Date.now(),name:itemName.value.trim(),sku:itemSku.value.trim(),category:itemCategory.value.trim(),vendor:itemVendor.value.trim(),qty:Math.max(0,+itemQty.value),use:Math.max(0,+itemUse.value),cost:Math.max(0,+itemCost.value),reorder:Math.max(0,+itemReorder.value),lead:Math.max(0,+itemLead.value),target:Math.max(1,+itemTarget.value),seasonality:Math.max(10,+itemSeason.value),reliability:Math.min(100,Math.max(10,+itemRel.value)),stockouts:Math.max(0,+itemStockouts.value),previousCost:old?old.previousCost:+itemCost.value};
+  if(old)items=items.map(x=>x.id===id?i:x);else items.push(i);
+  persist();closeModal("itemModal");renderAll();toast(old?"Inventory item updated":"Inventory item added");
+});
+function deleteItem(id){if(!confirm("Delete this inventory item?"))return;items=items.filter(i=>i.id!==id);persist();renderAll();toast("Item deleted")}
+
+function openPriceModal(){
+  if(!items.length){toast("Add an inventory item first",true);return}
+  document.getElementById("priceItem").innerHTML=items.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");
+  let i=items[0];document.getElementById("priceVendor").value=i.vendor||"";document.getElementById("priceCost").value=i.cost;openModal("priceModal");
+}
+document.getElementById("priceItem").addEventListener("change",()=>{let i=items.find(x=>x.id==priceItem.value);priceVendor.value=i?.vendor||"";priceCost.value=i?.cost||""});
+document.getElementById("priceForm").addEventListener("submit",e=>{
+  e.preventDefault();let i=items.find(x=>x.id==priceItem.value),newCost=Math.max(0,+priceCost.value);if(!i)return;
+  prices.push({itemId:i.id,item:i.name,vendor:priceVendor.value.trim(),cost:newCost,date:new Date().toLocaleDateString(),note:priceNote.value.trim()});
+  i.previousCost=i.cost;i.cost=newCost;i.vendor=priceVendor.value.trim();persist();closeModal("priceModal");renderAll();toast("Vendor price recorded");
+});
+
+function nextPONumber(extra=0){
+  let prefix="PO-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-";
+  let maxSeq=orders.filter(o=>String(o.number).startsWith(prefix)).reduce((m,o)=>Math.max(m,parseInt(String(o.number).slice(prefix.length),10)||0),0);
+  return prefix+String(maxSeq+1+extra).padStart(3,"0");
+}
+function createRecommendedPO(){
+  let rec=recommendations();if(!rec.length){toast("No suggested orders at this time (open POs are counted)");return}
+  let groups={};rec.forEach(r=>{let v=r.item.vendor||"Vendor to be assigned";groups[v]??=[];groups[v].push({itemId:r.item.id,name:r.item.name,sku:r.item.sku,qty:r.qty,cost:r.item.cost})});
+  let entries=Object.entries(groups).sort((a,b)=>b[1].reduce((s,x)=>s+x.qty*x.cost,0)-a[1].reduce((s,x)=>s+x.qty*x.cost,0));
+  let made=entries.map(([vendor,lines],k)=>({number:nextPONumber(k),date:new Date().toLocaleDateString(),vendor,lines,total:lines.reduce((s,x)=>s+x.qty*x.cost,0),status:"Draft"}));
+  if(made.length===1){pendingPO=made[0];showPO(pendingPO,true);return}
+  if(!confirm(`Suggested items come from ${made.length} vendors. Create ${made.length} draft purchase orders, one per vendor?`))return;
+  orders.push(...made);persist();renderAll();showPage("orders");
+  toast(`Created ${made.length} draft POs: ${made.map(o=>o.vendor).join(", ")}`);
+}
+function showPO(o,isNew){
+  let editable=isNew||o.status==="Draft";
+  document.getElementById("poContent").innerHTML=`<div class="po-preview"><div style="display:flex;justify-content:space-between;gap:15px"><div><h2>Purchase Order</h2><strong>Stockwise Operations</strong><div>Status: ${esc(o.status)}</div></div><div style="text-align:right"><strong>${esc(o.number)}</strong><div>${esc(o.date)}</div></div></div><hr style="border:0;border-top:1px solid #ccd3db;margin:18px 0"><strong>Supplier</strong><div>${esc(o.vendor)}</div><table style="margin-top:20px"><thead><tr><th>Item</th><th>SKU</th><th>Qty</th><th>Unit cost</th><th>Line total</th></tr></thead><tbody>${o.lines.map((l,idx)=>`<tr><td>${esc(l.name)}</td><td>${esc(l.sku||"—")}</td><td>${editable?`<input class="po-qty" type="number" min="1" value="${l.qty}" onchange="updatePOLine(${idx},this.value)">`:l.qty}</td><td>${money(l.cost)}</td><td id="poLineTot_${idx}">${money(l.qty*l.cost)}</td></tr>`).join("")}</tbody></table><div style="text-align:right;margin-top:20px;font-size:17px"><strong id="poGrandTot">Total: ${money(o.total)}</strong></div></div>`;
+  let acts=`<button class="btn" onclick="closeModal('poModal')">Close</button><button class="btn" onclick="emailPO('${esc(o.number)}')">Email PO</button><button class="btn" onclick="window.print()">Print</button>`;
+  if(isNew)acts+=`<button class="btn primary" onclick="savePO()">Save Draft PO</button>`;
+  else if(o.status==="Draft")acts+=`<button class="btn primary" onclick="advancePO('${esc(o.number)}','Sent')">Mark Sent</button>`;
+  else if(o.status==="Sent")acts+=`<button class="btn primary" onclick="advancePO('${esc(o.number)}','Received')">Mark Received (+Stock)</button>`;
+  document.getElementById("poActions").innerHTML=acts;
+  window._activePO=o;
+  openModal("poModal");
+}
+function updatePOLine(idx,val){
+  let o=window._activePO;if(!o||!o.lines[idx])return;
+  o.lines[idx].qty=Math.max(1,Math.round(Number(val)||1));
+  o.total=o.lines.reduce((s,x)=>s+x.qty*x.cost,0);
+  document.getElementById("poLineTot_"+idx).textContent=money(o.lines[idx].qty*o.lines[idx].cost);
+  document.getElementById("poGrandTot").textContent="Total: "+money(o.total);
+  if(!pendingPO){persist();renderOrders();}
+}
+function savePO(){if(!pendingPO)return;if(orders.some(o=>o.number===pendingPO.number))pendingPO.number=nextPONumber();orders.push(pendingPO);persist();pendingPO=null;closeModal("poModal");renderAll();toast("Purchase order saved as draft")}
+function viewPO(n){let o=orders.find(x=>x.number===n);if(o){pendingPO=null;showPO(o,false)}}
+function advancePO(n,nextStatus){
+  let o=orders.find(x=>x.number===n);if(!o)return;
+  o.status=nextStatus;
+  if(nextStatus==="Received"){
+    let missed=0;
+    o.lines.forEach(l=>{let it=items.find(x=>lineMatches(l,x));if(it)it.qty+=Number(l.qty||0);else missed++});
+    if(missed)setTimeout(()=>toast(`${missed} line(s) did not match a catalog item; update stock for those by hand`,true),2600);
+    toast(`${n} received — inventory quantities updated`);
+  }else toast(`${n} marked as ${nextStatus}`);
+  persist();closeModal("poModal");renderAll();
+}
+function emailPO(n){
+  let o=window._activePO||orders.find(x=>x.number===n);if(!o)return;
+  let body=`Purchase Order ${o.number}\nVendor: ${o.vendor}\nDate: ${o.date}\n\n`+o.lines.map(l=>`- ${l.name} (${l.sku||'N/A'}): ${l.qty} @ ${money(l.cost)} = ${money(l.qty*l.cost)}`).join("\n")+`\n\nTotal: ${money(o.total)}\nPlease confirm availability and delivery ETA.`;
+  window.location.href=`mailto:?subject=${encodeURIComponent("Purchase Order "+o.number)}&body=${encodeURIComponent(body)}`;
+}
+
+function parseCSVLine(line){
+  let out=[],cur="",q=false;
+  for(let k=0;k<line.length;k++){
+    let c=line[k];
+    if(q){if(c==='"'){if(line[k+1]==='"'){cur+='"';k++}else q=false}else cur+=c}
+    else if(c==='"')q=true;else if(c===","){out.push(cur.trim());cur=""}else cur+=c;
+  }
+  out.push(cur.trim());return out;
+}
+document.getElementById("usageCsvInput").addEventListener("change",async e=>{
+  let file=e.target.files[0];if(!file)return;
+  try{
+    let text=await file.text(),lines=text.trim().split(/\r?\n/).filter(Boolean);
+    if(lines.length<2)throw new Error("CSV needs header and at least one row");
+    let hdr=parseCSVLine(lines[0].replace(/^\uFEFF/,"")).map(h=>h.toLowerCase());
+    let skuIdx=hdr.findIndex(h=>h.includes("sku")),qtyIdx=hdr.findIndex(h=>h.includes("qty")||h.includes("use"));
+    if(skuIdx<0||qtyIdx<0)throw new Error("CSV must include SKU and Qty/Use columns");
+    let sums={};
+    for(let r=1;r<lines.length;r++){
+      let cols=parseCSVLine(lines[r]);
+      let sku=cols[skuIdx],q=parseFloat(cols[qtyIdx]);
+      if(sku&&!isNaN(q)&&q>=0){sums[sku]??=[];sums[sku].push(q);}
+    }
+    let updated=0;
+    items.forEach(i=>{if(sums[i.sku]){i.use=Number((sums[i.sku].reduce((a,b)=>a+b,0)/sums[i.sku].length).toFixed(2));updated++;}});
+    if(!updated)throw new Error("No matching SKUs found in catalog");
+    persist();renderAll();toast(`Updated daily usage for ${updated} SKU(s) from CSV`);
+  }catch(err){toast("CSV import error: "+err.message,true)}
+  e.target.value="";
+});
+
+function exportCSV(){let rows=[["Name","SKU","Category","Vendor","On hand","Base daily use","Seasonality %","Adj. daily use","Reliability %","Stockouts","Days left","Unit cost","Reorder point","Lead time"],...items.map(i=>[i.name,i.sku,i.category,i.vendor,i.qty,i.use,i.seasonality,adjUse(i).toFixed(2),i.reliability,i.stockouts,Number.isFinite(days(i))?days(i).toFixed(1):"",i.cost,i.reorder,i.lead])];let csv=rows.map(r=>r.map(v=>{let t=String(v??"");if(/^[=+\-@\t\r]/.test(t)&&!/^-?\d+(\.\d+)?$/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'}).join(",")).join("\r\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="stockwise-inventory.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Inventory CSV exported")}
+document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id)}));
+renderAll();
+</script>
+</body>
+</html>

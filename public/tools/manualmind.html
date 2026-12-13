@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ManualMind — Equipment Manuals &amp; Technical Knowledge Search</title>
+  <script src="/vendor/tailwind-3.4.17.js"></script>
+  <script src="/vendor/lucide-0.460.0.min.js"></script>
+  <script src="/vendor/pdf-3.11.174.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .highlight-mark {
+      background-color: #fef08a;
+      color: #854d0e;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .code-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+<div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><a href="/tools" style="color:#F2BC48;font-weight:600;text-decoration:none">&#8592; BuildKeep Toolbox</a><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 -ml-1 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle document library">
+          <i data-lucide="panel-left" class="w-5 h-5"></i>
+        </button>
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shrink-0 shadow-sm">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">ManualMind</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Page-Cited Search</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- View Switcher + Upload Trigger -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="tablist">
+          <button id="tabAskBtn" type="button" role="tab" aria-selected="true" class="px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-white text-slate-900 shadow-sm transition">
+            Ask &amp; Search
+          </button>
+          <button id="tabReaderBtn" type="button" role="tab" aria-selected="false" class="px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+            Page Reader
+          </button>
+        </div>
+        <button id="openRagBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-medium border border-slate-200 transition"><i data-lucide="cpu" class="w-4 h-4 text-blue-600"></i><span class="hidden sm:inline" id="ragHeaderLabel">LLM RAG: Off</span></button>
+        <button id="openUploadBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Upload Docs</span>
+          <span class="sm:hidden">Upload</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar: Document Library -->
+    <aside id="librarySidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 max-w-[85vw] bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out lg:h-[calc(100vh-3.5rem)] lg:sticky lg:top-14">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">Document Library</h2>
+          <p id="libraryStats" class="text-xs text-slate-500 mt-0.5">4 documents • 27 pages</p>
+        </div>
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Close library">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap gap-1.5" id="categoryFilterBar">
+        <button type="button" data-cat="all" class="cat-pill px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900 text-white transition">All</button>
+        <button type="button" data-cat="Manual" class="cat-pill px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Manuals</button>
+        <button type="button" data-cat="Warranty" class="cat-pill px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Warranties</button>
+        <button type="button" data-cat="Technical" class="cat-pill px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Technical</button>
+        <button type="button" data-cat="Procedure" class="cat-pill px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Procedures</button>
+      </div>
+
+      <!-- Document List -->
+      <div id="docListContainer" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+
+      <!-- Quick Dropzone in Sidebar -->
+      <div class="p-3 border-t border-slate-200 bg-slate-50/70">
+        <div id="sidebarDropzone" class="border border-dashed border-slate-300 rounded-xl p-3 text-center hover:border-blue-500 hover:bg-blue-50/40 transition cursor-pointer">
+          <i data-lucide="file-plus-2" class="w-5 h-5 text-blue-600 mx-auto mb-1"></i>
+          <p class="text-xs font-medium text-slate-700">Drop PDF, TXT, MD, CSV, or JSON</p>
+          <p class="text-[11px] text-slate-500">or click to add manuals &amp; SOPs</p>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 px-1">
+          <span>Saved locally in browser</span>
+          <button id="resetSamplesBtn" type="button" class="text-blue-600 hover:underline font-medium">Restore Samples</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- VIEW 1: Ask & Search -->
+      <section id="askView" class="flex-1 flex flex-col p-4 sm:p-6 max-w-4xl w-full mx-auto">
+        <!-- Search / Ask Box -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <label for="searchInput" class="text-sm font-semibold text-slate-900 flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i>
+              Ask anything across your manuals &amp; procedures
+            </label>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Scope:</span>
+              <select id="scopeSelect" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[200px]">
+                <option value="all">All Documents</option>
+              </select>
+            </div>
+          </div>
+
+          <form id="askForm" class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder='e.g. "What does error code E15 mean?" or "How long is the compressor warranty?"'
+                class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+              <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" aria-label="Clear query">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+              <span>Ask ManualMind</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+
+          <!-- Suggestion Chips -->
+          <div class="mt-3 flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-medium text-slate-500 mr-1">Try asking:</span>
+            <button type="button" class="suggestion-chip px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs transition border border-transparent hover:border-blue-200">
+              What does error code E15 mean?
+            </button>
+            <button type="button" class="suggestion-chip px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs transition border border-transparent hover:border-blue-200">
+              How do I fix error E24 drain issue?
+            </button>
+            <button type="button" class="suggestion-chip px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs transition border border-transparent hover:border-blue-200">
+              How long is the compressor warranty?
+            </button>
+            <button type="button" class="suggestion-chip px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs transition border border-transparent hover:border-blue-200">
+              What replacement fuse does Fluke 87V use?
+            </button>
+            <button type="button" class="suggestion-chip px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs transition border border-transparent hover:border-blue-200">
+              Steps for Lockout/Tagout verification
+            </button>
+          </div>
+        </div>
+
+        <!-- Results / Answer Feed -->
+        <div id="qaResultsContainer" class="mt-5 space-y-5 flex-1"></div>
+      </section>
+
+      <!-- VIEW 2: Document Page Reader -->
+      <section id="readerView" class="hidden flex-1 flex flex-col p-4 sm:p-6 max-w-4xl w-full mx-auto">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col flex-1 overflow-hidden">
+          <!-- Reader Toolbar -->
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="readerCatBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">Manual</span>
+                <h2 id="readerDocTitle" class="text-base font-bold text-slate-900 truncate">Select a document</h2>
+              </div>
+              <p id="readerDocMeta" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                <input id="readerFindInput" type="text" placeholder="Find in doc..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-36 sm:w-44" />
+              </div>
+              <div class="inline-flex items-center rounded-lg border border-slate-300 bg-white overflow-hidden">
+                <button id="prevPageBtn" type="button" class="px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40" aria-label="Previous page">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <span id="pageIndicator" class="px-2.5 py-1.5 text-xs font-semibold text-slate-800 border-x border-slate-200">Page 1 / 1</span>
+                <button id="nextPageBtn" type="button" class="px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40" aria-label="Next page">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <button id="askAboutDocBtn" type="button" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold border border-blue-200 transition">
+                Ask about this doc
+              </button>
+            </div>
+          </div>
+
+          <!-- Page Pills Strip -->
+          <div id="pageJumpStrip" class="px-4 py-2 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto bg-white"></div>
+
+          <!-- Page Content -->
+          <div class="flex-1 p-5 sm:p-8 overflow-y-auto bg-white">
+            <div class="max-w-2xl mx-auto">
+              <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+                <span id="readerPageHeading" class="text-xs font-bold uppercase tracking-wider text-slate-400">Page 1</span>
+                <span id="readerMatchBadge" class="hidden text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800"></span>
+              </div>
+              <div id="readerPageContent" class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap font-normal"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Upload / Add Document Modal -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Document to ManualMind</h3>
+        <button id="closeUploadModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Mode Toggle -->
+        <div class="flex rounded-lg bg-slate-100 p-1 border border-slate-200">
+          <button id="modeFileBtn" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-xs transition">Upload File (PDF / Text)</button>
+          <button id="modePasteBtn" type="button" class="flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">Paste Text / Notes</button>
+        </div>
+
+        <!-- Category Select -->
+        <div>
+          <label for="uploadCategory" class="block text-xs font-semibold text-slate-700 mb-1">Document Category</label>
+          <select id="uploadCategory" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="Manual">Equipment Manual</option>
+            <option value="Warranty">Warranty</option>
+            <option value="Technical">Technical Document</option>
+            <option value="Procedure">Procedure / SOP</option>
+          </select>
+        </div>
+
+        <!-- File Upload Panel -->
+        <div id="fileUploadPanel">
+          <input id="fileInput" type="file" accept=".pdf,.txt,.md,.csv,.json,.html,.log" multiple class="hidden" />
+          <div id="modalDropzone" class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-blue-500 hover:bg-blue-50/40 transition cursor-pointer">
+            <i data-lucide="upload-cloud" class="w-8 h-8 text-blue-600 mx-auto mb-2"></i>
+            <p class="text-sm font-semibold text-slate-800">Click to choose files or drag &amp; drop</p>
+            <p class="text-xs text-slate-500 mt-1">Supports PDF (multi-page extraction), TXT, Markdown, CSV, JSON, HTML</p>
+          </div>
+          <div id="uploadProgress" class="hidden mt-3 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-800 flex items-center gap-2">
+            <i data-lucide="loader-2" class="w-4 h-4 animate-spin shrink-0"></i>
+            <span id="uploadProgressText">Parsing document pages...</span>
+          </div>
+        </div>
+
+        <!-- Paste Text Panel -->
+        <form id="pasteDocForm" class="hidden space-y-3">
+          <div>
+            <label for="pasteTitle" class="block text-xs font-semibold text-slate-700 mb-1">Document Title</label>
+            <input id="pasteTitle" type="text" required placeholder="e.g. Kohler Generator 20RESCL Service Guide" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="pasteBody" class="block text-xs font-semibold text-slate-700 mb-1">Document Content (use "--- Page 2 ---" to split pages, or auto-paginated)</label>
+            <textarea id="pasteBody" rows="6" required placeholder="Paste manual sections, error code tables, warranty terms, or SOP steps..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+            Index &amp; Add Document
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Local LLM RAG Modal -->
+  <div id="ragModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Local LLM RAG Pipeline</h3>
+        <button id="closeRagModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="ragForm" class="p-5 space-y-4">
+        <label class="flex items-center justify-between p-3 rounded-xl bg-blue-50 border border-blue-200 cursor-pointer">
+          <div>
+            <div class="text-xs font-bold text-blue-950">Enable Local LLM Synthesis</div>
+            <div class="text-[11px] text-blue-800">Pass top retrieved manual pages to a local LLM for grounded Q&amp;A</div>
+          </div>
+          <input id="ragEnabled" type="checkbox" class="w-4 h-4 text-blue-600 rounded" />
+        </label>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Provider API</label>
+          <select id="ragProvider" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+            <option value="ollama">Ollama (http://127.0.0.1:11434/api/chat)</option>
+            <option value="openai">LM Studio / OpenAI-Compatible (/v1/chat/completions)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Endpoint URL</label>
+          <input id="ragEndpoint" type="url" required value="http://127.0.0.1:11434/api/chat" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Model Name</label>
+          <input id="ragModel" type="text" required value="llama3.2" placeholder="e.g. llama3.2, qwen2.5:7b" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+        </div>
+        <p class="text-[11px] text-slate-500">Tip: If running Ollama locally in a browser, start it with <code class="bg-slate-100 px-1 rounded">OLLAMA_ORIGINS="*"</code>. Falls back automatically to deterministic BM25 extraction if unreachable.</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelRagBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5">
+      <h3 class="text-base font-bold text-slate-900">Remove document?</h3>
+      <p id="deleteModalText" class="text-sm text-slate-600 mt-1.5">This will remove the document from your ManualMind library.</p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="cancelDeleteBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700 transition">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // Configure PDF.js worker if loaded
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf-3.11.174.worker.min.js';
+    }
+
+    const STORAGE_KEY = 'manualmind_library_v1';
+
+    const SAMPLE_DOCS = [
+      {
+        id: 'doc-bosch-800',
+        title: 'Bosch 800 Series Dishwasher — Owner & Service Manual',
+        category: 'Manual',
+        fileType: 'PDF (Indexed)',
+        addedAt: '2026-11-14',
+        pages: [
+          {
+            pageNumber: 1,
+            heading: 'Safety & Model Identification',
+            content: 'Bosch 800 Series Dishwasher (Models SHP878ZD5N, SHXM78Z55N). Read all safety instructions before operating or servicing. Disconnect electrical power at the circuit breaker before removing the lower kickplate or accessing the base pan. Grounding instructions: This appliance must be connected to a grounded metal, permanent wiring system (120V AC, 60 Hz, 12A dedicated circuit).'
+          },
+          {
+            pageNumber: 2,
+            heading: 'Control Panel & Cycle Overview',
+            content: 'Available wash cycles: Heavy (160°F sanitize option), Auto (sensor-controlled 130°F-150°F), Normal (eco wash), Speed60 (1-hour wash & dry), and Rinse. CrystalDry technology uses natural zeolite minerals in a sealed compartment to absorb moisture and release heat up to 176°F for dry plastics. Press and hold Start for 3 seconds to cancel an active cycle and initiate a 1-minute drain.'
+          },
+          {
+            pageNumber: 3,
+            heading: 'Error Codes: E01 – E09 (Heating & Power)',
+            content: 'E01 / E02 / E03 / E04 / E05: Power module relay or control board failure. Turn off breaker for 5 minutes to reset; if persistent, replace the main control module.\nE09: Heating circuit failure. The circulation pump heating element resistance should measure 10–15 ohms at room temperature. If open circuit, replace the heat pump assembly.'
+          },
+          {
+            pageNumber: 4,
+            heading: 'Error Codes: E14 – E18 (Water Inlet & Leak Protection)',
+            content: 'E14: Flow meter / reed switch fault — water inlet valve is open but no pulse is detected. Check house water supply valve and inlet screen.\nE15: Water detected in the base pan (AquaStop flood protection activated). The styrofoam float switch in the bottom sump tray has tripped, shutting off the inlet valve and running the drain pump continuously. Tip: Do not tilt the unit forward onto electronics; unplug power, remove lower toe-kick panel, dry the base pan completely with towels, and inspect door seal, sump gasket, and drain hose for leaks.\nE18: Low water supply pressure (< 15 PSI) or kinked supply line.'
+          },
+          {
+            pageNumber: 5,
+            heading: 'Error Codes: E22 – E25 (Drainage & Filters)',
+            content: 'E22: Residual water in sump due to clogged fine micro-filter. Twist the cylindrical filter assembly counter-clockwise, rinse under warm water, and reseat until arrows align.\nE24: Drain blockage or kinked drain hose. Check the garbage disposal knockout plug (must be removed on new installs), inspect the air gap, and verify the drain pump cover inside the sump snaps firmly into place (a loose pump cover causes E24).\nE25: Drain pump impeller jammed by glass or debris. Remove sump filter and snap off the white pump cover to clear the impeller.'
+          },
+          {
+            pageNumber: 6,
+            heading: 'Routine Maintenance & Filter Cleaning',
+            content: 'Clean the triple-stage filter system (coarse, fine, and micro-filter) every 2–4 weeks. Inspect spray arm nozzles for hard water scale and clear with a toothpick. Run a monthly cleaning cycle with a dishwasher cleaner tablet on Heavy cycle with no detergent or dishes.'
+          }
+        ]
+      },
+      {
+        id: 'doc-carrier-warranty',
+        title: 'Carrier Infinity 24VNA6 Heat Pump — Limited Warranty Certificate',
+        category: 'Warranty',
+        fileType: 'PDF (Indexed)',
+        addedAt: '2026-10-02',
+        pages: [
+          {
+            pageNumber: 1,
+            heading: 'Covered Equipment & Registration Requirement',
+            content: 'Carrier Corporation warrants the Infinity Series Variable-Speed Heat Pump (Model 24VNA6) against defects in materials and workmanship under normal residential use. Timely registration within 90 days of installation extends standard coverage from 5 years to 10 years for the original owner.'
+          },
+          {
+            pageNumber: 2,
+            heading: 'Duration of Coverage (Compressor & Parts)',
+            content: 'Registered Original Owner: 10-year limited warranty on all functional parts AND 10-year limited warranty on the inverter compressor from the date of original installation.\nUnregistered or Subsequent Owner: 5-year limited parts warranty and 5-year compressor warranty. Coastal installations within 1 mile of saltwater require factory SeaCoast protection to maintain coil coverage.'
+          },
+          {
+            pageNumber: 3,
+            heading: 'Exclusions & Labor Terms',
+            content: 'This limited warranty covers replacement parts only and does NOT cover labor, refrigerant recharge costs, diagnostic fees, or shipping charges. Damage caused by improper installation, lack of annual preventive maintenance, power surges without a surge protector, or non-Carrier approved refrigerants is excluded.'
+          },
+          {
+            pageNumber: 4,
+            heading: 'How to File a Warranty Claim',
+            content: 'Contact an authorized Carrier dealer with your model number, serial number, and proof of installation date. The dealer will diagnose the failed component, submit the RMA claim through Carrier Warranty Portal, and exchange the defective part. Keep annual maintenance invoices on file.'
+          }
+        ]
+      },
+      {
+        id: 'doc-fluke-87v',
+        title: 'Fluke 87V Industrial Multimeter — Technical Reference',
+        category: 'Technical',
+        fileType: 'PDF (Indexed)',
+        addedAt: '2026-09-19',
+        pages: [
+          {
+            pageNumber: 1,
+            heading: 'Safety Ratings & Specifications',
+            content: 'Fluke 87V True-RMS Industrial Multimeter. Safety compliance: IEC 61010-1 CAT III 1000 V, CAT IV 600 V, Pollution Degree 2. DC Voltage accuracy: ±(0.05% + 1). AC Bandwidth: 20 kHz. Operating temperature: -20°C to +55°C.'
+          },
+          {
+            pageNumber: 2,
+            heading: 'Low-Pass Filter & Variable Frequency Drives (VFDs)',
+            content: 'Press the yellow Function button while in AC Volts mode to activate the 800 Hz low-pass filter. This blocks high-frequency carrier noise from variable frequency motor drives (VFDs) so you can measure accurate fundamental voltage and frequency on motor terminals.'
+          },
+          {
+            pageNumber: 3,
+            heading: 'Display Alerts: LEAd, bAtt, OL, and Err',
+            content: 'LEAd alert: Appears briefly when the rotary switch is moved to or from an mA/µA/A position, reminding you to verify test lead placement in the correct current jack.\nOL: Input exceeds selected range or open circuit in Ohms/Diode mode.\nbAtt: 9V battery is low; replace immediately to maintain accuracy.\nErr / CAL Err: Internal calibration checksum error; requires factory recalibration.'
+          },
+          {
+            pageNumber: 4,
+            heading: 'Fuse Specifications & Replacement',
+            content: 'Never substitute fuses with lower voltage or interrupting ratings. Required high-energy fuses:\n1) mA/µA input: 440 mA, 1000 V fast-blow fuse (Fluke PN 943121), 10 kA interrupt rating.\n2) 10A input: 11 A, 1000 V fast-blow fuse (Fluke PN 803293), 20 kA interrupt rating.\nTo test fuses without opening the case: set meter to Ohms, insert red probe into V/Ω jack and touch the tip into the mA/µA jack (should read < 10 Ω) or 10A jack (should read < 0.5 Ω).'
+          }
+        ]
+      },
+      {
+        id: 'doc-loto-sop',
+        title: 'SOP-402: Facility Lockout/Tagout (LOTO) & Zero-Energy Verification',
+        category: 'Procedure',
+        fileType: 'Markdown SOP',
+        addedAt: '2026-12-01',
+        pages: [
+          {
+            pageNumber: 1,
+            heading: 'Purpose & Scope',
+            content: 'SOP-402 establishes mandatory energy control procedures before servicing, cleaning, or repairing any energized equipment (electrical, pneumatic, hydraulic, thermal, or gravitational). Applies to all maintenance technicians, contractors, and operators.'
+          },
+          {
+            pageNumber: 2,
+            heading: '6-Step Lockout/Tagout Sequence',
+            content: 'Step 1: Prepare for shutdown — review equipment energy sources and notify affected operators.\nStep 2: Shut down equipment using normal stopping controls.\nStep 3: Isolate all energy sources (open disconnects, close isolation valves).\nStep 4: Apply personal padlock and danger tag to each isolating device. Color codes: Red = Electrical, Blue = Mechanical/Pneumatic, Yellow = Contractor.\nStep 5: Release stored energy (bleed air lines, ground capacitors, block elevated loads).\nStep 6: Verify ZERO ENERGY STATE — test with a calibrated multimeter (Live-Dead-Live test) and attempt normal start control, then return control to OFF.'
+          },
+          {
+            pageNumber: 3,
+            heading: 'Group Lockout & Shift Handover',
+            content: 'When multiple technicians work on the same machine, place isolation keys inside a group lockbox and each technician must apply their own personal lock to the lockbox hasp. During shift handover, incoming technician applies their lock BEFORE the outgoing technician removes theirs.'
+          },
+          {
+            pageNumber: 4,
+            heading: 'Re-Energization Checklist',
+            content: '1) Inspect work area to ensure all tools are removed and machine guards are reinstalled.\n2) Verify all personnel are clear of hazard zones.\n3) Remove personal locks and tags (only the person who applied a lock may remove it).\n4) Restore energy sources and verify normal operation.'
+          }
+        ]
+      }
+    ];
+
+    const STOP_WORDS = new Set([
+      'a','an','the','is','are','was','were','be','been','being','have','has','had',
+      'do','does','did','will','would','should','could','can','may','might','must',
+      'i','me','my','we','our','you','your','it','its','they','them','this','that',
+      'these','those','what','which','who','whom','how','when','where','why',
+      'in','on','at','to','for','of','with','by','from','as','into','about','and','or','but','if','not','no'
+    ]);
+
+    const SYNONYMS = {
+      'error': ['fault', 'code', 'alert', 'err', 'troubleshoot', 'problem'],
+      'fault': ['error', 'code', 'alert', 'failure'],
+      'fix': ['repair', 'clear', 'solve', 'troubleshoot', 'dry', 'clean', 'replace', 'reset'],
+      'drain': ['e24', 'e25', 'e22', 'pump', 'sump', 'clog', 'blockage', 'hose'],
+      'leak': ['e15', 'flood', 'water', 'pan', 'aquastop', 'gasket', 'seal'],
+      'warranty': ['coverage', 'guarantee', 'claim', 'years', 'registered', 'compressor', 'parts'],
+      'fuse': ['440', '11a', '1000v', 'blow', 'interrupt'],
+      'loto': ['lockout', 'tagout', 'zero', 'energy', 'isolation', 'padlock'],
+      'lockout': ['loto', 'tagout', 'zero', 'energy', 'padlock'],
+      'multimeter': ['fluke', '87v', 'voltage', 'vfd', 'fuse', 'lead'],
+      'reset': ['breaker', 'reboot', 'power', 'cycle', 'clear'],
+      'compressor': ['chiller', 'heat', 'pump', 'hvac', 'carrier', '24vna6'],
+      'safety': ['loto', 'grounding', 'cat', '1000v', 'hazard']
+    };
+
+
+    const RAG_KEY = 'manualmind_rag_cfg_v1';
+    let ragCfg = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(RAG_KEY)) || { enabled: false, provider: 'ollama', endpoint: 'http://127.0.0.1:11434/api/chat', model: 'llama3.2' };
+      } catch {
+        return { enabled: false, provider: 'ollama', endpoint: 'http://127.0.0.1:11434/api/chat', model: 'llama3.2' };
+      }
+    })();
+
+    function updateRagBadge() {
+      const lbl = document.getElementById('ragHeaderLabel');
+      if (lbl) lbl.textContent = ragCfg.enabled ? `LLM RAG: ${ragCfg.model}` : 'LLM RAG: Off';
+    }
+
+    async function callLocalRag(query, hits) {
+      const context = hits.slice(0, 5).map(h => `[${h.doc.title}, Page ${h.page.pageNumber} — ${h.page.heading}]\n${h.page.content}`).join('\n\n---\n\n');
+      const sysPrompt = 'You are ManualMind, a technical assistant. Answer ONLY using the provided manual excerpts. Cite sources inline as [Page X]. If the excerpts lack the answer, say so clearly.';
+      const userPrompt = `Question: ${query}\n\nManual Excerpts:\n${context}`;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 25000);
+      try {
+        let body, headers = { 'Content-Type': 'application/json' };
+        if (ragCfg.provider === 'ollama') {
+          body = JSON.stringify({ model: ragCfg.model, stream: false, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: userPrompt }] });
+        } else {
+          body = JSON.stringify({ model: ragCfg.model, stream: false, messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: userPrompt }] });
+        }
+        const res = await fetch(ragCfg.endpoint, { method: 'POST', headers, body, signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const text = ragCfg.provider === 'ollama' ? data?.message?.content : data?.choices?.[0]?.message?.content;
+        if (!text) throw new Error('Empty LLM response');
+        return { ok: true, text: text.trim(), model: ragCfg.model };
+      } catch (err) {
+        return { ok: false, error: err.message };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const state = {
+      docs: [],
+      categoryFilter: 'all',
+      scopeDocId: 'all',
+      activeTab: 'ask',
+      readerDocId: null,
+      readerPage: 1,
+      readerQuery: '',
+      qaHistory: [],
+      pendingDeleteId: null
+    };
+
+    // DOM refs
+    const el = (id) => document.getElementById(id);
+    const mobileMenuBtn = el('mobileMenuBtn');
+    const closeSidebarBtn = el('closeSidebarBtn');
+    const librarySidebar = el('librarySidebar');
+    const sidebarBackdrop = el('sidebarBackdrop');
+    const tabAskBtn = el('tabAskBtn');
+    const tabReaderBtn = el('tabReaderBtn');
+    const askView = el('askView');
+    const readerView = el('readerView');
+    const docListContainer = el('docListContainer');
+    const libraryStats = el('libraryStats');
+    const scopeSelect = el('scopeSelect');
+    const searchInput = el('searchInput');
+    const clearSearchBtn = el('clearSearchBtn');
+    const askForm = el('askForm');
+    const qaResultsContainer = el('qaResultsContainer');
+    const openUploadBtn = el('openUploadBtn');
+    const sidebarDropzone = el('sidebarDropzone');
+    const uploadModal = el('uploadModal');
+    const closeUploadModalBtn = el('closeUploadModalBtn');
+    const modeFileBtn = el('modeFileBtn');
+    const modePasteBtn = el('modePasteBtn');
+    const fileUploadPanel = el('fileUploadPanel');
+    const pasteDocForm = el('pasteDocForm');
+    const fileInput = el('fileInput');
+    const modalDropzone = el('modalDropzone');
+    const uploadProgress = el('uploadProgress');
+    const uploadProgressText = el('uploadProgressText');
+    const uploadCategory = el('uploadCategory');
+    const pasteTitle = el('pasteTitle');
+    const pasteBody = el('pasteBody');
+    const resetSamplesBtn = el('resetSamplesBtn');
+    const deleteModal = el('deleteModal');
+    const deleteModalText = el('deleteModalText');
+    const cancelDeleteBtn = el('cancelDeleteBtn');
+    const confirmDeleteBtn = el('confirmDeleteBtn');
+    const toast = el('toast');
+    const toastText = el('toastText');
+
+    // Reader DOM refs
+    const readerCatBadge = el('readerCatBadge');
+    const readerDocTitle = el('readerDocTitle');
+    const readerDocMeta = el('readerDocMeta');
+    const readerFindInput = el('readerFindInput');
+    const prevPageBtn = el('prevPageBtn');
+    const nextPageBtn = el('nextPageBtn');
+    const pageIndicator = el('pageIndicator');
+    const pageJumpStrip = el('pageJumpStrip');
+    const readerPageHeading = el('readerPageHeading');
+    const readerMatchBadge = el('readerMatchBadge');
+    const readerPageContent = el('readerPageContent');
+    const askAboutDocBtn = el('askAboutDocBtn');
+
+    // The library is kept in IndexedDB, which holds far more than localStorage's ~5 MB,
+    // so whole PDF manuals survive a reload. Older localStorage libraries are moved over once.
+    const IDB_NAME = 'manualmind', IDB_STORE = 'kv';
+    function idb() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbGet(key) {
+      const db = await idb();
+      return new Promise((resolve, reject) => {
+        const r = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(key);
+        r.onsuccess = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+      });
+    }
+    async function idbSet(key, value) {
+      const db = await idb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadDocs() {
+      try {
+        const stored = await idbGet(STORAGE_KEY);
+        if (Array.isArray(stored) && stored.length > 0) { state.docs = stored; return; }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.docs = parsed;
+            await idbSet(STORAGE_KEY, parsed).then(() => localStorage.removeItem(STORAGE_KEY)).catch(() => {});
+            return;
+          }
+        }
+      } catch (e) {}
+      state.docs = JSON.parse(JSON.stringify(SAMPLE_DOCS));
+    }
+
+    function saveDocs() {
+      idbSet(STORAGE_KEY, state.docs).catch(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.docs));
+        } catch (e) {
+          showToast('Browser storage is full; this library will not survive a reload. Use Export to keep a copy.');
+        }
+      });
+    }
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function categoryBadgeClass(cat) {
+      switch (cat) {
+        case 'Warranty': return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        case 'Technical': return 'bg-violet-50 text-violet-700 border border-violet-200';
+        case 'Procedure': return 'bg-amber-50 text-amber-700 border border-amber-200';
+        default: return 'bg-blue-50 text-blue-700 border border-blue-200';
+      }
+    }
+
+    function categoryIcon(cat) {
+      switch (cat) {
+        case 'Warranty': return 'shield-check';
+        case 'Technical': return 'cpu';
+        case 'Procedure': return 'clipboard-check';
+        default: return 'book-open';
+      }
+    }
+
+    function toggleSidebar(open) {
+      if (open) {
+        librarySidebar.classList.remove('-translate-x-full');
+        sidebarBackdrop.classList.remove('hidden');
+      } else {
+        librarySidebar.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      if (tab === 'ask') {
+        askView.classList.remove('hidden');
+        readerView.classList.add('hidden');
+        tabAskBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-white text-slate-900 shadow-sm transition';
+        tabReaderBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+        tabAskBtn.setAttribute('aria-selected', 'true');
+        tabReaderBtn.setAttribute('aria-selected', 'false');
+      } else {
+        askView.classList.add('hidden');
+        readerView.classList.remove('hidden');
+        tabReaderBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-white text-slate-900 shadow-sm transition';
+        tabAskBtn.className = 'px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+        tabReaderBtn.setAttribute('aria-selected', 'true');
+        tabAskBtn.setAttribute('aria-selected', 'false');
+        if (!state.readerDocId && state.docs.length > 0) {
+          state.readerDocId = state.docs[0].id;
+          state.readerPage = 1;
+        }
+        renderReader();
+      }
+    }
+
+    function openPageInReader(docId, pageNum, highlightQuery) {
+      state.readerDocId = docId;
+      state.readerPage = pageNum || 1;
+      state.readerQuery = highlightQuery || '';
+      readerFindInput.value = state.readerQuery;
+      switchTab('reader');
+      toggleSidebar(false);
+    }
+
+    function renderSidebar() {
+      const totalPages = state.docs.reduce((sum, d) => sum + d.pages.length, 0);
+      libraryStats.textContent = `${state.docs.length} document${state.docs.length === 1 ? '' : 's'} • ${totalPages} pages`;
+
+      // Update scope dropdown
+      const currentScope = state.scopeDocId;
+      scopeSelect.innerHTML = '<option value="all">All Documents</option>' +
+        state.docs.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.title)}</option>`).join('');
+      scopeSelect.value = state.docs.some(d => d.id === currentScope) ? currentScope : 'all';
+      state.scopeDocId = scopeSelect.value;
+
+      // Filter list
+      const filtered = state.categoryFilter === 'all'
+        ? state.docs
+        : state.docs.filter(d => d.category === state.categoryFilter);
+
+      if (filtered.length === 0) {
+        docListContainer.innerHTML = `
+          <div class="text-center py-8 px-3 text-slate-500 text-xs">
+            No documents in this category yet. Upload a manual or switch filters.
+          </div>
+        `;
+      } else {
+        docListContainer.innerHTML = filtered.map(doc => {
+          const isActive = state.activeTab === 'reader' && state.readerDocId === doc.id;
+          return `
+            <div class="group rounded-xl border ${isActive ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 bg-white hover:border-slate-300'} p-3 transition cursor-pointer doc-card" data-doc-id="${escapeHtml(doc.id)}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="${categoryIcon(doc.category)}" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-900 leading-snug line-clamp-2">${escapeHtml(doc.title)}</p>
+                    <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${categoryBadgeClass(doc.category)}">${escapeHtml(doc.category)}</span>
+                      <span class="text-[11px] text-slate-500">${doc.pages.length} pg${doc.pages.length === 1 ? '' : 's'}</span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="delete-doc-btn opacity-70 sm:opacity-0 group-hover:opacity-100 p-1 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0" data-delete-id="${escapeHtml(doc.id)}" aria-label="Delete document">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function highlightText(text, tokens) {
+      const raw = String(text);
+      if (!tokens || tokens.length === 0) return escapeHtml(raw);
+      const cleanTokens = [...new Set(tokens.filter(t => t.length >= 2))].sort((a, b) => b.length - a.length);
+      if (cleanTokens.length === 0) return escapeHtml(raw);
+      const escaped = cleanTokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
+      return raw.split(regex).map((part, i) => i % 2 === 1
+        ? `<mark class="highlight-mark">${escapeHtml(part)}</mark>`
+        : escapeHtml(part)).join('');
+    }
+
+    function tokenizeQuery(query) {
+      const raw = query.toLowerCase().match(/[a-z0-9\-]+/g) || [];
+      const base = raw.filter(w => !STOP_WORDS.has(w) || /^[a-z]\d+/i.test(w));
+      const expanded = new Set(base);
+      base.forEach(w => {
+        if (SYNONYMS[w]) {
+          SYNONYMS[w].forEach(syn => expanded.add(syn));
+        }
+      });
+      return { base, expanded: Array.from(expanded), raw };
+    }
+
+    function searchDocuments(query) {
+      const { base, expanded } = tokenizeQuery(query);
+      if (base.length === 0) return { answer: null, hits: [], tokens: [] };
+
+      const targetDocs = state.scopeDocId === 'all'
+        ? state.docs
+        : state.docs.filter(d => d.id === state.scopeDocId);
+
+      const hits = [];
+
+      // Okapi BM25 over every page in scope (k1 = 1.2, b = 0.75). Error codes and other
+      // tokens with digits get double weight; synonyms count at a quarter.
+      const pagesInScope = [];
+      targetDocs.forEach(doc => doc.pages.forEach(page => {
+        const text = `${doc.title} ${page.heading} ${page.content}`.toLowerCase();
+        const words = text.match(/[a-z0-9\-]+/g) || [];
+        pagesInScope.push({ doc, page, text, words, len: words.length });
+      }));
+      const N = pagesInScope.length || 1;
+      const avgLen = pagesInScope.reduce((a, p) => a + p.len, 0) / N || 1;
+      const tfCache = new Map();
+      const termFreq = (p, tok) => {
+        const key = tok;
+        if (!p._tf) p._tf = new Map();
+        if (p._tf.has(key)) return p._tf.get(key);
+        const re = new RegExp(`\\b${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'gi');
+        const n = (p.text.match(re) || []).length;
+        p._tf.set(key, n);
+        return n;
+      };
+      const allTerms = [...new Set([...base, ...expanded])];
+      const df = {};
+      allTerms.forEach(t => { df[t] = pagesInScope.filter(p => termFreq(p, t) > 0).length; });
+      const idf = t => Math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5));
+      const k1 = 1.2, bParam = 0.75;
+      const bm25 = (p, t) => {
+        const tf = termFreq(p, t);
+        if (!tf) return 0;
+        return idf(t) * (tf * (k1 + 1)) / (tf + k1 * (1 - bParam + bParam * p.len / avgLen));
+      };
+
+      pagesInScope.forEach(p => {
+        const { doc, page } = p;
+        const haystack = p.text;
+          let score = 0;
+          const matchedTerms = new Set();
+
+          // Exact phrase bonus
+          if (query.trim().length > 3 && haystack.includes(query.trim().toLowerCase())) {
+            score += 3;
+          }
+
+          base.forEach(tok => {
+            const s1 = bm25(p, tok);
+            if (s1 > 0) {
+              const isCode = /\d/.test(tok);
+              score += s1 * (isCode ? 2 : 1);
+              matchedTerms.add(tok);
+              if (page.heading.toLowerCase().includes(tok)) score += 0.5;
+            }
+          });
+
+          expanded.forEach(tok => {
+            if (!base.includes(tok)) {
+              const s2 = bm25(p, tok);
+              if (s2 > 0) { score += s2 * 0.25; matchedTerms.add(tok); }
+            }
+          });
+
+          if (score > 0) {
+            score = Number(score.toFixed(2));
+            hits.push({
+              doc,
+              page,
+              score,
+              matchedTerms: Array.from(matchedTerms)
+            });
+          }
+      });
+
+      hits.sort((a, b) => b.score - a.score);
+      const topHits = hits.slice(0, 6);
+
+      // Synthesize a natural language answer from top sentences
+      let answerParagraphs = [];
+      if (topHits.length > 0) {
+        const usedSentences = new Set();
+        topHits.slice(0, 3).forEach(hit => {
+          const lines = hit.page.content
+            .split(/\n+|(?<=[.!?])\s+/)
+            .map(s => s.trim())
+            .filter(s => s.length > 15);
+
+          let bestLine = lines[0] || hit.page.content.slice(0, 220);
+          let bestLineScore = -1;
+
+          lines.forEach(line => {
+            const lower = line.toLowerCase();
+            let ls = 0;
+            base.forEach(t => { if (lower.includes(t)) ls += (/^[a-z]\d+/i.test(t) ? 5 : 2); });
+            expanded.forEach(t => { if (lower.includes(t)) ls += 0.5; });
+            if (ls > bestLineScore) {
+              bestLineScore = ls;
+              bestLine = line;
+            }
+          });
+
+          if (!usedSentences.has(bestLine)) {
+            usedSentences.add(bestLine);
+            answerParagraphs.push({
+              text: bestLine,
+              docId: hit.doc.id,
+              docTitle: hit.doc.title,
+              pageNumber: hit.page.pageNumber,
+              heading: hit.page.heading
+            });
+          }
+        });
+      }
+
+      return {
+        query,
+        tokens: base,
+        answerParagraphs,
+        hits: topHits
+      };
+    }
+
+    function renderQAResults() {
+      if (state.qaHistory.length === 0) {
+        qaResultsContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="search-check" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Ready to search ${state.docs.length} indexed documents</h3>
+            <p class="text-sm text-slate-600 max-w-md mx-auto mt-1.5">
+              Ask a question in plain English or enter an error code like <span class="code-chip px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-semibold">E15</span> or <span class="code-chip px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-semibold">LEAd</span>. Every answer links directly to the exact manual page.
+            </p>
+          </div>
+        `;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        return;
+      }
+
+      qaResultsContainer.innerHTML = state.qaHistory.map((item, idx) => {
+        if (item.hits.length === 0) {
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <p class="text-sm font-bold text-slate-900">"${escapeHtml(item.query)}"</p>
+                <span class="text-xs text-slate-400">No matches</span>
+              </div>
+              <p class="text-sm text-slate-600">No matching passages were found in the selected scope. Try broadening your scope to <strong>All Documents</strong>, using fewer keywords, or uploading the relevant manual.</p>
+            </div>
+          `;
+        }
+
+        const answerHtml = item.answerParagraphs.map(p => `
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 py-2 border-b border-blue-100/80 last:border-b-0">
+            <p class="text-sm text-slate-800 leading-relaxed">${highlightText(p.text, item.tokens)}</p>
+            <button type="button" class="open-page-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition self-start" data-doc-id="${escapeHtml(p.docId)}" data-page="${p.pageNumber}" data-query="${escapeHtml(item.query)}">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>p. ${p.pageNumber}</span>
+            </button>
+          </div>
+        `).join('');
+
+        const citationsHtml = item.hits.map(hit => {
+          const snippet = hit.page.content.length > 260
+            ? hit.page.content.slice(0, 260) + '…'
+            : hit.page.content;
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white p-3.5 transition">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${categoryBadgeClass(hit.doc.category)}">${escapeHtml(hit.doc.category)}</span>
+                  <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(hit.doc.title)}</span>
+                </div>
+                <button type="button" class="open-page-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 hover:border-blue-300 text-xs font-semibold transition shrink-0" data-doc-id="${escapeHtml(hit.doc.id)}" data-page="${hit.page.pageNumber}" data-query="${escapeHtml(item.query)}">
+                  <span>Open Page ${hit.page.pageNumber}</span>
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                </button>
+              </div>
+              <p class="text-xs font-semibold text-slate-700 mb-1">Page ${hit.page.pageNumber}: ${escapeHtml(hit.page.heading)}</p>
+              <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${highlightText(snippet, item.tokens)}</p>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="message-square-quote" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.query)}</h3>
+              </div>
+              ${idx === 0 ? '<button type="button" id="clearHistoryBtn" class="text-xs text-slate-500 hover:text-slate-800 font-medium shrink-0">Clear history</button>' : ''}
+            </div>
+
+            ${item.llmAnswer ? `
+            <div class="p-5 bg-indigo-50/60 border-b border-slate-200">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                  <span>Local LLM RAG Synthesis (${escapeHtml(item.llmModel || 'Local')})</span>
+                </div>
+              </div>
+              <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(item.llmAnswer)}</p>
+            </div>` : item.llmError ? `
+            <div class="px-5 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-900">
+              Local LLM unreachable (${escapeHtml(item.llmError)}). If Ollama is running, start it with OLLAMA_ORIGINS set to allow this page. Showing the keyword (BM25) answer instead.
+            </div>` : ''}
+            <!-- Synthesized Answer -->
+            <div class="p-5 bg-blue-50/40 border-b border-slate-200">
+              <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 mb-2">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Answer with Page References</span>
+              </div>
+              <div class="space-y-1">
+                ${answerHtml}
+              </div>
+            </div>
+
+            <!-- Source Page Excerpts -->
+            <div class="p-5">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Supporting Pages (${item.hits.length} found)</p>
+              <div class="grid grid-cols-1 gap-2.5">
+                ${citationsHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function renderReader() {
+      const doc = state.docs.find(d => d.id === state.readerDocId) || state.docs[0];
+      if (!doc) {
+        readerDocTitle.textContent = 'No documents available';
+        readerDocMeta.textContent = 'Upload a manual or restore sample documents.';
+        readerPageContent.textContent = '';
+        pageJumpStrip.innerHTML = '';
+        return;
+      }
+
+      state.readerDocId = doc.id;
+      if (state.readerPage < 1) state.readerPage = 1;
+      if (state.readerPage > doc.pages.length) state.readerPage = doc.pages.length;
+
+      const page = doc.pages[state.readerPage - 1];
+      readerCatBadge.textContent = doc.category;
+      readerCatBadge.className = `px-2 py-0.5 rounded-full text-[11px] font-semibold ${categoryBadgeClass(doc.category)}`;
+      readerDocTitle.textContent = doc.title;
+      readerDocMeta.textContent = `${doc.fileType} • ${doc.pages.length} pages • Added ${doc.addedAt}`;
+      pageIndicator.textContent = `Page ${state.readerPage} / ${doc.pages.length}`;
+      prevPageBtn.disabled = state.readerPage <= 1;
+      nextPageBtn.disabled = state.readerPage >= doc.pages.length;
+
+      // Page pills
+      const tokens = state.readerQuery ? tokenizeQuery(state.readerQuery).base : [];
+      pageJumpStrip.innerHTML = doc.pages.map(p => {
+        const isCurrent = p.pageNumber === state.readerPage;
+        const hasMatch = tokens.length > 0 && tokens.some(t => (`${p.heading} ${p.content}`).toLowerCase().includes(t));
+        return `
+          <button type="button" class="reader-page-pill px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 transition ${
+            isCurrent
+              ? 'bg-blue-600 text-white shadow-xs'
+              : hasMatch
+                ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }" data-jump-page="${p.pageNumber}">
+            p. ${p.pageNumber}${hasMatch && !isCurrent ? ' •' : ''}
+          </button>
+        `;
+      }).join('');
+
+      readerPageHeading.textContent = `Page ${page.pageNumber} — ${page.heading}`;
+      if (tokens.length > 0) {
+        const matchCount = tokens.reduce((acc, t) => {
+          const m = page.content.toLowerCase().match(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'));
+          return acc + (m ? m.length : 0);
+        }, 0);
+        if (matchCount > 0) {
+          readerMatchBadge.textContent = `${matchCount} match${matchCount === 1 ? '' : 'es'} highlighted`;
+          readerMatchBadge.classList.remove('hidden');
+        } else {
+          readerMatchBadge.classList.add('hidden');
+        }
+      } else {
+        readerMatchBadge.classList.add('hidden');
+      }
+
+      readerPageContent.innerHTML = highlightText(page.content, tokens);
+      renderSidebar();
+    }
+
+    async function runQuery(q) {
+      const trimmed = q.trim();
+      if (!trimmed) return;
+      const result = searchDocuments(trimmed);
+      state.qaHistory.unshift(result);
+      if (state.qaHistory.length > 12) state.qaHistory.pop();
+      switchTab('ask');
+      renderQAResults();
+      if (ragCfg.enabled && result.hits.length > 0) {
+        const ragRes = await callLocalRag(trimmed, result.hits);
+        if (ragRes.ok) {
+          result.llmAnswer = ragRes.text;
+          result.llmModel = ragRes.model;
+        } else {
+          result.llmError = ragRes.error;
+        }
+        renderQAResults();
+      }
+    }
+
+    // Document Ingestion
+    function splitTextIntoPages(rawText) {
+      const text = rawText.replace(/\r\n/g, '\n').trim();
+      if (!text) return [{ pageNumber: 1, heading: 'Page 1', content: '(Empty document)' }];
+
+      // Check for explicit page markers or form feeds
+      const explicitSplit = text.split(/\f|\n-{3,}\s*Page\s*\d+\s*-{3,}\n/i).map(s => s.trim()).filter(Boolean);
+      if (explicitSplit.length > 1) {
+        return explicitSplit.map((chunk, i) => ({
+          pageNumber: i + 1,
+          heading: chunk.split('\n')[0].slice(0, 60) || `Page ${i + 1}`,
+          content: chunk
+        }));
+      }
+
+      // Auto-paginate ~1600 chars by paragraph boundary
+      const paragraphs = text.split(/\n\s*\n/);
+      const pages = [];
+      let current = '';
+      paragraphs.forEach(p => {
+        if ((current + '\n\n' + p).length > 1600 && current.length > 0) {
+          pages.push(current.trim());
+          current = p;
+        } else {
+          current = current ? current + '\n\n' + p : p;
+        }
+      });
+      if (current.trim()) pages.push(current.trim());
+
+      return pages.map((chunk, i) => ({
+        pageNumber: i + 1,
+        heading: chunk.split('\n')[0].replace(/^#+\s*/, '').slice(0, 60) || `Section ${i + 1}`,
+        content: chunk
+      }));
+    }
+
+    async function extractPdfPages(file) {
+      if (typeof pdfjsLib === 'undefined') {
+        throw new Error('PDF parser library is unavailable offline.');
+      }
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        uploadProgressText.textContent = `Extracting page ${i} of ${pdf.numPages} from ${file.name}...`;
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const strings = content.items.map(item => item.str);
+        const text = strings.join(' ').replace(/\s{2,}/g, ' ').trim();
+        pages.push({
+          pageNumber: i,
+          heading: text.slice(0, 60) || `Page ${i}`,
+          content: text || '(No selectable text found on this page)'
+        });
+      }
+      return pages;
+    }
+
+    async function handleFiles(files) {
+      if (!files || files.length === 0) return;
+      uploadProgress.classList.remove('hidden');
+      const category = uploadCategory.value;
+      let addedCount = 0;
+
+      for (const file of files) {
+        try {
+          uploadProgressText.textContent = `Indexing ${file.name}...`;
+          let pages = [];
+          let fileType = 'Text Document';
+          if (file.name.toLowerCase().endsWith('.pdf')) {
+            pages = await extractPdfPages(file);
+            fileType = 'PDF (Uploaded)';
+          } else {
+            const text = await file.text();
+            pages = splitTextIntoPages(text);
+            fileType = file.name.split('.').pop().toUpperCase() + ' (Uploaded)';
+          }
+
+          const newDoc = {
+            id: 'doc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            title: file.name.replace(/\.[^.]+$/, ''),
+            category,
+            fileType,
+            addedAt: new Date().toISOString().slice(0, 10),
+            pages
+          };
+
+          state.docs.unshift(newDoc);
+          addedCount++;
+        } catch (err) {
+          showToast(`Could not parse ${file.name}: ${err.message}`);
+        }
+      }
+
+      uploadProgress.classList.add('hidden');
+      if (addedCount > 0) {
+        saveDocs();
+        renderSidebar();
+        closeUploadModal();
+        showToast(`Indexed ${addedCount} document${addedCount > 1 ? 's' : ''} with page references`);
+      }
+    }
+
+    function openUploadModal() {
+      uploadModal.classList.remove('hidden');
+      uploadModal.classList.add('flex');
+    }
+
+    function closeUploadModal() {
+      uploadModal.classList.add('hidden');
+      uploadModal.classList.remove('flex');
+    }
+
+    // Event Listeners
+    mobileMenuBtn.addEventListener('click', () => toggleSidebar(true));
+    closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
+    sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
+
+    tabAskBtn.addEventListener('click', () => switchTab('ask'));
+    tabReaderBtn.addEventListener('click', () => switchTab('reader'));
+
+    // Category filter pills
+    el('categoryFilterBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-pill');
+      if (!btn) return;
+      state.categoryFilter = btn.dataset.cat;
+      document.querySelectorAll('.cat-pill').forEach(p => {
+        p.className = p.dataset.cat === state.categoryFilter
+          ? 'cat-pill px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900 text-white transition'
+          : 'cat-pill px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+      renderSidebar();
+    });
+
+    // Document list clicks (select or delete)
+    docListContainer.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('.delete-doc-btn');
+      if (delBtn) {
+        e.stopPropagation();
+        const id = delBtn.dataset.deleteId;
+        const doc = state.docs.find(d => d.id === id);
+        if (!doc) return;
+        state.pendingDeleteId = id;
+        deleteModalText.textContent = `Remove "${doc.title}" (${doc.pages.length} pages) from your library?`;
+        deleteModal.classList.remove('hidden');
+        deleteModal.classList.add('flex');
+        return;
+      }
+      const card = e.target.closest('.doc-card');
+      if (card) {
+        openPageInReader(card.dataset.docId, 1, '');
+      }
+    });
+
+    cancelDeleteBtn.addEventListener('click', () => {
+      state.pendingDeleteId = null;
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    });
+
+    confirmDeleteBtn.addEventListener('click', () => {
+      if (state.pendingDeleteId) {
+        state.docs = state.docs.filter(d => d.id !== state.pendingDeleteId);
+        if (state.readerDocId === state.pendingDeleteId) {
+          state.readerDocId = state.docs[0] ? state.docs[0].id : null;
+          state.readerPage = 1;
+        }
+        saveDocs();
+        renderSidebar();
+        if (state.activeTab === 'reader') renderReader();
+        showToast('Document removed from library');
+      }
+      state.pendingDeleteId = null;
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    });
+
+    resetSamplesBtn.addEventListener('click', () => {
+      const existingIds = new Set(state.docs.map(d => d.id));
+      let restored = 0;
+      SAMPLE_DOCS.forEach(s => {
+        if (!existingIds.has(s.id)) {
+          state.docs.push(JSON.parse(JSON.stringify(s)));
+          restored++;
+        }
+      });
+      saveDocs();
+      renderSidebar();
+      showToast(restored > 0 ? `Restored ${restored} sample document(s)` : 'All sample documents are already loaded');
+    });
+
+    // Search & Ask
+    scopeSelect.addEventListener('change', () => {
+      state.scopeDocId = scopeSelect.value;
+    });
+
+    searchInput.addEventListener('input', () => {
+      clearSearchBtn.classList.toggle('hidden', searchInput.value.length === 0);
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      searchInput.focus();
+    });
+
+    askForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runQuery(searchInput.value);
+    });
+
+    document.querySelectorAll('.suggestion-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const text = chip.textContent.trim();
+        searchInput.value = text;
+        clearSearchBtn.classList.remove('hidden');
+        runQuery(text);
+      });
+    });
+
+    qaResultsContainer.addEventListener('click', (e) => {
+      const openBtn = e.target.closest('.open-page-btn');
+      if (openBtn) {
+        openPageInReader(openBtn.dataset.docId, parseInt(openBtn.dataset.page, 10), openBtn.dataset.query);
+        return;
+      }
+      if (e.target.closest('#clearHistoryBtn')) {
+        state.qaHistory = [];
+        renderQAResults();
+      }
+    });
+
+    // Reader controls
+    prevPageBtn.addEventListener('click', () => {
+      if (state.readerPage > 1) {
+        state.readerPage--;
+        renderReader();
+      }
+    });
+
+    nextPageBtn.addEventListener('click', () => {
+      const doc = state.docs.find(d => d.id === state.readerDocId);
+      if (doc && state.readerPage < doc.pages.length) {
+        state.readerPage++;
+        renderReader();
+      }
+    });
+
+    pageJumpStrip.addEventListener('click', (e) => {
+      const btn = e.target.closest('.reader-page-pill');
+      if (btn) {
+        state.readerPage = parseInt(btn.dataset.jumpPage, 10);
+        renderReader();
+      }
+    });
+
+    readerFindInput.addEventListener('input', () => {
+      state.readerQuery = readerFindInput.value;
+      renderReader();
+    });
+
+    askAboutDocBtn.addEventListener('click', () => {
+      if (state.readerDocId) {
+        state.scopeDocId = state.readerDocId;
+        scopeSelect.value = state.readerDocId;
+        switchTab('ask');
+        searchInput.focus();
+      }
+    });
+
+    // Upload Modal & Drag-and-Drop
+    openUploadBtn.addEventListener('click', openUploadModal);
+    sidebarDropzone.addEventListener('click', openUploadModal);
+    closeUploadModalBtn.addEventListener('click', closeUploadModal);
+
+    modeFileBtn.addEventListener('click', () => {
+      modeFileBtn.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-xs transition';
+      modePasteBtn.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+      fileUploadPanel.classList.remove('hidden');
+      pasteDocForm.classList.add('hidden');
+    });
+
+    modePasteBtn.addEventListener('click', () => {
+      modePasteBtn.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-xs transition';
+      modeFileBtn.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+      pasteDocForm.classList.remove('hidden');
+      fileUploadPanel.classList.add('hidden');
+    });
+
+    modalDropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    [sidebarDropzone, modalDropzone].forEach(zone => {
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('border-blue-500', 'bg-blue-50');
+      });
+      zone.addEventListener('dragleave', () => {
+        zone.classList.remove('border-blue-500', 'bg-blue-50');
+      });
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('border-blue-500', 'bg-blue-50');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+    });
+
+    pasteDocForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = pasteTitle.value.trim();
+      const body = pasteBody.value.trim();
+      if (!title || !body) return;
+      const newDoc = {
+        id: 'doc-' + Date.now(),
+        title,
+        category: uploadCategory.value,
+        fileType: 'Pasted Text',
+        addedAt: new Date().toISOString().slice(0, 10),
+        pages: splitTextIntoPages(body)
+      };
+      state.docs.unshift(newDoc);
+      saveDocs();
+      renderSidebar();
+      pasteTitle.value = '';
+      pasteBody.value = '';
+      closeUploadModal();
+      showToast(`Added "${title}" (${newDoc.pages.length} page${newDoc.pages.length > 1 ? 's' : ''})`);
+    });
+
+
+    const ragModal = el('ragModal');
+    el('openRagBtn').addEventListener('click', () => {
+      el('ragEnabled').checked = !!ragCfg.enabled;
+      el('ragProvider').value = ragCfg.provider || 'ollama';
+      el('ragEndpoint').value = ragCfg.endpoint || 'http://127.0.0.1:11434/api/chat';
+      el('ragModel').value = ragCfg.model || 'llama3.2';
+      ragModal.classList.remove('hidden');
+      ragModal.classList.add('flex');
+    });
+    const closeRag = () => { ragModal.classList.add('hidden'); ragModal.classList.remove('flex'); };
+    el('closeRagModalBtn').addEventListener('click', closeRag);
+    el('cancelRagBtn').addEventListener('click', closeRag);
+    el('ragProvider').addEventListener('change', e => {
+      el('ragEndpoint').value = e.target.value === 'ollama' ? 'http://127.0.0.1:11434/api/chat' : 'http://127.0.0.1:1234/v1/chat/completions';
+    });
+    el('ragForm').addEventListener('submit', e => {
+      e.preventDefault();
+      ragCfg = {
+        enabled: el('ragEnabled').checked,
+        provider: el('ragProvider').value,
+        endpoint: el('ragEndpoint').value.trim(),
+        model: el('ragModel').value.trim() || 'llama3.2'
+      };
+      try { localStorage.setItem(RAG_KEY, JSON.stringify(ragCfg)); } catch {}
+      updateRagBadge();
+      closeRag();
+      showToast(ragCfg.enabled ? `Local LLM RAG enabled (${ragCfg.model})` : 'Local LLM RAG disabled');
+    });
+    updateRagBadge();
+
+    // Initialize
+    loadDocs().then(() => {
+      renderSidebar();
+      // Run an initial helpful query so the workspace opens rich and demonstrates page citations immediately
+      runQuery('What does error code E15 mean?');
+    });
+  </script>
+</body>
+</html>

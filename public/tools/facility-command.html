@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facility Command Center</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#172238;--line:#26344d;--text:#edf3ff;--muted:#91a0b9;--blue:#6ea8fe;--cyan:#4dd4c6;--orange:#ffb454;--red:#ff6b79;--green:#57d6a0;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#1d3152 0,transparent 32%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{display:flex;min-height:100vh}.sidebar{width:245px;padding:25px 16px;border-right:1px solid var(--line);background:#0c1425;display:flex;flex-direction:column;gap:25px;flex-shrink:0}.brand{display:flex;gap:12px;align-items:center;padding:0 10px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#5e9cff,#4dd4c6);display:grid;place-items:center;color:#081426;font-size:20px;font-weight:900}.brand strong{display:block;font-size:15px;letter-spacing:.2px}.brand small{color:var(--muted);font-size:11px}.nav-label{color:#667792;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:0 12px;margin-bottom:6px}.nav{display:grid;gap:5px}.nav button{border:0;color:#aebbd0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:12px;align-items:center}.nav button:hover,.nav button.active{background:#1a2943;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--blue)}.nav .ico{width:19px;text-align:center;color:#8eacd7;font-size:16px}.side-bottom{margin-top:auto;border:1px solid var(--line);border-radius:13px;padding:13px;background:#111c30}.side-bottom small{color:var(--muted)}.main{flex:1;min-width:0;padding:27px clamp(18px,3vw,42px) 50px;max-width:1700px;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:27px}.eyebrow{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--cyan);font-weight:800}.topbar h1{font-size:27px;margin:3px 0 0;letter-spacing:-.7px}.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.select,.field,input,textarea,select{background:#0d1729;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 12px;outline:none}.select:focus,input:focus,textarea:focus,select:focus{border-color:var(--blue)}.btn{border:1px solid var(--line);background:#1a2943;color:var(--text);padding:10px 14px;border-radius:10px;font-weight:700}.btn:hover{filter:brightness(1.15)}.btn.primary{background:linear-gradient(135deg,#438cf3,#3978d8);border-color:#5798f7;color:white}.btn.ghost{background:transparent}.btn.small{padding:6px 10px;font-size:12px;border-radius:8px}.btn.danger{color:#ff9aa4;border-color:#743744;background:#311d2a}.content{display:none}.content.active{display:block}.welcome{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px;gap:12px;flex-wrap:wrap}.welcome h2{margin:0;font-size:19px}.welcome p{margin:3px 0 0;color:var(--muted)}.grid{display:grid;gap:15px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}.card{background:linear-gradient(145deg,rgba(23,34,56,.96),rgba(17,26,44,.96));border:1px solid var(--line);border-radius:var(--radius);padding:17px;min-width:0}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat-icon{width:32px;height:32px;border-radius:10px;background:#223654;display:grid;place-items:center;color:var(--blue);font-size:16px}.stat-value{font-size:29px;font-weight:800;letter-spacing:-1px;margin:8px 0 0}.stat-note{color:var(--muted);font-size:11px}.stat-note b{color:var(--green)}.two-col{grid-template-columns:1.35fr 1fr}.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.section-head h3{font-size:15px;margin:0}.muted{color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#7f90ac;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:800;padding:10px 9px;border-bottom:1px solid var(--line)}td{padding:12px 9px;border-bottom:1px solid rgba(38,52,77,.65);font-size:12px}tr:last-child td{border-bottom:0}.status{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:800;background:#25354d;color:#b8c9e3}.status.open,.status.overdue{background:#3b202d;color:#ff9ba7}.status.inprogress,.status.progress{background:#3a3020;color:#ffd08a}.status.done,.status.completed{background:#17372f;color:#79e0b4}.status.scheduled{background:#1d3151;color:#8fbdff}.priority{font-weight:800}.priority.High{color:var(--red)}.priority.Medium{color:var(--orange)}.priority.Low{color:var(--green)}.bar-list{display:grid;gap:14px}.bar-row{display:grid;grid-template-columns:105px 1fr 68px;gap:10px;align-items:center;font-size:12px}.bar-track{height:8px;background:#26354c;border-radius:20px;overflow:hidden}.bar-fill{height:100%;background:linear-gradient(90deg,#538ff0,#50d0c4);border-radius:20px}.task-list{display:grid;gap:10px}.task{display:flex;gap:10px;align-items:center;padding:10px;background:#101b2e;border-radius:10px}.task-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);flex-shrink:0}.task strong{display:block;font-size:12px}.task small{color:var(--muted)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}.toolbar input{min-width:180px;flex:1}.toolbar select{min-width:135px}.empty{text-align:center;color:var(--muted);padding:30px}.asset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.asset-card{cursor:pointer;transition:.18s}.asset-card:hover{transform:translateY(-2px);border-color:#557cb4}.asset-symbol{width:40px;height:40px;border-radius:12px;background:#203756;display:grid;place-items:center;font-size:19px;margin-bottom:13px}.asset-card h3{margin:0 0 3px;font-size:14px}.asset-card p{margin:0;color:var(--muted);font-size:11px}.asset-meta{display:flex;justify-content:space-between;margin-top:15px;padding-top:12px;border-top:1px solid var(--line);font-size:11px}.map-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,.8fr);gap:15px}.building{background:#0d1728;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:410px}.floor-tabs{display:flex;gap:7px;margin-bottom:13px;flex-wrap:wrap}.floor-tabs button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#142139;color:var(--muted);font-size:11px}.floor-tabs button.active{background:#294b78;color:#fff;border-color:#4d8bdc}.floorplan{display:grid;grid-template-columns:1.2fr .8fr 1fr;grid-template-rows:105px 95px 110px;gap:7px;min-height:325px}.room{border:1px solid #3a5274;background:#172a45;border-radius:9px;padding:10px;position:relative;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:.15s}.room:hover{border-color:var(--cyan);background:#1d3857}.room strong{font-size:12px}.room small{color:#9fb1ca;font-size:10px}.room .pin{font-size:17px}.room.alert{border-color:#a85b60;background:#382432}.room.good{border-color:#347a69}.room:nth-child(1){grid-column:1;grid-row:1}.room:nth-child(2){grid-column:2;grid-row:1}.room:nth-child(3){grid-column:3;grid-row:1}.room:nth-child(4){grid-column:1;grid-row:2}.room:nth-child(5){grid-column:2 / 4;grid-row:2}.room:nth-child(6){grid-column:1 / 3;grid-row:3}.room:nth-child(7){grid-column:3;grid-row:3}.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:10px}.legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}.legend span:nth-child(2):before{background:var(--red)}.legend span:nth-child(3):before{background:var(--orange)}.chart{height:210px;display:flex;align-items:end;gap:12px;padding:18px 4px 0;border-bottom:1px solid var(--line)}.chart-col{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px}.chart-bar{width:min(100%,36px);background:linear-gradient(180deg,#62b3f7,#477bd9);border-radius:6px 6px 2px 2px;min-height:3px;position:relative}.chart-col small{color:var(--muted);font-size:10px}.chart-col em{font-style:normal;font-size:10px;color:#b8c9e3}.modal-backdrop{position:fixed;inset:0;background:rgba(2,7,16,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-backdrop.show{display:flex}.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#121e33;border:1px solid #344866;border-radius:17px;padding:21px;box-shadow:0 25px 90px #0009}.modal h2{font-size:19px;margin:0 0 16px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-field{display:grid;gap:5px}.form-field.full{grid-column:1/-1}.form-field label{font-size:11px;color:#aab9cf;font-weight:700}.form-field input,.form-field select,.form-field textarea{width:100%}.form-field textarea{min-height:75px;resize:vertical}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.toast{position:fixed;bottom:20px;right:20px;background:#183b34;border:1px solid #3e806c;color:#a2f0d1;padding:12px 16px;border-radius:10px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:none}.toast.err{background:#3b1e28;border-color:#9e4959;color:#ffb8c0}.mobile-menu{display:none}.audit-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(38,52,77,.5);font-size:12px}.audit-row:last-child{border-bottom:0}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}.asset-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.sidebar{position:fixed;z-index:8;left:-260px;top:0;bottom:0;transition:.2s;box-shadow:20px 0 50px #0008}.sidebar.open{left:0}.mobile-menu{display:inline-flex}.main{padding:19px 14px 40px}.topbar{align-items:flex-start}.topbar h1{font-size:22px}.top-actions .select{max-width:140px}.welcome{align-items:flex-start;flex-direction:column;gap:12px}.map-layout{grid-template-columns:1fr}.asset-grid{grid-template-columns:1fr 1fr}.three-col{grid-template-columns:1fr}.bar-row{grid-template-columns:85px 1fr 56px}}
+@media(max-width:480px){.stats{gap:9px}.card{padding:13px}.stat-value{font-size:24px}.asset-grid{grid-template-columns:1fr}.top-actions .select{display:none}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}.floorplan{grid-template-rows:90px 85px 95px;gap:5px}.room{padding:7px}.room strong{font-size:10px}.room small{font-size:9px}}
+</style>
+</head>
+<body>
+<div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><a href="/tools" style="color:#F2BC48;font-weight:600;text-decoration:none">&#8592; BuildKeep Toolbox</a><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo">FC</div><div><strong>Facility Command</strong><small>OPERATIONS CONSOLE</small></div></div>
+ <div><div class="nav-label">WORKSPACE</div><nav class="nav">
+ <button class="active" data-page="overview"><span class="ico">▦</span>Overview</button>
+ <button data-page="workorders"><span class="ico">▤</span>Work orders</button>
+ <button data-page="preventive"><span class="ico">◷</span>Preventative maintenance</button>
+ <button data-page="assets"><span class="ico">⌂</span>Equipment &amp; assets</button>
+ <button data-page="analytics"><span class="ico">▥</span>Spending &amp; analytics</button>
+ <button data-page="map"><span class="ico">⌖</span>Building map</button>
+ </nav></div>
+ <div class="side-bottom"><small>ACTIVE FACILITY</small><div style="font-weight:800;margin:4px 0" id="sideFacility">Riverside Hotel</div><small id="sideNote">Isolated facility dataset · Local persistence</small></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div style="display:flex;gap:12px;align-items:center"><button class="btn ghost mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">FACILITY OPERATIONS</div><h1 id="pageTitle">Overview</h1></div></div><div class="top-actions"><select class="select" id="facilitySelect"><option value="Riverside Hotel">Riverside Hotel</option><option value="Northside Apartments">Northside Apartments</option><option value="West Warehouse">West Warehouse</option></select><button class="btn primary" id="quickAdd">＋ New work order</button></div></header>
+
+ <section class="content active" id="overview">
+  <div class="welcome"><div><h2>Operations overview</h2><p>Live metrics computed from the active facility's work orders, PM schedule, and assets.</p></div><span class="muted" id="today"></span></div>
+  <div class="grid stats">
+   <div class="card"><div class="stat-top"><span>Open work orders</span><span class="stat-icon">▤</span></div><div class="stat-value" id="statOpen">0</div><div class="stat-note"><b>Active queue</b> · open &amp; in progress</div></div>
+   <div class="card"><div class="stat-top"><span>Overdue PM tasks</span><span class="stat-icon">◷</span></div><div class="stat-value" id="statOverdue">0</div><div class="stat-note">Requires attention</div></div>
+   <div class="card"><div class="stat-top"><span>Assets tracked</span><span class="stat-icon">⌂</span></div><div class="stat-value" id="statAssets">0</div><div class="stat-note" id="statAreasNote">Across facility areas</div></div>
+   <div class="card"><div class="stat-top"><span>Recorded work order spend</span><span class="stat-icon">$</span></div><div class="stat-value" id="statSpend">$0</div><div class="stat-note">Sum of logged order costs</div></div>
+  </div>
+  <div class="grid two-col">
+   <div class="card"><div class="section-head"><h3>Work order activity</h3><button class="btn ghost" onclick="showPage('workorders')">View all →</button></div><div class="table-wrap"><table><thead><tr><th>Task</th><th>Area</th><th>Priority</th><th>Status</th></tr></thead><tbody id="overviewOrders"></tbody></table></div></div>
+   <div class="card"><div class="section-head"><h3>Upcoming maintenance</h3><button class="btn ghost" onclick="showPage('preventive')">Schedule →</button></div><div class="task-list" id="upcomingTasks"></div></div>
+  </div>
+  <div class="grid two-col" style="margin-top:15px">
+   <div class="card"><div class="section-head"><h3>Spend by category</h3><span class="muted">Computed from orders</span></div><div class="bar-list" id="spendBars"></div></div>
+   <div class="card"><div class="section-head"><h3>Facility health</h3><span class="status completed" id="healthBadge">Operational</span></div><div class="grid three-col"><div><div class="stat-value" style="font-size:24px" id="healthUptime">100%</div><small class="muted">Assets in Good condition</small></div><div><div class="stat-value" style="font-size:24px" id="healthPmRate">100%</div><small class="muted">PM completion</small></div><div><div class="stat-value" style="font-size:24px" id="healthHighOpen">0</div><small class="muted">Open high-priority</small></div></div><p class="muted" style="font-size:11px;margin:20px 0 0">Calculated directly from live asset conditions, PM status, and open high-priority work orders.</p></div>
+  </div>
+ </section>
+
+ <section class="content" id="workorders">
+  <div class="welcome"><div><h2>Work order management</h2><p>Log issues, assign ownership, edit or remove records, and track repairs.</p></div><button class="btn primary" onclick="openOrderModal()">＋ Create work order</button></div>
+  <div class="toolbar"><input id="orderSearch" placeholder="Search work orders, areas, assets..."><select id="orderStatus"><option value="">All statuses</option><option>Open</option><option>In progress</option><option>Completed</option></select><select id="orderPriority"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Work order</th><th>Area / asset</th><th>Assigned to</th><th>Due date</th><th>Cost</th><th>Priority</th><th>Status</th><th></th></tr></thead><tbody id="ordersTable"></tbody></table></div></div>
+ </section>
+
+ <section class="content" id="preventive">
+  <div class="welcome"><div><h2>Preventative maintenance</h2><p>Recurring inspections and service tasks designed to prevent failures.</p></div><button class="btn primary" onclick="openPmModal()">＋ Add PM task</button></div>
+  <div class="grid stats"><div class="card"><div class="stat-top">Scheduled total</div><div class="stat-value" id="pmScheduled">0</div><div class="stat-note">Planned tasks</div></div><div class="card"><div class="stat-top">Completed</div><div class="stat-value" id="pmComplete">0</div><div class="stat-note">Finished tasks</div></div><div class="card"><div class="stat-top">Overdue</div><div class="stat-value" id="pmLate">0</div><div class="stat-note">Needs attention</div></div><div class="card"><div class="stat-top">Completion rate</div><div class="stat-value" id="pmRate">0%</div><div class="stat-note">Active facility</div></div></div>
+  <div class="card"><div class="section-head"><h3>Maintenance schedule</h3><span class="muted">Complete, edit, or remove tasks</span></div><div class="table-wrap"><table><thead><tr><th>Task</th><th>Equipment</th><th>Frequency</th><th>Next due</th><th>Assigned to</th><th>Status</th><th></th></tr></thead><tbody id="pmTable"></tbody></table></div></div>
+ </section>
+
+ <section class="content" id="assets">
+  <div class="welcome"><div><h2>Equipment &amp; asset register</h2><p>A central record of facility equipment, service history, and replacement planning.</p></div><button class="btn primary" onclick="openAssetModal()">＋ Add asset</button></div>
+  <div class="toolbar"><input id="assetSearch" placeholder="Search equipment or location..."><select id="assetType"><option value="">All categories</option><option>HVAC</option><option>Plumbing</option><option>Electrical</option><option>Safety</option><option>Appliance</option><option>Material Handling</option></select></div>
+  <div class="grid asset-grid" id="assetGrid"></div>
+ </section>
+
+ <section class="content" id="analytics">
+  <div class="welcome"><div><h2>Spending &amp; performance</h2><p>Live totals, category breakdowns, audit trail, and JSON backup/restore.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="file" id="importFile" accept=".json,application/json" style="display:none"><button class="btn" onclick="document.getElementById('importFile').click()">↑ Import JSON</button><button class="btn" onclick="exportData()">↓ Export JSON</button></div></div>
+  <div class="grid stats"><div class="card"><div class="stat-top">Total recorded spend</div><div class="stat-value" id="yearSpend">$0</div><div class="stat-note">All work orders</div></div><div class="card"><div class="stat-top">Average completed order</div><div class="stat-value" id="avgCost">$0</div><div class="stat-note">Completed repairs</div></div><div class="card"><div class="stat-top">Highest cost category</div><div class="stat-value" style="font-size:22px" id="topCategory">—</div><div class="stat-note" id="topCatNote">From logged orders</div></div><div class="card"><div class="stat-top">Open commitments</div><div class="stat-value" id="openCommit">$0</div><div class="stat-note">Open &amp; in-progress spend</div></div></div>
+  <div class="grid two-col"><div class="card"><div class="section-head"><h3>Monthly maintenance spend</h3><span class="muted">Grouped by order due month</span></div><div class="chart" id="spendChart"></div></div><div class="card"><div class="section-head"><h3>Cost by category</h3><span class="muted">Calculated from work orders</span></div><div class="bar-list" id="categoryBars"></div></div></div>
+  <div class="card" style="margin-top:15px"><div class="section-head"><h3>Audit history</h3><span class="muted" id="auditCount">0 events</span></div><div id="auditList"></div></div>
+ </section>
+
+ <section class="content" id="map">
+  <div class="welcome"><div><h2>Interactive building map</h2><p>Areas highlight red automatically when open work orders exist in that zone.</p></div><span class="status completed" id="mapBadge">Riverside · Main building</span></div>
+  <div class="map-layout"><div class="building"><div class="section-head"><h3 id="floorTitle">Ground floor plan</h3><span class="muted">Live status overlay</span></div><div class="floor-tabs" id="floorTabs"></div><div class="floorplan" id="floorplan"></div><div class="legend"><span>Healthy</span><span>Open issue</span><span>Scheduled service</span></div></div><div class="card"><div class="section-head"><h3 id="areaTitle">Select an area</h3></div><div id="areaDetails" class="muted">Select a room on the map to see its details, linked assets, and work orders.</div></div></div>
+ </section>
+</main>
+</div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2 id="modalTitle">Create work order</h2><form id="modalForm"><div id="modalFields" class="form-grid"></div><div class="modal-actions" id="modalActions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" type="submit">Save record</button></div></form></div></div>
+<div class="toast" id="toast">Saved</div>
+<script>
+const $=s=>document.querySelector(s);
+const today=new Date();const iso=d=>{if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))return d;const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const plus=n=>{let d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+const SEED_FACILITIES={
+  'Riverside Hotel':{
+    badge:'Riverside · Main building',
+    orders:[
+      {id:'WO-1048',title:'Guest room PTAC not cooling',area:'Room 204',asset:'HVAC-02',assigned:'Maintenance',due:plus(0),priority:'High',status:'Open',cost:180,notes:'Guest reported warm room.'},
+      {id:'WO-1047',title:'Repair leaking sink drain',area:'Room 118',asset:'PL-01',assigned:'Maintenance',due:plus(1),priority:'Medium',status:'In progress',cost:95,notes:''},
+      {id:'WO-1046',title:'Inspect pool chemical readings',area:'Pool',asset:'PL-02',assigned:'Facilities',due:plus(0),priority:'High',status:'Open',cost:60,notes:'Verify sanitizer and pH.'},
+      {id:'WO-1045',title:'Replace hallway light fixture',area:'West hall',asset:'EL-01',assigned:'Maintenance',due:plus(2),priority:'Low',status:'Open',cost:110,notes:''},
+      {id:'WO-1044',title:'Clear laundry room floor drain',area:'Laundry',asset:'AP-01',assigned:'Maintenance',due:plus(-15),priority:'Medium',status:'Completed',cost:145,notes:''},
+      {id:'WO-1043',title:'Investigate boiler short cycling',area:'Mechanical',asset:'HVAC-01',assigned:'HVAC vendor',due:plus(-35),priority:'High',status:'Completed',cost:640,notes:'Vendor replaced flame sensor.'}
+    ],
+    pms:[
+      {id:'PM-021',task:'Inspect PTAC filters and coils',asset:'HVAC-02',frequency:'Monthly',due:plus(-2),assigned:'Maintenance',status:'Overdue'},
+      {id:'PM-022',task:'Test emergency lighting',asset:'EL-01',frequency:'Monthly',due:plus(0),assigned:'Maintenance',status:'Scheduled'},
+      {id:'PM-023',task:'Inspect water heater and connections',asset:'PL-01',frequency:'Quarterly',due:plus(1),assigned:'Maintenance',status:'Scheduled'},
+      {id:'PM-024',task:'Check pool circulation equipment',asset:'PL-02',frequency:'Weekly',due:plus(-1),assigned:'Facilities',status:'Overdue'},
+      {id:'PM-025',task:'Clean laundry dryer exhaust area',asset:'AP-01',frequency:'Monthly',due:plus(-5),assigned:'Maintenance',status:'Completed'},
+      {id:'PM-026',task:'Inspect fire extinguisher tags',asset:'SF-01',frequency:'Monthly',due:plus(6),assigned:'Safety lead',status:'Scheduled'}
+    ],
+    assets:[
+      {id:'HVAC-01',name:'Boiler system',type:'HVAC',location:'Mechanical room',manufacturer:'Lochinvar',model:'Commercial boiler',last:plus(-35),condition:'Good',icon:'♨'},
+      {id:'HVAC-02',name:'Guest room PTAC fleet',type:'HVAC',location:'Guest rooms',manufacturer:'Amana',model:'PTAC series',last:plus(-45),condition:'Monitor',icon:'❄'},
+      {id:'PL-01',name:'Domestic water heater',type:'Plumbing',location:'Mechanical room',manufacturer:'Rheem',model:'Commercial tank',last:plus(-60),condition:'Good',icon:'♨'},
+      {id:'PL-02',name:'Pool circulation pump',type:'Plumbing',location:'Pool',manufacturer:'Pentair',model:'Commercial pump',last:plus(-90),condition:'Monitor',icon:'◉'},
+      {id:'EL-01',name:'Main electrical distribution',type:'Electrical',location:'Electrical room',manufacturer:'Square D',model:'400A Panel',last:plus(-120),condition:'Good',icon:'ϟ'},
+      {id:'SF-01',name:'Fire alarm panel',type:'Safety',location:'Front desk',manufacturer:'Notifier',model:'NFS2-640',last:plus(-30),condition:'Good',icon:'⌁'},
+      {id:'AP-01',name:'Commercial dryer',type:'Appliance',location:'Laundry',manufacturer:'Speed Queen',model:'ST075',last:plus(-15),condition:'Good',icon:'◌'}
+    ],
+    floors:{
+      'Ground floor':[['Front desk','Front desk','▣'],['Lobby','Lobby','⌂'],['Pool','Pool area','◉'],['Laundry','Laundry','▤'],['Kitchen','Kitchen','♨'],['Guest rooms','Rooms 101–110','▦'],['Mechanical','Plant room','ϟ']],
+      'Second floor':[['Guest rooms','Rooms 201–210','▦'],['East hall','East corridor','↔'],['West hall','West corridor','↔'],['Housekeeping','Linen closet','▤'],['Guest baths','Common plumbing','♨'],['Electrical','Panel closet','ϟ'],['Stairwell','North stair','↗']],
+      'Mechanical':[['Boiler','Boiler room','♨'],['Water','Water heater','◉'],['Electrical','Distribution','ϟ'],['Pool plant','Pool equipment','◉'],['HVAC','Air handling','❄'],['Laundry plant','Dryer exhaust','▤'],['Roof access','Roof drains','⌂']]
+    },
+    audit:[]
+  },
+  'Northside Apartments':{
+    badge:'Northside · Residential complex',
+    orders:[
+      {id:'WO-2011',title:'Unit 3B heat pump noisy compressor',area:'Building A',asset:'NS-HVAC-01',assigned:'HVAC Tech',due:plus(0),priority:'High',status:'Open',cost:320,notes:'Tenant reported rattling.'},
+      {id:'WO-2010',title:'Replace courtyard gate keypad',area:'Courtyard',asset:'NS-SF-01',assigned:'Security Vendor',due:plus(2),priority:'Medium',status:'In progress',cost:240,notes:'Keypad backlight failed.'},
+      {id:'WO-2009',title:'Clear main stack cleanout',area:'Basement',asset:'NS-PL-01',assigned:'Plumbing Co.',due:plus(-10),priority:'High',status:'Completed',cost:410,notes:'Cleared root intrusion.'}
+    ],
+    pms:[
+      {id:'PM-201',task:'Inspect common hallway smoke detectors',asset:'NS-SF-01',frequency:'Monthly',due:plus(-1),assigned:'Maintenance',status:'Overdue'},
+      {id:'PM-202',task:'Flush central booster pump strainers',asset:'NS-PL-01',frequency:'Quarterly',due:plus(5),assigned:'Maintenance',status:'Scheduled'}
+    ],
+    assets:[
+      {id:'NS-HVAC-01',name:'Central heat pump bank',type:'HVAC',location:'Building A',manufacturer:'Carrier',model:'38APD',last:plus(-25),condition:'Monitor',icon:'❄'},
+      {id:'NS-PL-01',name:'Domestic booster pump',type:'Plumbing',location:'Basement',manufacturer:'Grundfos',model:'CR-15',last:plus(-10),condition:'Good',icon:'◉'},
+      {id:'NS-SF-01',name:'Access control & intercom',type:'Safety',location:'Courtyard',manufacturer:'DoorKing',model:'1835',last:plus(-40),condition:'Good',icon:'⌁'}
+    ],
+    floors:{
+      'Site & Ground':[['Leasing office','Main entrance','▣'],['Courtyard','Gate & access','⌁'],['Building A','Units 101–108','▦'],['Building B','Units 109–116','▦'],['Laundry','Shared laundry','▤'],['Mailroom','Parcel lockers','⌂'],['Basement','Pump & mechanical','◉']],
+      'Upper Floors':[['Bldg A Upper','Units 201–308','▦'],['Bldg B Upper','Units 209–316','▦'],['Roof HVAC','Condenser deck','❄'],['East Stair','Fire exit','↗'],['West Stair','Fire exit','↗'],['Riser Closet','Main plumbing','♨'],['Utility Room','Sub-panels','ϟ']]
+    },
+    audit:[]
+  },
+  'West Warehouse':{
+    badge:'West · Logistics hub',
+    orders:[
+      {id:'WO-3004',title:'Dock 3 hydraulic leveler slow',area:'Loading Bay',asset:'WW-MH-01',assigned:'Fleet Maint.',due:plus(0),priority:'High',status:'Open',cost:480,notes:'Check hydraulic fluid & seals.'},
+      {id:'WO-3003',title:'Replace high-bay LED ballast',area:'Storage Zone B',asset:'WW-EL-01',assigned:'Electrician',due:plus(1),priority:'Low',status:'In progress',cost:150,notes:''},
+      {id:'WO-3002',title:'Forklift charger breaker trip',area:'Charging Station',asset:'WW-MH-02',assigned:'Electrician',due:plus(-20),priority:'High',status:'Completed',cost:290,notes:'Replaced 60A breaker.'}
+    ],
+    pms:[
+      {id:'PM-301',task:'Inspect dock lock & leveler hydraulics',asset:'WW-MH-01',frequency:'Monthly',due:plus(2),assigned:'Fleet Maint.',status:'Scheduled'},
+      {id:'PM-302',task:'Test warehouse sprinkler pressure',asset:'WW-SF-01',frequency:'Quarterly',due:plus(-3),assigned:'Fire Safety',status:'Overdue'}
+    ],
+    assets:[
+      {id:'WW-MH-01',name:'Dock 1–4 hydraulic levelers',type:'Material Handling',location:'Loading Bay',manufacturer:'Rite-Hite',model:'RHH-4000',last:plus(-20),condition:'Monitor',icon:'▤'},
+      {id:'WW-MH-02',name:'48V Forklift charging array',type:'Electrical',location:'Charging Station',manufacturer:'EnerSys',model:'iQ-48',last:plus(-20),condition:'Good',icon:'ϟ'},
+      {id:'WW-EL-01',name:'High-bay lighting & switchgear',type:'Electrical',location:'Storage Zone B',manufacturer:'Eaton',model:'PRL4',last:plus(-60),condition:'Good',icon:'ϟ'},
+      {id:'WW-SF-01',name:'Wet-pipe sprinkler riser',type:'Safety',location:'Sprinkler Room',manufacturer:'Victaulic',model:'Series 768',last:plus(-90),condition:'Good',icon:'⌁'}
+    ],
+    floors:{
+      'Warehouse Floor':[['Shipping Office','Dispatch desk','▣'],['Loading Bay','Docks 1–4','▤'],['Storage Zone A','Pallet racks A','▦'],['Storage Zone B','Pallet racks B','▦'],['Charging Station','Forklift bay','ϟ'],['Cold Storage','Chiller zone','❄'],['Sprinkler Room','Fire riser','⌁']]
+    },
+    audit:[]
+  }
+};
+
+function deepClone(x){return JSON.parse(JSON.stringify(x))}
+function validateFacilityObj(obj){
+  return obj && typeof obj==='object' && Array.isArray(obj.orders) && Array.isArray(obj.pms) && Array.isArray(obj.assets) && obj.floors && typeof obj.floors==='object';
+}
+function loadStore(){
+  try{
+    let raw=localStorage.getItem('fc_v2_data');
+    if(raw){
+      let parsed=JSON.parse(raw);
+      if(parsed && typeof parsed==='object' && parsed.facilities){
+        Object.keys(SEED_FACILITIES).forEach(k=>{
+          if(!validateFacilityObj(parsed.facilities[k])) parsed.facilities[k]=deepClone(SEED_FACILITIES[k]);
+          if(!Array.isArray(parsed.facilities[k].audit)) parsed.facilities[k].audit=[];
+        });
+        return parsed;
+      }
+    }
+    // Migrate legacy v1 data if present
+    let legOrders=JSON.parse(localStorage.getItem('fc_orders')||'null');
+    let legPms=JSON.parse(localStorage.getItem('fc_pms')||'null');
+    let legAssets=JSON.parse(localStorage.getItem('fc_assets')||'null');
+    let store={active:'Riverside Hotel',facilities:deepClone(SEED_FACILITIES)};
+    if(Array.isArray(legOrders)&&Array.isArray(legPms)&&Array.isArray(legAssets)){
+      store.facilities['Riverside Hotel'].orders=legOrders;
+      store.facilities['Riverside Hotel'].pms=legPms;
+      store.facilities['Riverside Hotel'].assets=legAssets;
+    }
+    return store;
+  }catch(e){
+    return {active:'Riverside Hotel',facilities:deepClone(SEED_FACILITIES)};
+  }
+}
+
+let store=loadStore();
+Object.values(store.facilities||{}).forEach(f=>(f.pms||[]).forEach(p=>{if(p.status==='Overdue')p.status='Scheduled'}));
+let selectedArea='';
+let activeFloor='';
+function curFac(){return store.facilities[store.active]||store.facilities['Riverside Hotel']}
+// PM status comes from the due date: past due and not done means Overdue.
+function pmStatus(p){if(p.status==='Completed')return 'Completed';return p.due&&p.due<iso(new Date())?'Overdue':'Scheduled'}
+const PM_STEP={Weekly:[0,7],Monthly:[1,0],Quarterly:[3,0],Semiannual:[6,0],Annual:[12,0]};
+function addInterval(dateStr,freq){
+  let [m,d]=PM_STEP[freq]||[1,0];let x=new Date(dateStr+'T12:00:00');
+  if(isNaN(x))x=new Date();
+  if(m){let day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()))}
+  if(d)x.setDate(x.getDate()+d);
+  return iso(x);
+}
+function nextId(list,prefix,start){
+  let max=list.reduce((m,x)=>{let k=String(x.id||'');return k.startsWith(prefix)?Math.max(m,parseInt(k.slice(prefix.length),10)||0):m},start);
+  return max+1;
+}
+function doneRecently(p,days=30){let cutoff=new Date();cutoff.setDate(cutoff.getDate()-days);return (p.history||[]).some(h=>h.date>=iso(cutoff))||p.status==='Completed'}
+function logAudit(action,detail){
+  let f=curFac();
+  f.audit.unshift({ts:new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),action,detail});
+  if(f.audit.length>60) f.audit.length=60;
+}
+function persist(){
+  try{localStorage.setItem('fc_v2_data',JSON.stringify(store));}
+  catch(e){toast('Storage limit reached: changes kept in memory only',true);}
+}
+function money(n){return '$'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0})}
+function niceDate(d){if(!d)return '—';let x=new Date(d+'T12:00:00');return isNaN(x)?esc(d):x.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function statusClass(s){return String(s||'').toLowerCase().replaceAll(' ','')}
+function toast(msg,err=false){let t=$('#toast');t.textContent=msg;t.classList.toggle('err',err);t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+
+function showPage(page){
+  document.querySelectorAll('.content').forEach(x=>x.classList.toggle('active',x.id===page));
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+  $('#pageTitle').textContent=({overview:'Overview',workorders:'Work orders',preventive:'Preventative maintenance',assets:'Equipment & assets',analytics:'Spending & analytics',map:'Building map'})[page];
+  $('#sidebar').classList.remove('open');
+  renderAll();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
+$('#today').textContent=today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+$('#facilitySelect').value=store.active;
+$('#facilitySelect').onchange=e=>{
+  store.active=e.target.value;
+  selectedArea='';activeFloor='';
+  persist();
+  renderAll();
+  toast('Switched to '+store.active);
+};
+$('#quickAdd').onclick=()=>openOrderModal();
+
+function orderCategory(o){
+  let f=curFac();
+  let a=f.assets.find(x=>x.id===o.asset||x.name===o.asset);
+  if(a&&a.type)return a.type;
+  let txt=(o.title+' '+o.asset+' '+o.area).toLowerCase();
+  if(/hvac|ptac|boiler|cool|heat/.test(txt))return 'HVAC';
+  if(/plumb|sink|drain|pool|water/.test(txt))return 'Plumbing';
+  if(/light|elect|panel|breaker/.test(txt))return 'Electrical';
+  if(/fire|alarm|gate|sprinkler/.test(txt))return 'Safety';
+  if(/dryer|washer|kitchen/.test(txt))return 'Appliance';
+  if(/dock|forklift/.test(txt))return 'Material Handling';
+  return 'Other';
+}
+
+function renderOverview(){
+  let f=curFac();
+  $('#sideFacility').textContent=store.active;
+  $('#mapBadge').textContent=f.badge||store.active;
+  let open=f.orders.filter(o=>o.status!=='Completed').length;
+  let highOpen=f.orders.filter(o=>o.status!=='Completed'&&o.priority==='High').length;
+  let late=f.pms.filter(p=>pmStatus(p)==='Overdue').length;
+  let donePm=f.pms.filter(p=>doneRecently(p)).length;
+  let totalSpend=f.orders.reduce((a,o)=>a+Number(o.cost||0),0);
+  let goodAssets=f.assets.filter(a=>a.condition==='Good').length;
+  let uptime=f.assets.length?Math.round(goodAssets/f.assets.length*100):100;
+  let pmRate=f.pms.length?Math.round(donePm/f.pms.length*100):100;
+
+  $('#statOpen').textContent=open;
+  $('#statOverdue').textContent=late;
+  $('#statAssets').textContent=f.assets.length;
+  $('#statAreasNote').textContent='Across '+Object.keys(f.floors||{}).length+' floor plans';
+  $('#statSpend').textContent=money(totalSpend);
+  $('#healthUptime').textContent=uptime+'%';
+  $('#healthPmRate').textContent=pmRate+'%';
+  $('#healthHighOpen').textContent=highOpen;
+  let hb=$('#healthBadge');
+  hb.textContent=highOpen>1?'Attention needed':late>0?'PM overdue':'Operational';
+  hb.className='status '+(highOpen>1?'open':late>0?'progress':'completed');
+
+  $('#overviewOrders').innerHTML=f.orders.slice(0,5).map(o=>`<tr><td><strong>${esc(o.title)}</strong><div class="muted">${esc(o.id)}</div></td><td>${esc(o.area)}</td><td class="priority ${esc(o.priority)}">${esc(o.priority)}</td><td><span class="status ${statusClass(o.status)}">${esc(o.status)}</span></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No work orders.</td></tr>';
+  $('#upcomingTasks').innerHTML=f.pms.slice().sort((a,b)=>String(a.due).localeCompare(String(b.due))).slice(0,4).map(p=>`<div class="task"><span class="task-dot" style="background:${pmStatus(p)==='Overdue'?'var(--red)':pmStatus(p)==='Completed'?'var(--green)':'var(--orange)'}"></span><div style="flex:1"><strong>${esc(p.task)}</strong><small>${esc(p.asset)} · ${niceDate(p.due)}</small></div><span class="status ${statusClass(pmStatus(p))}">${esc(pmStatus(p))}</span></div>`).join('')||'<div class="empty">No PM tasks.</div>';
+
+  let catMap={};
+  f.orders.forEach(o=>{let c=orderCategory(o);catMap[c]=(catMap[c]||0)+Number(o.cost||0)});
+  let cats=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+  let max=Math.max(1,...cats.map(c=>c[1]));
+  $('#spendBars').innerHTML=cats.length?cats.map(c=>`<div class="bar-row"><span>${esc(c[0])}</span><div class="bar-track"><div class="bar-fill" style="width:${c[1]/max*100}%"></div></div><strong>${money(c[1])}</strong></div>`).join(''):'<div class="muted">No spend logged yet.</div>';
+}
+
+function renderOrders(){
+  let f=curFac(),q=($('#orderSearch').value||'').toLowerCase(),s=$('#orderStatus').value,p=$('#orderPriority').value;
+  let list=f.orders.filter(o=>(!q||[o.id,o.title,o.area,o.asset,o.assigned].join(' ').toLowerCase().includes(q))&&(!s||o.status===s)&&(!p||o.priority===p));
+  $('#ordersTable').innerHTML=list.length?list.map(o=>`<tr><td>${esc(o.id)}</td><td><strong>${esc(o.title)}</strong><div class="muted">${esc(o.notes||'')}</div></td><td>${esc(o.area)}<div class="muted">${esc(o.asset)}</div></td><td>${esc(o.assigned)}</td><td>${niceDate(o.due)}</td><td>${money(o.cost)}</td><td class="priority ${esc(o.priority)}">${esc(o.priority)}</td><td><span class="status ${statusClass(o.status)}">${esc(o.status)}</span></td><td style="display:flex;gap:5px"><button class="btn small" data-cycle-order="${esc(o.id)}">Cycle</button><button class="btn small" data-edit-order="${esc(o.id)}">Edit</button><button class="btn small danger" data-del-order="${esc(o.id)}">×</button></td></tr>`).join(''):'<tr><td colspan="9" class="empty">No matching work orders.</td></tr>';
+}
+['orderSearch','orderStatus','orderPriority'].forEach(id=>$('#'+id).addEventListener('input',renderOrders));
+$('#ordersTable').addEventListener('click',e=>{
+  let c=e.target.closest('[data-cycle-order]');if(c){cycleOrder(c.dataset.cycleOrder);return}
+  let ed=e.target.closest('[data-edit-order]');if(ed){openOrderModal('',ed.dataset.editOrder);return}
+  let dl=e.target.closest('[data-del-order]');if(dl){deleteOrder(dl.dataset.delOrder);return}
+});
+function cycleOrder(id){
+  let f=curFac(),o=f.orders.find(x=>x.id===id);if(!o)return;
+  o.status=o.status==='Open'?'In progress':o.status==='In progress'?'Completed':'Open';
+  logAudit('Work order status',`${o.id} → ${o.status}`);
+  persist();renderAll();toast(`${id} updated to ${o.status}`);
+}
+function deleteOrder(id){
+  if(!confirm(`Delete work order ${id}?`))return;
+  let f=curFac();f.orders=f.orders.filter(x=>x.id!==id);
+  logAudit('Deleted work order',id);persist();renderAll();toast('Work order deleted');
+}
+
+function renderPm(){
+  let f=curFac(),done=f.pms.filter(p=>doneRecently(p)).length,late=f.pms.filter(p=>pmStatus(p)==='Overdue').length;
+  $('#pmScheduled').textContent=f.pms.length;$('#pmComplete').textContent=done;$('#pmLate').textContent=late;
+  $('#pmRate').textContent=Math.round(done/Math.max(1,f.pms.length)*100)+'%';
+  $('#pmTable').innerHTML=f.pms.length?f.pms.map(p=>`<tr><td><strong>${esc(p.task)}</strong><div class="muted">${esc(p.id)}</div></td><td>${esc(p.asset)}</td><td>${esc(p.frequency)}</td><td>${niceDate(p.due)}${p.lastDone?`<div class="muted">last done ${niceDate(p.lastDone)}</div>`:''}</td><td>${esc(p.assigned)}</td><td><span class="status ${statusClass(pmStatus(p))}">${esc(pmStatus(p))}</span></td><td style="display:flex;gap:5px"><button class="btn small" data-toggle-pm="${esc(p.id)}">${p.status==='Completed'?'Reopen':'Mark done'}</button><button class="btn small" data-edit-pm="${esc(p.id)}">Edit</button><button class="btn small danger" data-del-pm="${esc(p.id)}">×</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No PM tasks scheduled.</td></tr>';
+}
+$('#pmTable').addEventListener('click',e=>{
+  let tg=e.target.closest('[data-toggle-pm]');if(tg){completePm(tg.dataset.togglePm);return}
+  let ed=e.target.closest('[data-edit-pm]');if(ed){openPmModal(ed.dataset.editPm);return}
+  let dl=e.target.closest('[data-del-pm]');if(dl){deletePm(dl.dataset.delPm);return}
+});
+function completePm(id){
+  let p=curFac().pms.find(x=>x.id===id);if(!p)return;
+  if(p.status==='Completed'){p.status='Scheduled';logAudit('PM reopened',p.id);persist();renderAll();toast('Maintenance task reopened');return}
+  // Recurring task: log the completion and move the due date to the next cycle.
+  let todayIso=iso(new Date());
+  p.history=Array.isArray(p.history)?p.history:[];
+  p.history.unshift({date:todayIso,due:p.due});if(p.history.length>50)p.history.length=50;
+  p.lastDone=todayIso;
+  let next=addInterval(p.due||todayIso,p.frequency);
+  while(next<=todayIso)next=addInterval(next,p.frequency);
+  p.due=next;p.status='Scheduled';
+  logAudit('PM done',`${p.id} done ${todayIso}; next due ${next}`);persist();renderAll();toast(`Logged as done. Next due ${niceDate(next)}`);
+}
+function deletePm(id){
+  if(!confirm(`Delete PM task ${id}?`))return;
+  let f=curFac();f.pms=f.pms.filter(x=>x.id!==id);
+  logAudit('Deleted PM task',id);persist();renderAll();toast('PM task deleted');
+}
+
+function renderAssets(){
+  let f=curFac(),q=($('#assetSearch').value||'').toLowerCase(),t=$('#assetType').value;
+  let list=f.assets.filter(a=>(!q||[a.id,a.name,a.location,a.manufacturer].join(' ').toLowerCase().includes(q))&&(!t||a.type===t));
+  $('#assetGrid').innerHTML=list.map(a=>`<div class="card asset-card" data-asset-id="${esc(a.id)}"><div class="asset-symbol">${esc(a.icon||'⌂')}</div><h3>${esc(a.name)}</h3><p>${esc(a.id)} · ${esc(a.type)}</p><div class="asset-meta"><span>${esc(a.location)}</span><span class="status ${a.condition==='Good'?'completed':a.condition==='Poor'?'open':'progress'}">${esc(a.condition)}</span></div><div class="muted" style="font-size:10px;margin-top:9px">Last service: ${niceDate(a.last)}</div></div>`).join('')||'<div class="empty">No assets found.</div>';
+}
+$('#assetGrid').addEventListener('click',e=>{let c=e.target.closest('[data-asset-id]');if(c)assetDetail(c.dataset.assetId)});
+$('#assetSearch').addEventListener('input',renderAssets);$('#assetType').addEventListener('change',renderAssets);
+function assetDetail(id){
+  let f=curFac(),a=f.assets.find(x=>x.id===id);if(!a)return;
+  let related=f.orders.filter(o=>o.asset===a.id||o.area.toLowerCase()===a.location.toLowerCase());
+  openModal('Asset record',`<div class="form-grid"><div class="form-field"><label>Asset</label><input value="${esc(a.name)}" disabled></div><div class="form-field"><label>Asset ID</label><input value="${esc(a.id)}" disabled></div><div class="form-field"><label>Manufacturer</label><input value="${esc(a.manufacturer)}" disabled></div><div class="form-field"><label>Model</label><input value="${esc(a.model)}" disabled></div></div><p class="muted">Location: ${esc(a.location)} · Condition: ${esc(a.condition)} · Last service: ${niceDate(a.last)}</p><h3 style="font-size:13px">Related work orders</h3>${related.length?related.map(o=>`<p style="font-size:12px">${esc(o.id)} · ${esc(o.title)} · ${esc(o.status)} (${money(o.cost)})</p>`).join(''):'<p class="muted">No linked work orders yet.</p>'}`,null,`<button type="button" class="btn danger" id="delAssetBtn">Delete</button><button type="button" class="btn" id="editAssetBtn">Edit asset</button><button type="button" class="btn primary" onclick="closeModal()">Close</button>`);
+  $('#editAssetBtn').onclick=()=>openAssetModal(a.id);
+  $('#delAssetBtn').onclick=()=>{if(!confirm(`Delete asset ${a.id}?`))return;f.assets=f.assets.filter(x=>x.id!==a.id);logAudit('Deleted asset',a.id);persist();closeModal();renderAll();toast('Asset deleted');};
+}
+
+function renderAnalytics(){
+  let f=curFac();
+  let total=f.orders.reduce((s,o)=>s+Number(o.cost||0),0);
+  let completed=f.orders.filter(o=>o.status==='Completed');
+  let avg=completed.length?completed.reduce((s,o)=>s+Number(o.cost||0),0)/completed.length:0;
+  let openCommit=f.orders.filter(o=>o.status!=='Completed').reduce((s,o)=>s+Number(o.cost||0),0);
+  let catMap={};f.orders.forEach(o=>{let c=orderCategory(o);catMap[c]=(catMap[c]||0)+Number(o.cost||0)});
+  let cats=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+
+  $('#yearSpend').textContent=money(total);
+  $('#avgCost').textContent=money(avg);
+  $('#topCategory').textContent=cats.length?cats[0][0]:'—';
+  $('#topCatNote').textContent=cats.length?money(cats[0][1])+' across logged orders':'No spend logged';
+  $('#openCommit').textContent=money(openCommit);
+
+  let monthMap={};
+  f.orders.forEach(o=>{
+    let m=(o.due||iso(today)).slice(0,7);
+    monthMap[m]=(monthMap[m]||0)+Number(o.cost||0);
+  });
+  let months=Object.entries(monthMap).sort((a,b)=>a[0].localeCompare(b[0])).slice(-8);
+  let maxM=Math.max(1,...months.map(x=>x[1]));
+  $('#spendChart').innerHTML=months.length?months.map(([m,v])=>{
+    let lbl=new Date(m+'-15T12:00:00').toLocaleDateString('en-US',{month:'short',year:'2-digit'});
+    return `<div class="chart-col"><em>${money(v)}</em><div class="chart-bar" style="height:${Math.max(6,v/maxM*75)}%"></div><small>${esc(lbl)}</small></div>`;
+  }).join(''):'<div class="empty">No monthly spend data.</div>';
+
+  let maxC=Math.max(1,...cats.map(c=>c[1]));
+  $('#categoryBars').innerHTML=cats.length?cats.map(c=>`<div class="bar-row"><span>${esc(c[0])}</span><div class="bar-track"><div class="bar-fill" style="width:${c[1]/maxC*100}%"></div></div><strong>${money(c[1])}</strong></div>`).join(''):'<div class="empty">No category spend data.</div>';
+
+  $('#auditCount').textContent=f.audit.length+' events';
+  $('#auditList').innerHTML=f.audit.length?f.audit.slice(0,15).map(a=>`<div class="audit-row"><div><strong>${esc(a.action)}</strong> <span class="muted">· ${esc(a.detail)}</span></div><span class="muted">${esc(a.ts)}</span></div>`).join(''):'<div class="muted">No edits logged in this session yet.</div>';
+}
+
+function renderMap(floor){
+  let f=curFac(),floorNames=Object.keys(f.floors||{});
+  if(!floor||!f.floors[floor]) floor=activeFloor&&f.floors[activeFloor]?activeFloor:floorNames[0];
+  activeFloor=floor;
+  $('#floorTitle').textContent=floor+' plan';
+  $('#floorTabs').innerHTML=floorNames.map(fn=>`<button class="${fn===floor?'active':''}" data-floor="${esc(fn)}">${esc(fn)}</button>`).join('');
+  let rooms=f.floors[floor]||[];
+  $('#floorplan').innerHTML=rooms.map(r=>{
+    let openHere=f.orders.some(o=>o.status!=='Completed'&&(o.area.toLowerCase().includes(r[0].toLowerCase())||o.area.toLowerCase().includes(r[1].toLowerCase())));
+    let cls=openHere?'alert':'good';
+    return `<div class="room ${cls}" data-room-name="${esc(r[0])}" data-room-detail="${esc(r[1])}"><div style="display:flex;justify-content:space-between"><strong>${esc(r[0])}</strong><span class="pin">${esc(r[2])}</span></div><small>${esc(r[1])}</small></div>`;
+  }).join('');
+}
+$('#floorTabs').addEventListener('click',e=>{let b=e.target.closest('button[data-floor]');if(b)renderMap(b.dataset.floor)});
+$('#floorplan').addEventListener('click',e=>{let rm=e.target.closest('.room');if(rm)selectArea(rm.dataset.roomName,rm.dataset.roomDetail)});
+
+function selectArea(name,detail){
+  selectedArea=name;let f=curFac();
+  let related=f.orders.filter(o=>o.area.toLowerCase().includes(name.toLowerCase())||o.asset.toLowerCase().includes(name.toLowerCase()));
+  let linked=f.assets.filter(a=>a.location.toLowerCase().includes(name.toLowerCase())||a.name.toLowerCase().includes(name.toLowerCase()));
+  $('#areaTitle').textContent=name;
+  $('#areaDetails').innerHTML=`<p>${esc(detail)}</p><div class="stat-value" style="font-size:25px">${related.filter(o=>o.status!=='Completed').length}</div><small class="muted">Open work orders</small><h4 style="font-size:12px;margin:18px 0 8px">Equipment in this area</h4>${linked.length?linked.map(a=>`<p style="font-size:12px">⌂ ${esc(a.name)} <span class="muted">(${esc(a.id)})</span></p>`).join(''):'<p class="muted">No assets directly linked.</p>'}<h4 style="font-size:12px;margin:18px 0 8px">Work orders</h4>${related.length?related.map(o=>`<p style="font-size:12px">${esc(o.title)}<br><span class="muted">${esc(o.id)} · ${esc(o.status)}</span></p>`).join(''):'<p class="muted">No related work orders.</p>'}<button class="btn primary" style="margin-top:10px" id="areaOrderBtn">＋ Create area work order</button>`;
+  $('#areaOrderBtn').onclick=()=>openOrderModal(name);
+}
+
+function openModal(title,fields,onSave,customActions=null){
+  $('#modalTitle').textContent=title;$('#modalFields').innerHTML=fields;
+  $('#modalActions').innerHTML=customActions||`<button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" type="submit">Save record</button>`;
+  $('#modalBackdrop').classList.add('show');
+  $('#modalForm').onsubmit=e=>{e.preventDefault();if(onSave){onSave(new FormData(e.target));closeModal()}};
+}
+function closeModal(){$('#modalBackdrop').classList.remove('show')}
+function field(label,name,type='text',value='',opts=''){
+  if(type==='select')return `<div class="form-field"><label>${esc(label)}</label><select name="${esc(name)}">${opts.split('|').map(x=>`<option ${x===value?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
+  return `<div class="form-field"><label>${esc(label)}</label><input name="${esc(name)}" type="${esc(type)}" value="${esc(value)}" required></div>`;
+}
+
+function openOrderModal(area='',editId=''){
+  let f=curFac(),o=editId?f.orders.find(x=>x.id===editId):null;
+  let fields=field('Work order title','title','text',o?o.title:'')+field('Area / location','area','text',o?o.area:area)+field('Asset ID or name','asset','text',o?o.asset:'')+field('Assigned to','assigned','text',o?o.assigned:'Maintenance')+field('Due date','due','date',o?o.due:plus(1))+field('Priority','priority','select',o?o.priority:'Medium','Low|Medium|High')+field('Status','status','select',o?o.status:'Open','Open|In progress|Completed')+`<div class="form-field"><label>Estimated or actual cost ($)</label><input name="cost" type="number" min="0" step="0.01" value="${o?Number(o.cost||0):0}"></div><div class="form-field full"><label>Notes</label><textarea name="notes" placeholder="Describe the issue, symptoms, or work performed">${esc(o?o.notes:'')}</textarea></div>`;
+  openModal(o?`Edit ${o.id}`:'Create work order',fields,fd=>{
+    let rec={id:o?o.id:'WO-'+nextId(f.orders,'WO-',1049),title:fd.get('title').trim(),area:fd.get('area').trim(),asset:fd.get('asset').trim(),assigned:fd.get('assigned').trim(),due:fd.get('due'),priority:fd.get('priority'),status:fd.get('status'),cost:Math.max(0,Number(fd.get('cost')||0)),notes:fd.get('notes').trim()};
+    if(o){f.orders=f.orders.map(x=>x.id===o.id?rec:x);logAudit('Updated work order',rec.id);}
+    else{f.orders.unshift(rec);logAudit('Created work order',`${rec.id} (${rec.title})`);}
+    persist();renderAll();toast(o?'Work order updated':'Work order created');
+  });
+}
+
+function openPmModal(editId=''){
+  let f=curFac(),p=editId?f.pms.find(x=>x.id===editId):null;
+  let fields=field('Task name','task','text',p?p.task:'')+field('Equipment','asset','text',p?p.asset:'')+field('Frequency','frequency','select',p?p.frequency:'Monthly','Weekly|Monthly|Quarterly|Semiannual|Annual')+field('Next due','due','date',p?p.due:plus(7))+field('Assigned to','assigned','text',p?p.assigned:'Maintenance')+field('Status','status','select',p&&p.status==='Completed'?'Completed':'Scheduled','Scheduled|Completed');
+  openModal(p?`Edit ${p.id}`:'Add preventative maintenance',fields,fd=>{
+    let rec={...(p||{}),id:p?p.id:'PM-'+String(nextId(f.pms,'PM-',29)).padStart(3,'0'),task:fd.get('task').trim(),asset:fd.get('asset').trim(),frequency:fd.get('frequency'),due:fd.get('due'),assigned:fd.get('assigned').trim(),status:fd.get('status')};
+    if(p){f.pms=f.pms.map(x=>x.id===p.id?rec:x);logAudit('Updated PM task',rec.id);}
+    else{f.pms.unshift(rec);logAudit('Added PM task',rec.id);}
+    persist();renderAll();toast(p?'PM task updated':'PM task added');
+  });
+}
+
+function openAssetModal(editId=''){
+  let f=curFac(),a=editId?f.assets.find(x=>x.id===editId):null;
+  let fields=field('Asset name','name','text',a?a.name:'')+field('Asset ID','id','text',a?a.id:'')+field('Category','type','select',a?a.type:'HVAC','HVAC|Plumbing|Electrical|Safety|Appliance|Material Handling')+field('Location','location','text',a?a.location:'')+field('Manufacturer','manufacturer','text',a?a.manufacturer:'')+field('Model','model','text',a?a.model:'')+field('Last service','last','date',a?a.last:iso(today))+field('Condition','condition','select',a?a.condition:'Good','Good|Monitor|Poor');
+  openModal(a?`Edit ${a.id}`:'Add equipment asset',fields,fd=>{
+    let rec={id:fd.get('id').trim(),name:fd.get('name').trim(),type:fd.get('type'),location:fd.get('location').trim(),manufacturer:fd.get('manufacturer').trim(),model:fd.get('model').trim(),last:fd.get('last'),condition:fd.get('condition'),icon:a?a.icon:'⌂'};
+    if(a){f.assets=f.assets.map(x=>x.id===a.id?rec:x);logAudit('Updated asset',rec.id);}
+    else{f.assets.unshift(rec);logAudit('Added asset',`${rec.id} (${rec.name})`);}
+    persist();renderAll();toast(a?'Asset updated':'Asset added');
+  });
+}
+
+function exportData(){
+  let blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='facility-command-backup.json';a.click();URL.revokeObjectURL(a.href);
+  toast('Workspace JSON exported');
+}
+$('#importFile').addEventListener('change',async e=>{
+  let file=e.target.files[0];if(!file)return;
+  try{
+    let data=JSON.parse(await file.text());
+    if(data.facilities && typeof data.facilities==='object'){
+      let validCount=0;
+      Object.entries(data.facilities).forEach(([k,v])=>{
+        if(validateFacilityObj(v)){store.facilities[k]=v;if(!Array.isArray(v.audit))v.audit=[];validCount++;}
+      });
+      if(!validCount)throw new Error('No valid facility datasets found');
+      if(data.active&&store.facilities[data.active])store.active=data.active;
+    }else if(Array.isArray(data.orders)&&Array.isArray(data.pms)&&Array.isArray(data.assets)){
+      curFac().orders=data.orders;curFac().pms=data.pms;curFac().assets=data.assets;
+    }else{
+      throw new Error('Invalid Facility Command JSON schema');
+    }
+    logAudit('Imported JSON backup',file.name);
+    $('#facilitySelect').value=store.active;
+    persist();renderAll();toast('Backup imported successfully');
+  }catch(err){
+    toast('Import failed: '+err.message,true);
+  }
+  e.target.value='';
+});
+
+function renderAll(){
+  renderOverview();renderOrders();renderPm();renderAssets();renderAnalytics();renderMap(activeFloor);
+}
+$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});
+renderAll();
+</script>
+</body>
+</html>

@@ -62,6 +62,23 @@ const CSP = [
   "object-src 'none'"
 ].join("; ");
 
+// the Toolbox apps: they never talk to BuildKeep's own server (so they can't touch a signed-in session), only to
+// an AI running on the person's own computer, and they can't frame or post to other pages
+const CSP_TOOLS = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob:",
+  "connect-src http://127.0.0.1:* http://localhost:*",
+  "worker-src 'self' blob:",
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "object-src 'none'"
+].join("; ");
+
 function securityHeaders(req, extra = {}){
   const h = {
     "x-content-type-options": "nosniff",
@@ -156,4 +173,4 @@ const cleanEmail = e => String(e || "").trim().toLowerCase().slice(0, 200);
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const cleanText = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
 
-module.exports = { acceptsGzip, isHttps, clientIp, isCloudflare, securityHeaders, send, fail, readBody, readJson, parseCookies, cookie, limiter, cleanEmail, validEmail, cleanText, CSP };
+module.exports = { acceptsGzip, isHttps, clientIp, isCloudflare, securityHeaders, send, fail, readBody, readJson, parseCookies, cookie, limiter, cleanEmail, validEmail, cleanText, CSP, CSP_TOOLS };

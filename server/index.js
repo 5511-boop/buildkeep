@@ -199,7 +199,7 @@ function storageOf(companyId){
 }
 const addStorage = (companyId, delta) => { const s = storageUsed.get(companyId); if(s) s.bytes += delta; };
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon", ".webp": "image/webp", ".pdf": "application/pdf" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon", ".webp": "image/webp", ".pdf": "application/pdf", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2" };
 const fileCache = new Map();
 const zlib = require("node:zlib");
 const crypto = require("node:crypto");
@@ -211,14 +211,14 @@ function serveFile(req, res, file, status = 200, immutable = false){
     try{ buf = fs.readFileSync(path.join(PUBLIC, file)); }catch(e){ return U.fail(req, res, 404, "not_found"); }
     const ext = path.extname(file);
     f = { buf, ext, etag: '"' + crypto.createHash("sha1").update(buf).digest("base64url").slice(0, 20) + '"',
-      gz: /^\.(html|js|webmanifest|txt|svg)$/.test(ext) ? zlib.gzipSync(buf, { level: 9 }) : null };
+      gz: /^\.(html|js|css|webmanifest|txt|svg)$/.test(ext) ? zlib.gzipSync(buf, { level: 9 }) : null };
     fileCache.set(file, f);
   }
   const headers = {
     "content-type": TYPES[f.ext] || "application/octet-stream",
-    "cache-control": f.ext === ".html" || file === "sw.js" ? "no-cache" : immutable ? "public, max-age=31536000, immutable" : "public, max-age=86400",
+    "cache-control": f.ext === ".html" || file === "sw.js" || file === "site.css" ? "no-cache" : immutable ? "public, max-age=31536000, immutable" : "public, max-age=86400",
     etag: f.etag, vary: "accept-encoding",
-    ...(f.ext === ".html" ? { "content-security-policy": U.CSP } : {})
+    ...(f.ext === ".html" ? { "content-security-policy": file.startsWith("tools/") ? U.CSP_TOOLS : U.CSP } : {})
   };
   // the page hasn't changed since last time: tell the browser to use its copy (saves bandwidth on every visit)
   if(req.headers["if-none-match"] === f.etag){ res.writeHead(304, U.securityHeaders(req, headers)); return res.end(); }
@@ -805,7 +805,7 @@ async function api(req, res, url){
 }
 
 const PAGES = { "/manifest.webmanifest": "manifest.webmanifest", "/sw.js": "sw.js", "/icon-192.png": "icon-192.png", "/icon-512.png": "icon-512.png",
-  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/home": "landing.html", "/demo": "demo.html", "/use": "use.html" };
+  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/tools": "tools.html", "/site.css": "site.css", "/home": "landing.html", "/demo": "demo.html", "/use": "use.html" };
 
 async function handle(req, res){
   try{
@@ -817,6 +817,16 @@ async function handle(req, res){
     if(p === "/healthz") return U.send(req, res, 200, "ok");
     if(p === "/signup") return redirect(req, res, "/use");   // there is no sign-up: the download replaces it
     if(PAGES[p]) return serveFile(req, res, PAGES[p]);
+    // the Toolbox: standalone apps that keep their data in the browser, and the libraries they use
+    const tool = p.match(/^\/tools\/([a-z-]{2,30})$/);
+    if(tool) return serveFile(req, res, "tools/" + tool[1] + ".html");
+    if(/^\/vendor\/([A-Za-z0-9-]+\/){0,2}[A-Za-z0-9._-]+\.(js|css|woff2|txt)$/.test(p) && !p.includes("..")) return serveFile(req, res, p.slice(1));
+    const td = p.match(/^\/tools\/download\/([a-z-]{2,30})\.html$/);
+    if(td){
+      let buf; try{ buf = fs.readFileSync(path.join(PUBLIC, "tools", "download", td[1] + ".html")); }catch(e){ return U.fail(req, res, 404, "not_found", "Page not found."); }
+      res.writeHead(200, U.securityHeaders(req, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "content-disposition": `attachment; filename="${td[1]}.html"` }));
+      return res.end(buf);
+    }
     // the one-file copy of the app, for people to run on their own computer
     if(p === "/download/buildkeep.html"){
       let buf; try{ buf = fs.readFileSync(path.join(__dirname, "..", "artifact", "buildkeep.html")); }catch(e){ return U.fail(req, res, 404, "not_found", "Page not found."); }

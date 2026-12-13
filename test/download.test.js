@@ -20,6 +20,18 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? "PAS
     check("there is no sign-up page; old links go to the download", gone.status === 302 && gone.headers.get("location") === "/use");
     const api = await client(base).call("POST", "/api/signup", { name: "A", company: "B", email: "a@b.test" }, ip(1));
     check("nobody can open an account from outside", api.status === 401, api.body);
+    const tools = await (await fetch(base + "/tools")).text();
+    const slugs = [...tools.matchAll(/href="\/tools\/([a-z-]+)"/g)].map(m => m[1]);
+    check("the Toolbox lists eight apps", new Set(slugs).size === 8, slugs);
+    let ok = true;
+    for(const s of new Set(slugs)){
+      const a = await fetch(base + "/tools/" + s), html = await a.text(), csp = a.headers.get("content-security-policy") || "";
+      const d = await fetch(base + "/tools/download/" + s + ".html");
+      if(a.status !== 200 || !/connect-src http:\/\/127/.test(csp) || /<script[^>]+src="https?:/.test(html) || d.status !== 200 || !/attachment/.test(d.headers.get("content-disposition"))) ok = false;
+      for(const m of html.matchAll(/(?:src|href)="(\/vendor\/[^"]+)"/g)) if((await fetch(base + m[1])).status !== 200) ok = false;
+    }
+    check("each opens with only hosted scripts and its own strict policy, and downloads", ok);
+    check("nothing outside the vendor folder is served through it", (await fetch(base + "/vendor/..%2Fapp.html")).status === 404 && (await fetch(base + "/tools/..%2Fapp")).status === 404);
   }catch(e){ console.error("CRASH", e); results.push(false); }
   finally{ await h.stop(); }
   const ok = results.filter(Boolean).length;

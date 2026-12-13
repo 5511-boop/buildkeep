@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobLedger | Contractor Profit &amp; AR Tracker</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#26364d;--text:#e8eef7;--muted:#91a2b9;--accent:#5ee0b5;--blue:#79a9ff;--red:#ff7d86;--amber:#f5c66b;--radius:15px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:1440px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#5ee0b5,#4b8ee8);display:grid;place-items:center;color:#07131d;font-weight:900;font-size:20px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.nav{display:flex;gap:6px;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:22px}.nav button{background:none;border:0;color:var(--muted);padding:12px 15px;border-bottom:2px solid transparent;white-space:nowrap}.nav button.active{color:var(--accent);border-color:var(--accent)}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:9px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#071a18;font-weight:700}.btn.danger{color:var(--red)}.btn.small{padding:6px 9px;font-size:12px}
+.grid{display:grid;gap:15px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px;min-width:0}.stat-label{color:var(--muted);font-size:12px}.stat-value{font-size:25px;font-weight:750;margin-top:7px;letter-spacing:-.5px}.stat-note{color:var(--muted);font-size:11px;margin-top:4px}.positive{color:var(--accent)}.negative{color:var(--red)}.warning{color:var(--amber)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 13px}.section-head h2{font-size:16px;margin:0}.muted{color:var(--muted)}.smalltext{font-size:12px;color:var(--muted)}
+.two{grid-template-columns:1.35fr 1fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:660px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}th{color:var(--muted);font-weight:600}td strong{font-size:13px}.empty{text-align:center;color:var(--muted);padding:30px 10px}
+input,select,textarea{width:100%;background:#0c1626;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}.field{margin-bottom:13px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.form-grid .full{grid-column:1/-1}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:13px}.toolbar input{max-width:260px}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#21334b;color:#b9c9df;font-size:10px}.pill.good{background:#12382f;color:var(--accent)}.pill.bad{background:#40232b;color:var(--red)}.pill.warn{background:#3a3020;color:var(--amber)}
+.progress{height:7px;background:#26364d;border-radius:9px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:var(--accent)}
+.modal{position:fixed;inset:0;background:#030811c9;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.show{display:flex}.dialog{width:min(700px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.dialog-head h2{margin:0;font-size:18px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.quote-paper{background:#fff;color:#172033;padding:28px;border-radius:10px}.quote-paper h2{margin:0 0 4px}.quote-paper .muted{color:#64748b}.quote-paper table{min-width:0}.quote-paper th,.quote-paper td{color:#172033;border-color:#e2e8f0}.quote-paper .total{font-size:22px;font-weight:800;text-align:right;margin-top:18px}
+.chart-bars{display:flex;align-items:end;gap:10px;height:155px;padding:12px 3px 0}.bar-col{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:7px}.bar{width:min(34px,75%);background:linear-gradient(180deg,#5ee0b5,#328b83);border-radius:6px 6px 2px 2px;min-height:2px}.bar-label{font-size:10px;color:var(--muted)}
+.toast{position:fixed;bottom:20px;right:20px;background:#19372f;color:var(--accent);padding:12px 16px;border:1px solid #2b6858;border-radius:10px;display:none;z-index:10}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.app{padding:14px}.top{align-items:flex-start;flex-direction:column}.stats{gap:9px}.stat-value{font-size:21px}.card{padding:13px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.three{grid-template-columns:1fr 1fr}}
+@media print{body{background:white;color:#172033}.app,.modal{display:none!important}#printArea{display:block!important;position:absolute;inset:0;padding:20px;background:white}.quote-paper{box-shadow:none}}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><a href="/tools" style="color:#F2BC48;font-weight:600;text-decoration:none">&#8592; BuildKeep Toolbox</a><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">JL</div><div><h1>JobLedger</h1><p>Contractor profit, tax, deposits &amp; AR tracker</p></div></div>
+ <div class="top-actions"><button class="btn" onclick="exportData()">Export backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"><button class="btn primary" onclick="openJob()">＋ New job</button></div>
+</header>
+<nav class="nav" id="nav">
+ <button class="active" data-page="overview">Overview</button><button data-page="jobs">Jobs</button><button data-page="customers">Customers</button><button data-page="quotes">Quote builder</button><button data-page="reports">Reports</button>
+</nav>
+<main id="content"></main>
+</div>
+<div class="modal" id="modal"><div class="dialog"><div class="dialog-head"><h2 id="modalTitle">New job</h2><button class="btn small" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
+<div id="printArea"></div><div class="toast" id="toast"></div>
+<script>
+const KEY='jobledger_data_v2';
+let db=load(),page='overview',editingJob=null,editingCustomer=null;
+function blank(){return {customers:[],jobs:[]}}
+function uid(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch{}return 'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}
+const PAY_METHODS=['Cash','Check','Card','Bank transfer','Other'];
+function cleanPayment(p){
+  if(!p||typeof p!=='object')return null;
+  let amount=Math.round(num(p.amount)*100)/100;if(!(amount>0))return null;
+  return {id:String(p.id||uid()),date:/^\d{4}-\d{2}-\d{2}$/.test(String(p.date||''))?String(p.date):'',amount,method:PAY_METHODS.includes(p.method)?p.method:'Other',note:String(p.note||'').slice(0,200)};
+}
+// Older saves kept two running totals (deposit, paid). Turn them into dated ledger entries once.
+function migrateJob(j){
+  if(!Array.isArray(j.payments)){
+    j.payments=[];
+    if(num(j.deposit)>0)j.payments.push({id:uid(),date:j.date||'',amount:num(j.deposit),method:'Other',note:'Deposit (moved from an earlier version)'});
+    if(num(j.paid)>0)j.payments.push({id:uid(),date:'',amount:num(j.paid),method:'Other',note:'Payments total (moved from an earlier version)'});
+  }else j.payments=j.payments.map(cleanPayment).filter(Boolean);
+  delete j.deposit;delete j.paid;
+  return j;
+}
+function paymentsTotal(j){return (j.payments||[]).reduce((s,p)=>s+num(p.amount),0)}
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY)||localStorage.getItem('jobledger_data_v1');
+    if(!raw)return blank();
+    const d=JSON.parse(raw);
+    if(d&&Array.isArray(d.customers)&&Array.isArray(d.jobs)){d.jobs.forEach(migrateJob);return d}
+  }catch{}
+  return blank();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}render()}
+function money(n){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n)||0)}
+function num(v){const x=Number(v);return Number.isFinite(x)?Math.max(0,x):0}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2600)}
+
+function calc(j){
+  let labor=num(j.actualLabor),materials=num(j.actualMaterials),other=num(j.actualOther),revenue=num(j.revenue);
+  let taxRate=Math.min(25,num(j.taxRate));
+  let taxAmount=revenue*(taxRate/100);
+  let totalBilled=revenue+taxAmount;
+  let received=paymentsTotal(j);
+  let collected=Math.min(totalBilled,received);
+  let overpaid=Math.max(0,received-totalBilled);
+  let balanceDue=Math.max(0,totalBilled-collected);
+  let payStatus=totalBilled<=0?'N/A':balanceDue<=0.01?'Paid':collected>0?'Partial':'Unpaid';
+  let cost=labor+materials+other;
+  return {cost,profit:revenue-cost,margin:revenue>0?((revenue-cost)/revenue)*100:0,taxAmount,totalBilled,collected,received,overpaid,balanceDue,payStatus};
+}
+function estimated(j){let cost=num(j.estLabor)+num(j.estMaterials)+num(j.estOther);return {cost,profit:num(j.revenue)-cost}}
+function setPage(p){page=p;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render()}
+document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)setPage(b.dataset.page)});
+
+function render(){
+  let root=document.getElementById('content');
+  if(page==='overview')root.innerHTML=overview();
+  if(page==='jobs')root.innerHTML=jobsPage();
+  if(page==='customers')root.innerHTML=customersPage();
+  if(page==='quotes')root.innerHTML=quotesPage();
+  if(page==='reports')root.innerHTML=reportsPage();
+}
+
+function overview(){
+  let active=db.jobs.filter(j=>j.status!=='Completed'&&j.status!=='Cancelled'),done=db.jobs.filter(j=>j.status==='Completed');
+  let revenue=done.reduce((s,j)=>s+num(j.revenue),0),profit=done.reduce((s,j)=>s+calc(j).profit,0);
+  let collectedAll=db.jobs.filter(j=>j.status!=='Cancelled').reduce((s,j)=>s+calc(j).collected,0);
+  let arBalance=db.jobs.filter(j=>j.status!=='Cancelled').reduce((s,j)=>s+calc(j).balanceDue,0);
+  let recent=[...db.jobs].sort((a,b)=>(b.updated||b.created||'').localeCompare(a.updated||a.created||'')).slice(0,5);
+  let max=Math.max(1,...done.map(j=>Math.max(0,calc(j).profit)));
+  return `<div class="grid stats">
+  <div class="card"><div class="stat-label">Completed revenue (pre-tax)</div><div class="stat-value">${money(revenue)}</div><div class="stat-note">${done.length} completed jobs</div></div>
+  <div class="card"><div class="stat-label">Realized profit</div><div class="stat-value ${profit>=0?'positive':'negative'}">${money(profit)}</div><div class="stat-note">${revenue>0?(profit/revenue*100).toFixed(1):'0.0'}% net margin</div></div>
+  <div class="card"><div class="stat-label">Collected cash (incl. deposits)</div><div class="stat-value positive">${money(collectedAll)}</div><div class="stat-note">${active.length} active jobs</div></div>
+  <div class="card"><div class="stat-label">Outstanding balance due</div><div class="stat-value ${arBalance>0?'warning':'positive'}">${money(arBalance)}</div><div class="stat-note">Accounts receivable (with tax)</div></div></div>
+  <div class="grid two"><section class="card"><div class="section-head"><h2>Recent jobs</h2><button class="btn small" onclick="setPage('jobs')">All jobs →</button></div>${recent.length?`<div class="table-wrap"><table><thead><tr><th>Job</th><th>Status</th><th>Payment</th><th>Actual profit</th></tr></thead><tbody>${recent.map(j=>{let c=calc(j);return `<tr><td><strong>${esc(j.name)}</strong><br><span class="smalltext">${esc(customerName(j.customerId))}</span></td><td>${statusPill(j.status)}</td><td>${payPill(c.payStatus)}</td><td class="${c.profit>=0?'positive':'negative'}">${money(c.profit)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No jobs yet. Create your first job to start tracking profit, deposits, and tax.</div>'}</section>
+  <section class="card"><div class="section-head"><h2>Profit by completed job</h2><span class="smalltext">Actual profit</span></div>${done.length?`<div class="chart-bars">${done.slice(-7).map(j=>`<div class="bar-col"><div class="bar" title="${money(calc(j).profit)}" style="height:${Math.max(2,Math.max(0,calc(j).profit)/max*112)}px"></div><div class="bar-label">${esc(j.name.slice(0,9))}</div></div>`).join('')}</div>`:'<div class="empty">Complete jobs to see your profit chart.</div>'}</section></div>
+  <div class="card" style="margin-top:15px"><div class="section-head"><h2>Quick start</h2></div><div class="grid three"><div><strong>1. Add customers</strong><p class="smalltext">Isolate jobs, balances, and lifetime revenue per customer.</p><button class="btn small" onclick="setPage('customers')">Manage customers</button></div><div><strong>2. Track deposits &amp; tax</strong><p class="smalltext">Record tax rates, upfront retainers, and partial payments.</p><button class="btn small" onclick="openJob()">Create a job</button></div><div><strong>3. Compare actuals</strong><p class="smalltext">Review estimated vs. actual cost variances by category.</p><button class="btn small" onclick="setPage('reports')">View reports</button></div></div></div>`;
+}
+function statusPill(s){return `<span class="pill ${s==='Completed'?'good':s==='Cancelled'?'bad':''}">${esc(s||'Quoted')}</span>`}
+function payPill(s){return `<span class="pill ${s==='Paid'?'good':s==='Partial'?'warn':s==='Unpaid'?'bad':''}">${esc(s)}</span>`}
+function customerName(id){return db.customers.find(c=>c.id===id)?.name||'No customer'}
+
+function jobsPage(){
+  return `<div class="section-head"><h2>Jobs, profitability &amp; collections</h2><button class="btn primary" onclick="openJob()">＋ Add job</button></div>
+  <div class="toolbar">
+    <input id="jobSearch" placeholder="Search jobs or customers..." oninput="filterJobs()">
+    <select id="jobStatus" onchange="filterJobs()" style="max-width:160px"><option value="">All statuses</option><option>Quoted</option><option>In progress</option><option>Completed</option><option>Cancelled</option></select>
+    <select id="jobCustomerFilter" onchange="filterJobs()" style="max-width:190px"><option value="">All customers</option>${db.customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
+  </div>
+  <div class="card table-wrap"><table><thead><tr><th>Job</th><th>Customer</th><th>Status</th><th>Billed (w/ tax)</th><th>Balance due</th><th>Est. profit</th><th>Actual profit</th><th></th></tr></thead><tbody id="jobsRows">${jobRows(db.jobs)}</tbody></table></div>`;
+}
+function jobRows(items){
+  return items.length?items.map(j=>{
+    let e=estimated(j),a=calc(j);
+    return `<tr><td><strong>${esc(j.name)}</strong><br><span class="smalltext">${esc(j.date||'No date')}</span></td><td>${esc(customerName(j.customerId))}</td><td>${statusPill(j.status)}</td><td>${money(a.totalBilled)}</td><td class="${a.balanceDue>0?'warning':'positive'}">${money(a.balanceDue)} ${payPill(a.payStatus)}</td><td>${money(e.profit)}</td><td class="${a.profit>=0?'positive':'negative'}">${money(a.profit)}</td><td><button class="btn small" onclick="openJob('${esc(j.id)}')">Edit</button></td></tr>`;
+  }).join(''):'<tr><td colspan="8" class="empty">No matching jobs found.</td></tr>';
+}
+function filterJobs(){
+  let q=document.getElementById('jobSearch').value.toLowerCase(),s=document.getElementById('jobStatus').value,cid=document.getElementById('jobCustomerFilter').value;
+  document.getElementById('jobsRows').innerHTML=jobRows(db.jobs.filter(j=>(!s||j.status===s)&&(!cid||j.customerId===cid)&&(`${j.name} ${customerName(j.customerId)}`).toLowerCase().includes(q)));
+}
+
+function openJob(id){
+  editingJob=id||null;
+  let j=db.jobs.find(x=>x.id===id)||{name:'',customerId:'',status:'Quoted',date:localDate(),description:'',revenue:0,taxRate:0,payments:[],estLabor:0,estMaterials:0,estOther:0,actualLabor:0,actualMaterials:0,actualOther:0,notes:''};
+  document.getElementById('modalTitle').textContent=id?'Edit job':'New job';
+  document.getElementById('modalBody').innerHTML=`<form onsubmit="saveJob(event)" class="form-grid">
+  <div class="field"><label>Job name *</label><input name="name" required value="${esc(j.name)}" placeholder="Kitchen remodel"></div>
+  <div class="field"><label>Customer</label><select name="customerId"><option value="">No customer selected</option>${db.customers.map(c=>`<option value="${esc(c.id)}" ${j.customerId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+  <div class="field"><label>Status</label><select name="status">${['Quoted','In progress','Completed','Cancelled'].map(s=>`<option ${j.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div class="field"><label>Start / quote date</label><input type="date" name="date" value="${esc(j.date)}"></div>
+  <div class="field full"><label>Job description</label><input name="description" value="${esc(j.description)}" placeholder="Scope of work"></div>
+  <div class="field"><label>Quoted revenue pre-tax ($)</label><input type="number" step=".01" min="0" name="revenue" value="${num(j.revenue)}"></div>
+  <div class="field"><label>Tax rate (%)</label><input type="number" step=".01" min="0" max="25" name="taxRate" value="${num(j.taxRate)}"></div>
+  <div class="field full"><label>Payments received</label><div id="payList"></div>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr 2fr auto;gap:7px;align-items:end">
+      <input type="date" id="payDate" value="${localDate()}" title="Date received">
+      <input type="number" step=".01" min="0" id="payAmount" placeholder="Amount $">
+      <select id="payMethod">${PAY_METHODS.map(m=>`<option>${m}</option>`).join('')}</select>
+      <input id="payNote" placeholder="Note (deposit, invoice #, check #)">
+      <button type="button" class="btn small" onclick="addPayment()">＋ Add</button>
+    </div></div>
+  <div class="field"><label>Estimated labor cost ($)</label><input type="number" step=".01" min="0" name="estLabor" value="${num(j.estLabor)}"></div>
+  <div class="field"><label>Estimated materials ($)</label><input type="number" step=".01" min="0" name="estMaterials" value="${num(j.estMaterials)}"></div>
+  <div class="field"><label>Estimated other costs ($)</label><input type="number" step=".01" min="0" name="estOther" value="${num(j.estOther)}"></div>
+  <div class="field"><label>Actual labor cost ($)</label><input type="number" step=".01" min="0" name="actualLabor" value="${num(j.actualLabor)}"></div>
+  <div class="field"><label>Actual materials ($)</label><input type="number" step=".01" min="0" name="actualMaterials" value="${num(j.actualMaterials)}"></div>
+  <div class="field"><label>Actual other costs ($)</label><input type="number" step=".01" min="0" name="actualOther" value="${num(j.actualOther)}"></div>
+  <div class="field full"><label>Notes</label><textarea name="notes" rows="2">${esc(j.notes)}</textarea></div>
+  <div class="full smalltext">Profit is computed on pre-tax revenue minus actual costs; Balance Due is the total with tax minus the payments listed above.</div>
+  <div class="full actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button>${id?`<button type="button" class="btn danger" onclick="deleteJob('${esc(id)}')">Delete</button>`:''}<button class="btn primary">Save job</button></div></form>`;
+  editPayments=(j.payments||[]).map(p=>({...p}));
+  renderPayList();
+  document.getElementById('modal').classList.add('show');
+}
+let editPayments=[];
+function localDate(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderPayList(){
+  let el=document.getElementById('payList');if(!el)return;
+  let list=editPayments.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  el.innerHTML=list.length?`<table style="min-width:0;margin-bottom:8px"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Note</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td>${esc(p.date||'undated')}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.note)}</td><td><button type="button" class="btn small" onclick="removePayment('${esc(p.id)}')">×</button></td></tr>`).join('')}</tbody></table><div class="smalltext">Total received: <strong>${money(list.reduce((s,p)=>s+num(p.amount),0))}</strong></div>`:'<div class="smalltext" style="margin-bottom:8px">No payments recorded yet.</div>';
+}
+function addPayment(){
+  let p=cleanPayment({date:document.getElementById('payDate').value,amount:document.getElementById('payAmount').value,method:document.getElementById('payMethod').value,note:document.getElementById('payNote').value});
+  if(!p){toast('Enter a payment amount above $0');return}
+  if(p.date&&p.date>localDate()&&!confirm('That payment date is in the future. Add it anyway?'))return;
+  editPayments.push(p);document.getElementById('payAmount').value='';document.getElementById('payNote').value='';renderPayList();
+}
+function removePayment(id){if(!confirm('Remove this payment from the job?'))return;editPayments=editPayments.filter(p=>p.id!==id);renderPayList()}
+function saveJob(e){
+  e.preventDefault();
+  let f=new FormData(e.target),o=Object.fromEntries(f.entries());
+  ['revenue','taxRate','estLabor','estMaterials','estOther','actualLabor','actualMaterials','actualOther'].forEach(k=>o[k]=num(o[k]));
+  o.payments=editPayments.map(cleanPayment).filter(Boolean);
+  o.taxRate=Math.min(25,o.taxRate);
+  o.updated=new Date().toISOString();
+  if(editingJob){let i=db.jobs.findIndex(j=>j.id===editingJob);if(i!==-1)db.jobs[i]={...db.jobs[i],...o}}
+  else{db.jobs.push({id:uid(),...o,created:o.updated})}
+  closeModal();save();toast('Job saved');
+}
+function deleteJob(id){if(!confirm('Delete this job?'))return;db.jobs=db.jobs.filter(j=>j.id!==id);closeModal();save();toast('Job deleted')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+
+function customersPage(){
+  return `<div class="section-head"><h2>Customer accounts</h2><button class="btn primary" onclick="openCustomer()">＋ Add customer</button></div>
+  <div class="grid three">${db.customers.length?db.customers.map(c=>{
+    const cJobs=db.jobs.filter(j=>j.customerId===c.id&&j.status!=='Cancelled');
+    const billed=cJobs.reduce((s,j)=>s+calc(j).totalBilled,0);
+    const bal=cJobs.reduce((s,j)=>s+calc(j).balanceDue,0);
+    return `<div class="card"><div class="section-head"><strong>${esc(c.name)}</strong><button class="btn small" onclick="openCustomer('${esc(c.id)}')">Edit</button></div><div class="smalltext">${esc(c.company||'Individual customer')}</div><p class="smalltext">${esc(c.email||'No email')}<br>${esc(c.phone||'No phone')}<br>${esc(c.address||'No address')}</p><div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><span>Billed: <strong>${money(billed)}</strong></span><span class="${bal>0?'warning':'positive'}">Due: <strong>${money(bal)}</strong></span></div><div style="margin-top:8px"><span class="pill">${cJobs.length} active/done jobs</span></div></div>`;
+  }).join(''):'<div class="card empty">No customers yet. Add a customer to isolate accounts, jobs, and balances.</div>'}</div>`;
+}
+
+function openCustomer(id){
+  editingCustomer=id||null;
+  let c=db.customers.find(x=>x.id===id)||{name:'',company:'',email:'',phone:'',address:'',notes:''};
+  document.getElementById('modalTitle').textContent=id?'Edit customer':'New customer';
+  document.getElementById('modalBody').innerHTML=`<form onsubmit="saveCustomer(event)" class="form-grid"><div class="field"><label>Customer name *</label><input name="name" required value="${esc(c.name)}"></div><div class="field"><label>Company</label><input name="company" value="${esc(c.company)}"></div><div class="field"><label>Email</label><input type="email" name="email" value="${esc(c.email)}"></div><div class="field"><label>Phone</label><input name="phone" value="${esc(c.phone)}"></div><div class="field full"><label>Address</label><input name="address" value="${esc(c.address)}"></div><div class="field full"><label>Notes</label><textarea name="notes" rows="2">${esc(c.notes)}</textarea></div><div class="full actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button>${id?`<button type="button" class="btn danger" onclick="deleteCustomer('${esc(id)}')">Delete</button>`:''}<button class="btn primary">Save customer</button></div></form>`;
+  document.getElementById('modal').classList.add('show');
+}
+function saveCustomer(e){e.preventDefault();let o=Object.fromEntries(new FormData(e.target).entries());if(editingCustomer){Object.assign(db.customers.find(c=>c.id===editingCustomer),o)}else db.customers.push({id:uid(),...o});closeModal();save();toast('Customer saved')}
+function deleteCustomer(id){if(db.jobs.some(j=>j.customerId===id)){alert('This customer is linked to jobs. Reassign those jobs before deleting.');return}if(!confirm('Delete this customer?'))return;db.customers=db.customers.filter(c=>c.id!==id);closeModal();save()}
+
+function quotesPage(){
+  return `<div class="grid two"><section class="card"><div class="section-head"><h2>Build a quote</h2><span class="smalltext">Create a printable estimate</span></div><div class="field"><label>Customer</label><select id="qCustomer"><option value="">Select customer</option>${db.customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>Quote title</label><input id="qTitle" value="Work estimate"></div><div class="field"><label>Scope of work</label><textarea id="qScope" rows="2" placeholder="Describe the work included..."></textarea></div><div class="field"><label>Line items</label><div id="quoteItems"></div><button class="btn small" onclick="addQuoteItem()">＋ Add line item</button></div><div class="form-grid"><div class="field"><label>Tax rate (%)</label><input id="qTax" type="number" min="0" step=".01" value="0" oninput="updateQuoteTotal()"></div><div class="field"><label>Discount ($)</label><input id="qDiscount" type="number" min="0" step=".01" value="0" oninput="updateQuoteTotal()"></div></div><div class="section-head"><strong>Quote total</strong><strong id="qTotal" class="positive">$0.00</strong></div><div class="actions" style="justify-content:flex-start"><button class="btn primary" onclick="previewQuote()">Preview and print quote</button><button class="btn" onclick="saveQuoteAsJob()">Save quote as job</button></div></section><section class="card"><h2 style="font-size:16px;margin-top:0">Pricing guidance</h2><p class="smalltext">Build the quote from your real expected costs. Include enough to cover labor, materials, overhead and profit.</p><div class="field"><label>Target profit margin (%)</label><input id="targetMargin" type="number" min="0" max="99" value="25" oninput="marginHint()"></div><div class="field"><label>Estimated job cost ($)</label><input id="targetCost" type="number" min="0" value="0" oninput="marginHint()"></div><div class="card" style="background:#0c1626"><div class="stat-label">Suggested price at target margin</div><div class="stat-value positive" id="suggestedPrice">$0.00</div><div class="smalltext">Formula: cost ÷ (1 − target margin). This is a margin calculation, not a markup calculation.</div></div></section></div>`;
+}
+function addQuoteItem(desc='',qty=1,price=0){let wrap=document.getElementById('quoteItems'),row=document.createElement('div');row.className='form-grid quote-row';row.style.cssText='grid-template-columns:2fr .7fr 1fr auto;gap:7px;margin-bottom:8px';row.innerHTML=`<input placeholder="Description" value="${esc(desc)}" class="qi-desc"><input type="number" min="0" step=".01" value="${qty}" class="qi-qty" title="Quantity"><input type="number" min="0" step=".01" value="${price}" class="qi-price" placeholder="Unit price"><button type="button" class="btn small" onclick="this.parentElement.remove();updateQuoteTotal()">×</button>`;wrap.appendChild(row);row.querySelectorAll('input').forEach(x=>x.addEventListener('input',updateQuoteTotal));updateQuoteTotal()}
+function quoteCalc(){let sub=[...document.querySelectorAll('.quote-row')].reduce((s,r)=>s+num(r.querySelector('.qi-qty').value)*num(r.querySelector('.qi-price').value),0),discount=num(document.getElementById('qDiscount')?.value),tax=num(document.getElementById('qTax')?.value),taxable=Math.max(0,sub-discount);return {sub,discount,taxAmount:taxable*tax/100,total:taxable*(1+tax/100)}}
+function saveQuoteAsJob(){
+  let items=[...document.querySelectorAll('.quote-row')].map(r=>({desc:r.querySelector('.qi-desc').value.trim(),qty:num(r.querySelector('.qi-qty').value),price:num(r.querySelector('.qi-price').value)})).filter(x=>x.desc);
+  if(!items.length){alert('Add at least one line item.');return}
+  let t=quoteCalc(),now=new Date().toISOString();
+  let job=migrateJob({id:uid(),name:document.getElementById('qTitle').value.trim()||'Work estimate',customerId:document.getElementById('qCustomer').value,status:'Quoted',date:localDate(),
+    description:document.getElementById('qScope').value.trim(),revenue:Math.round((t.sub-t.discount)*100)/100,taxRate:Math.min(25,num(document.getElementById('qTax').value)),
+    estLabor:0,estMaterials:0,estOther:0,actualLabor:0,actualMaterials:0,actualOther:0,
+    notes:'Quote lines: '+items.map(i=>`${i.desc} (${i.qty} × ${money(i.price)})`).join('; ')+(t.discount>0?`; discount ${money(t.discount)}`:''),created:now,updated:now,payments:[]});
+  db.jobs.push(job);save();setPage('jobs');toast('Quote saved as a job. Open it to add estimated costs.');
+}
+function updateQuoteTotal(){let el=document.getElementById('qTotal');if(el)el.textContent=money(quoteCalc().total)}
+function marginHint(){let cost=num(document.getElementById('targetCost')?.value),m=Math.min(99,num(document.getElementById('targetMargin')?.value));let el=document.getElementById('suggestedPrice');if(el)el.textContent=money(cost/(1-m/100))}
+function previewQuote(){let c=db.customers.find(x=>x.id===document.getElementById('qCustomer').value),title=document.getElementById('qTitle').value||'Work estimate',scope=document.getElementById('qScope').value,items=[...document.querySelectorAll('.quote-row')].map(r=>({desc:r.querySelector('.qi-desc').value,qty:num(r.querySelector('.qi-qty').value),price:num(r.querySelector('.qi-price').value)})).filter(x=>x.desc),t=quoteCalc();if(!items.length){alert('Add at least one line item.');return}let html=`<div class="quote-paper"><div style="display:flex;justify-content:space-between;gap:20px"><div><h2>${esc(title)}</h2><div class="muted">Prepared ${new Date().toLocaleDateString()}</div></div><div style="text-align:right"><strong>CONTRACTOR ESTIMATE</strong><div class="muted">JobLedger</div></div></div><hr style="border:0;border-top:1px solid #e2e8f0;margin:20px 0"><strong>Prepared for</strong><p>${esc(c?.name||'Customer')}<br>${esc(c?.company||'')}<br>${esc(c?.email||'')}<br>${esc(c?.address||'')}</p><strong>Scope of work</strong><p>${esc(scope||'As described in the line items below.').replace(/\n/g,'<br>')}</p><table><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.desc)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table><div style="margin-left:auto;max-width:260px;margin-top:16px"><div style="display:flex;justify-content:space-between"><span>Subtotal</span><strong>${money(t.sub)}</strong></div><div style="display:flex;justify-content:space-between"><span>Discount</span><strong>−${money(t.discount)}</strong></div><div style="display:flex;justify-content:space-between"><span>Tax</span><strong>${money(t.taxAmount)}</strong></div><div class="total">Total ${money(t.total)}</div></div><p class="muted" style="margin-top:35px;font-size:11px">This estimate is subject to confirmation of project scope and site conditions. Payment terms and expiration should be agreed before work begins.</p><div style="margin-top:35px;display:grid;grid-template-columns:1fr 1fr;gap:30px"><div style="border-top:1px solid #94a3b8;padding-top:7px">Customer approval / date</div><div style="border-top:1px solid #94a3b8;padding-top:7px">Contractor / date</div></div></div>`;document.getElementById('printArea').innerHTML=html;document.getElementById('printArea').style.display='block';window.print();document.getElementById('printArea').style.display='none'}
+
+function reportsPage(){
+  let completed=db.jobs.filter(j=>j.status==='Completed'),rows=completed.map(j=>({j,e:estimated(j),a:calc(j)}));
+  let revenue=rows.reduce((s,r)=>s+num(r.j.revenue),0),estProfit=rows.reduce((s,r)=>s+r.e.profit,0),actualProfit=rows.reduce((s,r)=>s+r.a.profit,0),delta=actualProfit-estProfit;
+  let taxCollected=rows.reduce((s,r)=>s+r.a.taxAmount,0),arDue=rows.reduce((s,r)=>s+r.a.balanceDue,0);
+  return `<div class="section-head"><h2>Profit, tax &amp; variance report</h2><span class="smalltext">Completed jobs only</span></div>
+  <div class="grid stats">
+    <div class="card"><div class="stat-label">Pre-tax revenue</div><div class="stat-value">${money(revenue)}</div><div class="stat-note">Tax billed: ${money(taxCollected)}</div></div>
+    <div class="card"><div class="stat-label">Estimated profit</div><div class="stat-value">${money(estProfit)}</div></div>
+    <div class="card"><div class="stat-label">Actual profit</div><div class="stat-value ${actualProfit>=0?'positive':'negative'}">${money(actualProfit)}</div><div class="stat-note">${revenue>0?(actualProfit/revenue*100).toFixed(1):'0.0'}% margin</div></div>
+    <div class="card"><div class="stat-label">Profit variance</div><div class="stat-value ${delta>=0?'positive':'negative'}">${delta>0?'+':''}${money(delta)}</div><div class="stat-note">Uncollected AR: ${money(arDue)}</div></div>
+  </div>
+  <div class="card table-wrap"><div class="section-head"><h2>Estimated versus actual</h2><button class="btn small" onclick="exportCSV()">Export CSV</button></div><table><thead><tr><th>Job</th><th>Revenue</th><th>Est. cost</th><th>Actual cost</th><th>Est. profit</th><th>Actual profit</th><th>Variance</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td><strong>${esc(r.j.name)}</strong></td><td>${money(r.j.revenue)}</td><td>${money(r.e.cost)}</td><td>${money(r.a.cost)}</td><td>${money(r.e.profit)}</td><td class="${r.a.profit>=0?'positive':'negative'}">${money(r.a.profit)}</td><td class="${r.a.profit-r.e.profit>=0?'positive':'negative'}">${money(r.a.profit-r.e.profit)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Complete jobs and enter actual costs to generate this report.</td></tr>'}</tbody></table></div>
+  <div class="grid two" style="margin-top:15px"><div class="card"><h2 style="font-size:15px;margin-top:0">Actual vs. estimated cost breakdown</h2>${costBreakdown()}</div><div class="card"><h2 style="font-size:15px;margin-top:0">Reading the variance</h2><p class="smalltext">A positive variance means actual profit exceeded estimated profit. A negative variance means the job earned less than expected. Review labor hours, material price changes, and unbilled work.</p><p class="smalltext">Tax is tracked separately from pre-tax revenue so sales tax does not inflate job profitability.</p></div></div>`;
+}
+function costBreakdown(){
+  let a=db.jobs.filter(j=>j.status==='Completed');
+  let l=a.reduce((s,j)=>s+num(j.actualLabor),0),m=a.reduce((s,j)=>s+num(j.actualMaterials),0),o=a.reduce((s,j)=>s+num(j.actualOther),0),total=l+m+o;
+  let el=a.reduce((s,j)=>s+num(j.estLabor),0),em=a.reduce((s,j)=>s+num(j.estMaterials),0),eo=a.reduce((s,j)=>s+num(j.estOther),0);
+  return `<div class="smalltext">Labor (Est: ${money(el)}) <strong style="float:right;color:var(--text)">${money(l)}</strong></div><div class="progress"><span style="width:${total?l/total*100:0}%"></span></div>
+  <div class="smalltext" style="margin-top:13px">Materials (Est: ${money(em)}) <strong style="float:right;color:var(--text)">${money(m)}</strong></div><div class="progress"><span style="width:${total?m/total*100:0}%"></span></div>
+  <div class="smalltext" style="margin-top:13px">Other (Est: ${money(eo)}) <strong style="float:right;color:var(--text)">${money(o)}</strong></div><div class="progress"><span style="width:${total?o/total*100:0}%"></span></div>`;
+}
+
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jobledger-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Backup exported')}
+
+function importData(e){
+  let file=e.target.files[0];
+  if(!file)return;
+  let r=new FileReader();
+  r.onload=()=>{
+    try{
+      let d=JSON.parse(r.result);
+      if(!d||typeof d!=='object'||!Array.isArray(d.jobs)||!Array.isArray(d.customers))throw new Error('Root must contain customers and jobs arrays.');
+      const cleanCustomers=d.customers.filter(c=>c&&typeof c==='object'&&typeof c.name==='string').map(c=>({
+        id:String(c.id||uid()),
+        name:c.name.trim()||'Unnamed Customer',
+        company:String(c.company||''),
+        email:String(c.email||''),
+        phone:String(c.phone||''),
+        address:String(c.address||''),
+        notes:String(c.notes||'')
+      }));
+      const cleanJobs=d.jobs.filter(j=>j&&typeof j==='object'&&typeof j.name==='string').map(j=>({
+        id:String(j.id||uid()),
+        name:j.name.trim()||'Untitled Job',
+        customerId:String(j.customerId||''),
+        status:['Quoted','In progress','Completed','Cancelled'].includes(j.status)?j.status:'Quoted',
+        date:String(j.date||''),
+        description:String(j.description||''),
+        revenue:num(j.revenue),
+        taxRate:Math.min(25,num(j.taxRate)),
+        payments:migrateJob({date:j.date,deposit:j.deposit,paid:j.paid,payments:j.payments}).payments,
+        estLabor:num(j.estLabor),
+        estMaterials:num(j.estMaterials),
+        estOther:num(j.estOther),
+        actualLabor:num(j.actualLabor),
+        actualMaterials:num(j.actualMaterials),
+        actualOther:num(j.actualOther),
+        notes:String(j.notes||''),
+        created:String(j.created||new Date().toISOString()),
+        updated:String(j.updated||new Date().toISOString())
+      }));
+      if(cleanJobs.length===0&&cleanCustomers.length===0&& (d.jobs.length>0||d.customers.length>0)){
+        throw new Error('No valid customer or job records matched the JobLedger schema.');
+      }
+      if(confirm(`Validated ${cleanCustomers.length} customer(s) and ${cleanJobs.length} job(s). Replace current JobLedger data?`)){
+        db={customers:cleanCustomers,jobs:cleanJobs};
+        save();
+        toast(`Imported ${cleanJobs.length} jobs & ${cleanCustomers.length} customers`);
+      }
+    }catch(err){
+      alert('Import rejected: '+(err.message||'Invalid JobLedger JSON backup.'));
+    }
+    e.target.value='';
+  };
+  r.readAsText(file);
+}
+
+function exportCSV(){
+  let rows=[['Job','Customer','Date','Status','Pre-Tax Revenue','Tax','Total Billed','Collected','Payments','Last Payment','Balance Due','Estimated Cost','Actual Cost','Estimated Profit','Actual Profit','Variance'],
+  ...db.jobs.map(j=>{let e=estimated(j),a=calc(j);return [j.name,customerName(j.customerId),j.date,j.status,j.revenue,a.taxAmount.toFixed(2),a.totalBilled.toFixed(2),a.collected.toFixed(2),(j.payments||[]).length,(j.payments||[]).map(p=>p.date).filter(Boolean).sort().pop()||'',a.balanceDue.toFixed(2),e.cost,a.cost,e.profit,a.profit,a.profit-e.profit]})];
+  let cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&!/^-?\d+(\.\d+)?$/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+  let csv=rows.map(r=>r.map(cell).join(',')).join('\r\n'),blob=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='jobledger-report.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+render();
+</script>
+</body>
+</html>

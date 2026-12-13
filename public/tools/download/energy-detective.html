@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Energy Detective — Audited Waste &amp; Upgrade Analyzer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --border: #2d3a4f;
+      --text: #e8eef7;
+      --muted: #8b9bb4;
+      --accent: #22c55e;
+      --accent-dim: #16a34a;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; }
+    header {
+      text-align: center;
+      padding: 30px 16px 22px;
+      background: linear-gradient(180deg, #13201a 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    header p { color: var(--muted); margin-top: 8px; max-width: 600px; margin-left: auto; margin-right: auto; font-size: 0.94rem; }
+    .badge {
+      display: inline-block;
+      background: rgba(34,197,94,0.15);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 10px;
+      letter-spacing: 0.04em;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { font-size: 1.12rem; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card h2 .num {
+      background: var(--accent);
+      color: #0f1419;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 700;
+    }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 740px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #0f1419; }
+    .btn-primary:hover { background: var(--accent-dim); }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
+    .btn-danger { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    .checks-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .check-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 0.85rem; color: var(--text); cursor: pointer; }
+    .equip-row { display: grid; grid-template-columns: 1.4fr 1.1fr 0.6fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+    @media (max-width: 720px) { .equip-row { grid-template-columns: 1fr 1fr; } }
+    .monthly-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 12px; }
+    @media (max-width: 820px) { .monthly-grid { grid-template-columns: repeat(3, 1fr); } }
+    .month-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .month-box span { font-size: 0.75rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; }
+    .month-box input { padding: 6px 8px; font-size: 0.82rem; }
+    .val-error-box {
+      display: none;
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.4);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+    .val-error-box.visible { display: block; }
+    .results { display: none; }
+    .results.visible { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: var(--surface2); border-radius: 10px; padding: 14px; text-align: center; border: 1px solid var(--border); }
+    .kpi .value { font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .kpi.good .value { color: var(--accent); }
+    .kpi.warn .value { color: var(--warn); }
+    .kpi.bad .value { color: var(--danger); }
+    .kpi.info .value { color: var(--info); }
+    .finding { background: var(--surface2); border-left: 4px solid var(--warn); padding: 12px 14px; border-radius: 0 8px 8px 0; margin-bottom: 10px; }
+    .finding.high { border-left-color: var(--danger); }
+    .finding.med { border-left-color: var(--warn); }
+    .finding.low { border-left-color: var(--info); }
+    .finding strong { display: block; margin-bottom: 2px; }
+    .finding span { font-size: 0.86rem; color: var(--muted); }
+    .rec { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; background: var(--surface2); padding: 14px 16px; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); }
+    .rec h4 { font-size: 0.96rem; margin-bottom: 2px; }
+    .rec p { font-size: 0.84rem; color: var(--muted); }
+    .rec .meta { text-align: right; white-space: nowrap; }
+    .rec .savings { color: var(--accent); font-weight: 700; font-size: 1.02rem; }
+    .rec .payback { font-size: 0.78rem; color: var(--muted); }
+    .conf-pill { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; margin-left: 8px; }
+    .conf-high { background: rgba(34,197,94,0.15); color: var(--accent); }
+    .conf-med { background: rgba(245,158,11,0.15); color: var(--warn); }
+    .conf-low { background: rgba(59,130,246,0.15); color: var(--info); }
+    .chart-wrap { background: var(--surface2); border-radius: 10px; padding: 16px; margin-top: 16px; border: 1px solid var(--border); height: 260px; }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+    .hidden { display: none !important; }
+    footer { text-align: center; padding: 24px; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 40px; }
+  </style>
+</head>
+<body>
+<div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
+  <header>
+    <h1><span>🕵️</span> Energy Detective</h1>
+    <p>Non-double-counting building energy audit: 12-month bill ingestion, end-use allocation, gas conversion, and rebate-adjusted payback.</p>
+    <div class="badge">FOR HOMES · LANDLORDS · HOTELS · SMALL BUSINESSES</div>
+  </header>
+
+  <div class="container">
+    <div id="valErrorBox" class="val-error-box"></div>
+
+    <!-- 1. Property Profile -->
+    <div class="card">
+      <h2><span class="num">1</span> Property Profile &amp; Operational Drivers</h2>
+      <div class="grid-4">
+        <div>
+          <label>Property Type</label>
+          <select id="propType">
+            <option value="home">Homeowner / Single-Family</option>
+            <option value="landlord">Landlord / Multi-Family</option>
+            <option value="hotel">Hotel / Hospitality</option>
+            <option value="business">Small Business / Retail / Office</option>
+          </select>
+        </div>
+        <div>
+          <label>Floor Area (sq ft)</label>
+          <input type="number" id="sqft" value="1800" min="100" step="50" />
+        </div>
+        <div>
+          <label id="roomsLabel">Bedrooms</label>
+          <input type="number" id="rooms" value="3" min="1" max="1000" />
+        </div>
+        <div>
+          <label>Avg Occupancy (%)</label>
+          <input type="number" id="occupancy" value="72" min="10" max="100" />
+        </div>
+      </div>
+      <div class="grid-4" style="margin-top:14px">
+        <div>
+          <label>Year Built</label>
+          <input type="number" id="yearBuilt" value="1995" min="1900" max="2026" />
+        </div>
+        <div>
+          <label>Climate Zone (US)</label>
+          <select id="climate">
+            <option value="mixed">Mixed / Midwest (MO, IL, etc.)</option>
+            <option value="cold">Cold / North</option>
+            <option value="hot">Hot / South</option>
+            <option value="mild">Mild / Coastal</option>
+          </select>
+        </div>
+        <div>
+          <label>Electricity Rate ($/kWh)</label>
+          <input type="number" id="rate" value="0.14" min="0.03" max="0.80" step="0.005" />
+        </div>
+        <div>
+          <label>Est. Rebate / Tax Credit (%)</label>
+          <input type="number" id="rebatePct" value="25" min="0" max="80" step="5" />
+        </div>
+      </div>
+      <div class="checks-row" id="amenityRow">
+        <label class="check-pill"><input type="checkbox" id="hasPool" /> Pool / Spa</label>
+        <label class="check-pill"><input type="checkbox" id="hasLaundry" /> On-Site Commercial Laundry</label>
+        <label class="check-pill"><input type="checkbox" id="hasKitchen" /> Commercial Kitchen / Restaurant</label>
+      </div>
+    </div>
+
+    <!-- 2. Utility Bills -->
+    <div class="card">
+      <h2><span class="num">2</span> Utility Bills (Annual or 12-Month Interval)</h2>
+      <div class="grid-4">
+        <div>
+          <label>Annual Electricity (kWh)</label>
+          <input type="number" id="annualKwh" value="12500" min="1" step="100" />
+        </div>
+        <div>
+          <label>Annual Electric Cost ($)</label>
+          <input type="number" id="annualCost" value="1750" min="0" step="10" />
+        </div>
+        <div>
+          <label>Annual Gas Usage</label>
+          <div style="display:flex;gap:6px">
+            <input type="number" id="annualGas" value="650" min="0" step="10" style="flex:1" />
+            <select id="gasUnit" style="width:105px">
+              <option value="therms">Therms</option>
+              <option value="dollars">$ USD</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Gas Rate ($/therm)</label>
+          <input type="number" id="gasRate" value="1.25" min="0.2" max="5" step="0.05" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-secondary btn-sm" onclick="loadSample('home')">Load Home Sample</button>
+        <button class="btn btn-secondary btn-sm" onclick="loadSample('hotel')">Load Hotel Sample</button>
+        <button class="btn btn-secondary btn-sm" onclick="loadSample('business')">Load Business Sample</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleMonthlyBills()">📅 12-Month Bill Entry</button>
+        <input type="file" id="billCsvInput" accept=".csv" class="hidden" onchange="importBillCsv(event)" />
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('billCsvInput').click()">📥 Import Bills CSV</button>
+      </div>
+
+      <div id="monthlyPanel" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <p class="note" style="margin:0">Enter monthly kWh to detect seasonal cooling/heating spikes vs. high baseload. CSV format: <code>Month,kWh</code></p>
+          <button class="btn btn-secondary btn-sm" onclick="applyMonthlyTotals()">Sync 12-Month Sum → Annual kWh</button>
+        </div>
+        <div class="monthly-grid" id="monthlyGrid"></div>
+      </div>
+    </div>
+
+    <!-- 3. Equipment -->
+    <div class="card">
+      <h2><span class="num">3</span> Major Equipment Inventory</h2>
+      <p class="note" style="margin-top:0;margin-bottom:14px">Equipment units in the same category split that category's end-use share—eliminating double counting.</p>
+      <div id="equipList"></div>
+      <div class="actions">
+        <button class="btn btn-secondary btn-sm" onclick="addEquipment()">+ Add Equipment</button>
+        <button class="btn btn-secondary btn-sm" onclick="addCommon()">+ Add Common Set</button>
+      </div>
+    </div>
+
+    <!-- Analyze -->
+    <div class="actions" style="justify-content:center; margin: 26px 0;">
+      <button class="btn btn-primary" style="padding:14px 36px; font-size:1.05rem" onclick="runAnalysis()">
+        🔍 Run Energy Detective Audit
+      </button>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="results">
+      <div class="card">
+        <h2>📊 Audit Summary <span id="confidenceBadge" class="conf-pill conf-med">Medium Confidence</span></h2>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="chart-wrap">
+            <canvas id="usageChart"></canvas>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="endUseChart"></canvas>
+          </div>
+        </div>
+        <p class="note" id="methodologyNote"></p>
+      </div>
+
+      <div class="card">
+        <h2>⚠️ Prioritized Investigation Findings</h2>
+        <div id="findings"></div>
+      </div>
+
+      <div class="card">
+        <h2>💡 Recommended Upgrades (Non-Overlapping End-Use Cap)</h2>
+        <div id="recommendations"></div>
+        <p class="note">Savings are bounded by each end-use's allocated energy share so multiple upgrades cannot exceed 100% of that load. Net payback reflects your entered rebate/tax credit %.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Energy Detective · End-use partitioned energy screening tool · Validates inputs and separates measured variance from modeled upgrade potential
+  </footer>
+
+  <script>
+    let equipment = [];
+    let monthlyKwh = [980, 920, 890, 860, 940, 1280, 1520, 1490, 1140, 870, 910, 1020];
+    // The placeholder months above are only an example. They count in the analysis once the
+    // user types a month, imports a CSV, or loads a sample.
+    let monthlyEntered = false;
+    const CURRENT_YEAR = new Date().getFullYear();
+    document.getElementById('yearBuilt').max = CURRENT_YEAR;
+    const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    let usageChartInstance = null;
+    let endUseChartInstance = null;
+
+    const EQUIP_TYPES = [
+      { id: 'hvac', name: 'Central HVAC / Heat Pump' },
+      { id: 'fridge', name: 'Refrigeration' },
+      { id: 'wh', name: 'Water Heater' },
+      { id: 'lighting', name: 'Lighting (whole building)' },
+      { id: 'washer', name: 'Laundry / Washer-Dryer' },
+      { id: 'pool', name: 'Pool Pump' },
+      { id: 'kitchen', name: 'Commercial Kitchen / Range' },
+      { id: 'other', name: 'Other Major Load' }
+    ];
+
+    document.getElementById('propType').addEventListener('change', updateLabels);
+    updateLabels();
+    addCommon();
+    renderMonthlyGrid();
+
+    function updateLabels() {
+      const t = document.getElementById('propType').value;
+      const label = document.getElementById('roomsLabel');
+      if (t === 'hotel') label.textContent = 'Guest Rooms';
+      else if (t === 'landlord') label.textContent = 'Units / Apartments';
+      else if (t === 'business') label.textContent = 'Occupants / Workstations';
+      else label.textContent = 'Bedrooms';
+    }
+
+    function toggleMonthlyBills() {
+      document.getElementById('monthlyPanel').classList.toggle('hidden');
+    }
+
+    function renderMonthlyGrid() {
+      document.getElementById('monthlyGrid').innerHTML = MONTH_NAMES.map((m, i) => `
+        <div class="month-box">
+          <span>${m} (kWh)</span>
+          <input type="number" min="0" step="10" value="${monthlyKwh[i] || 0}" onchange="monthlyKwh[${i}] = Math.max(0, +this.value || 0); monthlyEntered = true;" />
+        </div>
+      `).join('');
+    }
+
+    function applyMonthlyTotals() {
+      const sum = monthlyKwh.reduce((a, b) => a + (Number(b) || 0), 0);
+      if (sum <= 0) {
+        showValidationError(['Monthly kWh values sum to 0. Enter positive monthly usage first.']);
+        return;
+      }
+      document.getElementById('annualKwh').value = Math.round(sum);
+      const rate = parseFloat(document.getElementById('rate').value) || 0.14;
+      document.getElementById('annualCost').value = Math.round(sum * rate);
+      clearValidationError();
+    }
+
+    function importBillCsv(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const vals = [];
+        for (let i = 1; i < lines.length && vals.length < 12; i++) {
+          const cols = lines[i].split(',');
+          const kwh = parseFloat((cols[1] || cols[0] || '').replace(/[^0-9.]/g, ''));
+          if (Number.isFinite(kwh) && kwh >= 0) vals.push(kwh);
+        }
+        if (vals.length === 12) {
+          monthlyKwh = vals;
+          monthlyEntered = true;
+          renderMonthlyGrid();
+          document.getElementById('monthlyPanel').classList.remove('hidden');
+          applyMonthlyTotals();
+        } else {
+          showValidationError([`CSV import found ${vals.length} valid rows; expected 12 monthly rows (Month,kWh).`]);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSample(type) {
+      document.getElementById('propType').value = type === 'business' ? 'business' : type;
+      updateLabels();
+      if (type === 'home') {
+        document.getElementById('sqft').value = 1850;
+        document.getElementById('rooms').value = 3;
+        document.getElementById('occupancy').value = 100;
+        document.getElementById('yearBuilt').value = 1992;
+        document.getElementById('climate').value = 'mixed';
+        document.getElementById('rate').value = 0.135;
+        document.getElementById('annualKwh').value = 14200;
+        document.getElementById('annualCost').value = 1917;
+        document.getElementById('annualGas').value = 780;
+        document.getElementById('gasUnit').value = 'therms';
+        document.getElementById('hasPool').checked = false;
+        document.getElementById('hasLaundry').checked = false;
+        document.getElementById('hasKitchen').checked = false;
+        monthlyKwh = [1050, 960, 920, 880, 980, 1380, 1680, 1640, 1210, 910, 970, 1620];
+        equipment = [
+          { type: 'hvac', name: 'Central AC + Furnace', age: 16, eff: 'SEER 10' },
+          { type: 'fridge', name: 'Kitchen Refrigerator', age: 15, eff: '2009 model' },
+          { type: 'wh', name: '40-gal Gas Water Heater', age: 11, eff: 'Standard' },
+          { type: 'lighting', name: 'Whole-house Lighting', age: 10, eff: '~40% LED' }
+        ];
+      } else if (type === 'hotel') {
+        document.getElementById('sqft').value = 28000;
+        document.getElementById('rooms').value = 72;
+        document.getElementById('occupancy').value = 68;
+        document.getElementById('yearBuilt').value = 2004;
+        document.getElementById('climate').value = 'mixed';
+        document.getElementById('rate').value = 0.12;
+        document.getElementById('annualKwh').value = 685000;
+        document.getElementById('annualCost').value = 82200;
+        document.getElementById('annualGas').value = 14800;
+        document.getElementById('gasUnit').value = 'therms';
+        document.getElementById('hasPool').checked = true;
+        document.getElementById('hasLaundry').checked = true;
+        document.getElementById('hasKitchen').checked = true;
+        monthlyKwh = [52000, 48000, 51000, 50000, 56000, 65000, 72000, 71000, 58000, 53000, 52000, 57000];
+        equipment = [
+          { type: 'hvac', name: 'Guest Room PTAC Fleet', age: 15, eff: 'Older EER 9' },
+          { type: 'hvac', name: 'Lobby & Corridor RTU', age: 14, eff: 'SEER 11' },
+          { type: 'lighting', name: 'Guest + Common Lighting', age: 9, eff: 'Mixed T8/LED' },
+          { type: 'wh', name: 'Boiler / Hot Water', age: 13, eff: 'Standard' },
+          { type: 'pool', name: 'Indoor Pool Pump', age: 8, eff: 'Single-speed' },
+          { type: 'kitchen', name: 'Breakfast / Kitchen Equipment', age: 10, eff: 'Standard' }
+        ];
+      } else {
+        document.getElementById('sqft').value = 4200;
+        document.getElementById('rooms').value = 12;
+        document.getElementById('occupancy').value = 85;
+        document.getElementById('yearBuilt').value = 1988;
+        document.getElementById('climate').value = 'mixed';
+        document.getElementById('rate').value = 0.145;
+        document.getElementById('annualKwh').value = 68500;
+        document.getElementById('annualCost').value = 9930;
+        document.getElementById('annualGas').value = 1700;
+        document.getElementById('gasUnit').value = 'therms';
+        document.getElementById('hasPool').checked = false;
+        document.getElementById('hasLaundry').checked = false;
+        document.getElementById('hasKitchen').checked = false;
+        monthlyKwh = [5100, 4900, 4800, 4700, 5400, 6600, 7300, 7200, 5900, 5200, 5400, 6000];
+        equipment = [
+          { type: 'hvac', name: 'Rooftop Unit', age: 15, eff: 'SEER 11' },
+          { type: 'lighting', name: 'Retail / Office Lighting', age: 12, eff: 'T8 / some LED' },
+          { type: 'fridge', name: 'Reach-in / Breakroom', age: 11, eff: 'Older' }
+        ];
+      }
+      monthlyEntered = true;
+      renderMonthlyGrid();
+      renderEquipment();
+      clearValidationError();
+    }
+
+    function addEquipment(prefill) {
+      equipment.push(prefill || { type: 'other', name: 'New Equipment', age: 10, eff: '' });
+      renderEquipment();
+    }
+
+    function addCommon() {
+      if (equipment.length > 0) return;
+      addEquipment({ type: 'hvac', name: 'Central HVAC', age: 14, eff: 'SEER 10-13' });
+      addEquipment({ type: 'fridge', name: 'Refrigerator', age: 12, eff: 'Standard' });
+      addEquipment({ type: 'wh', name: 'Water Heater', age: 9, eff: 'Tank' });
+      addEquipment({ type: 'lighting', name: 'Lighting', age: 7, eff: 'Mixed' });
+    }
+
+    function removeEquipment(idx) {
+      equipment.splice(idx, 1);
+      renderEquipment();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderEquipment() {
+      const list = document.getElementById('equipList');
+      if (equipment.length === 0) {
+        list.innerHTML = '<p class="note">No equipment added yet. Click “Add Common Set” or “Add Equipment”.</p>';
+        return;
+      }
+      list.innerHTML = equipment.map((eq, i) => `
+        <div class="equip-row">
+          <div>
+            <label>Name / Description</label>
+            <input value="${escapeHtml(eq.name)}" onchange="equipment[${i}].name=this.value" />
+          </div>
+          <div>
+            <label>Category</label>
+            <select onchange="equipment[${i}].type=this.value">
+              ${EQUIP_TYPES.map(t => `<option value="${t.id}" ${eq.type===t.id?'selected':''}>${t.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label>Age (yrs)</label>
+            <input type="number" min="0" max="50" value="${eq.age}" onchange="equipment[${i}].age=Math.max(0, +this.value || 0)" />
+          </div>
+          <div>
+            <label>Efficiency / Notes</label>
+            <input value="${escapeHtml(eq.eff)}" onchange="equipment[${i}].eff=this.value" placeholder="e.g. SEER 10" />
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="btn btn-danger btn-sm" onclick="removeEquipment(${i})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showValidationError(errors) {
+      const box = document.getElementById('valErrorBox');
+      box.innerHTML = '<strong>Please fix the following input issues:</strong><ul style="margin:6px 0 0 18px">' +
+        errors.map(e => `<li>${escapeHtml(e)}</li>`).join('') + '</ul>';
+      box.classList.add('visible');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function clearValidationError() {
+      document.getElementById('valErrorBox').classList.remove('visible');
+    }
+
+    function computeEndUseShares(propType, hasPool, hasLaundry, hasKitchen) {
+      const base = propType === 'hotel'
+        ? { hvac: 0.36, lighting: 0.18, wh: 0.14, fridge: 0.08, washer: hasLaundry ? 0.08 : 0.02, pool: hasPool ? 0.07 : 0, kitchen: hasKitchen ? 0.09 : 0.02, other: 0.10 }
+        : propType === 'business'
+        ? { hvac: 0.38, lighting: 0.26, wh: 0.06, fridge: 0.07, washer: hasLaundry ? 0.05 : 0, pool: hasPool ? 0.05 : 0, kitchen: hasKitchen ? 0.12 : 0, other: 0.18 }
+        : { hvac: 0.42, lighting: 0.12, wh: 0.15, fridge: 0.09, washer: 0.06, pool: hasPool ? 0.08 : 0, kitchen: 0.04, other: 0.12 };
+
+      const sum = Object.values(base).reduce((a, b) => a + b, 0);
+      const norm = {};
+      Object.keys(base).forEach(k => { norm[k] = base[k] / sum; });
+      return norm;
+    }
+
+    // ---------- Audited Analysis ----------
+    function runAnalysis() {
+      const errors = [];
+      const propType = document.getElementById('propType').value;
+      const sqftRaw = document.getElementById('sqft').value;
+      const roomsRaw = document.getElementById('rooms').value;
+      const occRaw = document.getElementById('occupancy').value;
+      const yearRaw = document.getElementById('yearBuilt').value;
+      const rateRaw = document.getElementById('rate').value;
+      const kwhRaw = document.getElementById('annualKwh').value;
+      const gasRaw = document.getElementById('annualGas').value;
+      const gasRateRaw = document.getElementById('gasRate').value;
+
+      const sqft = parseFloat(sqftRaw);
+      const rooms = parseFloat(roomsRaw);
+      const occupancy = parseFloat(occRaw);
+      const yearBuilt = parseInt(yearRaw, 10);
+      const rate = parseFloat(rateRaw);
+      const annualKwh = parseFloat(kwhRaw);
+      const annualCostInput = parseFloat(document.getElementById('annualCost').value);
+      const gasVal = parseFloat(gasRaw) || 0;
+      const gasUnit = document.getElementById('gasUnit').value;
+      const gasRate = parseFloat(gasRateRaw) || 1.25;
+      const rebatePct = Math.min(80, Math.max(0, parseFloat(document.getElementById('rebatePct').value) || 0));
+
+      if (!Number.isFinite(sqft) || sqft < 100) errors.push('Floor area must be at least 100 sq ft.');
+      if (!Number.isFinite(rooms) || rooms < 1) errors.push('Rooms / Units must be at least 1.');
+      if (!Number.isFinite(occupancy) || occupancy < 10 || occupancy > 100) errors.push('Occupancy % must be between 10 and 100.');
+      if (!Number.isFinite(yearBuilt) || yearBuilt < 1900 || yearBuilt > CURRENT_YEAR) errors.push(`Year built must be between 1900 and ${CURRENT_YEAR}.`);
+      if (!Number.isFinite(rate) || rate <= 0) errors.push('Electricity rate ($/kWh) must be greater than 0.');
+      if (!Number.isFinite(annualKwh) || annualKwh <= 0) errors.push('Annual electricity (kWh) must be greater than 0.');
+      if (gasVal < 0) errors.push('Annual gas usage cannot be negative.');
+
+      if (errors.length > 0) {
+        showValidationError(errors);
+        return;
+      }
+      clearValidationError();
+
+      const climate = document.getElementById('climate').value;
+      const hasPool = document.getElementById('hasPool').checked;
+      const hasLaundry = document.getElementById('hasLaundry').checked;
+      const hasKitchen = document.getElementById('hasKitchen').checked;
+
+      const annualCost = Number.isFinite(annualCostInput) && annualCostInput > 0 ? annualCostInput : annualKwh * rate;
+      const gasTherms = gasUnit === 'therms' ? gasVal : (gasVal / gasRate);
+      const gasCost = gasUnit === 'dollars' ? gasVal : (gasVal * gasRate);
+      const gasKwhEq = gasTherms * 29.3; // 1 therm = 29.3 kWh thermal
+      const totalSiteKbtu = (annualKwh * 3.412) + (gasTherms * 100);
+      const siteEui = totalSiteKbtu / sqft;
+
+      // Climate multiplier applied consistently to ALL property types
+      const climateMult = climate === 'hot' ? 1.18 : climate === 'cold' ? 1.14 : climate === 'mild' ? 0.88 : 1.0;
+
+      let expectedAnnual = 0;
+      let intensityNote = '';
+
+      if (propType === 'home' || propType === 'landlord') {
+        let baseMonthly = sqft < 1000 ? 560 : sqft < 1500 ? 780 : sqft < 2000 ? 920 : sqft < 2500 ? 1050 : sqft < 3000 ? 1200 : 1400;
+        if (propType === 'landlord') baseMonthly *= Math.max(1, rooms * 0.55);
+        if (hasPool) baseMonthly += 180;
+        expectedAnnual = baseMonthly * 12 * climateMult;
+        intensityNote = `${(annualKwh / sqft).toFixed(1)} kWh/sf/yr`;
+      } else if (propType === 'hotel') {
+        const occFactor = 0.6 + 0.4 * (occupancy / 100);
+        let perRoomYr = 9800 * occFactor;
+        if (hasLaundry) perRoomYr += 1100;
+        if (hasPool) perRoomYr += 650;
+        if (hasKitchen) perRoomYr += 1200;
+        expectedAnnual = rooms * perRoomYr * climateMult;
+        intensityNote = `${(annualKwh / rooms / 12).toFixed(0)} kWh/rm/mo`;
+      } else {
+        let euiKwh = 14.5 * (0.7 + 0.3 * (occupancy / 100));
+        if (hasKitchen) euiKwh += 6.0;
+        if (hasLaundry) euiKwh += 3.5;
+        expectedAnnual = sqft * euiKwh * climateMult;
+        intensityNote = `${(annualKwh / sqft).toFixed(1)} kWh/sf/yr`;
+      }
+
+      const variancePct = ((annualKwh - expectedAnnual) / expectedAnnual) * 100;
+      const measuredExcessKwh = Math.max(0, annualKwh - expectedAnnual);
+
+      // Partition building kWh into non-overlapping End-Use buckets
+      const shares = computeEndUseShares(propType, hasPool, hasLaundry, hasKitchen);
+      const endUseKwh = {};
+      Object.keys(shares).forEach(k => { endUseKwh[k] = annualKwh * shares[k]; });
+
+      // Count equipment per category to avoid double counting!
+      const catCounts = {};
+      equipment.forEach(eq => { catCounts[eq.type] = (catCounts[eq.type] || 0) + 1; });
+
+      const savingsByCat = {};
+      const findings = [];
+      const recs = [];
+
+      // Seasonal peak-to-baseload check from 12-month data
+      const mSum = monthlyEntered ? monthlyKwh.reduce((a, b) => a + b, 0) : 0;
+      const dataNotes = [];
+      if (mSum > 0) {
+        const diffPct = Math.abs(mSum - annualKwh) / annualKwh * 100;
+        if (diffPct > 10) dataNotes.push(`Your 12 months add up to ${Math.round(mSum).toLocaleString()} kWh but the annual figure is ${Math.round(annualKwh).toLocaleString()} kWh (${diffPct.toFixed(0)}% apart). Use "Apply monthly totals" or check the bills.`);
+        if (monthlyKwh.some(v => !(v > 0))) dataNotes.push('At least one month is 0 kWh, so the seasonal check was skipped.');
+      }
+      const effectiveRate = Number.isFinite(annualCostInput) && annualCostInput > 0 ? annualCostInput / annualKwh : rate;
+      if (Math.abs(effectiveRate - rate) / rate > 0.25) {
+        dataNotes.push(`Annual cost divided by kWh gives $${effectiveRate.toFixed(3)}/kWh, but the rate entered is $${rate.toFixed(3)}/kWh. Savings use the entered rate; check for demand charges or fixed fees.`);
+      }
+      if (mSum > 0 && monthlyKwh.every(v => v > 0)) {
+        const minM = Math.min(...monthlyKwh);
+        const maxM = Math.max(...monthlyKwh);
+        const ratio = minM > 0 ? maxM / minM : 1;
+        if (ratio > 1.85) {
+          findings.push({
+            level: 'med',
+            title: `High seasonal load swing (${ratio.toFixed(1)}x peak-to-trough)`,
+            detail: `Peak month (${Math.round(maxM).toLocaleString()} kWh) is ${ratio.toFixed(1)}x lowest month (${Math.round(minM).toLocaleString()} kWh), pointing to weather-driven HVAC or envelope losses.`
+          });
+        } else if (ratio < 1.2 && annualKwh > expectedAnnual * 1.1) {
+          findings.push({
+            level: 'high',
+            title: `Elevated constant baseload (${ratio.toFixed(2)}x seasonal ratio)`,
+            detail: 'Usage stays high year-round regardless of weather—investigate 24/7 schedules, continuous ventilation, refrigeration, or water heating.'
+          });
+        }
+      }
+
+      equipment.forEach(eq => {
+        const age = Math.max(0, Number(eq.age) || 0);
+        const effLower = (eq.eff || '').toLowerCase();
+        const countInCat = Math.max(1, catCounts[eq.type] || 1);
+        const unitShareKwh = (endUseKwh[eq.type] || annualKwh * 0.08) / countInCat;
+
+        if (eq.type === 'hvac') {
+          if (age >= 15) {
+            const savKwh = Math.round(unitShareKwh * 0.25);
+            savingsByCat.hvac = (savingsByCat.hvac || 0) + savKwh;
+            const gasSav = Math.round(gasCost * 0.12 / countInCat);
+            findings.push({
+              level: 'high',
+              title: `Aging HVAC (${age} yrs) — ${escapeHtml(eq.name)}`,
+              detail: `Allocated to ${(shares.hvac * 100 / countInCat).toFixed(0)}% end-use share (${Math.round(unitShareKwh).toLocaleString()} kWh/yr). Upgrade could trim ~${savKwh.toLocaleString()} kWh/yr.`
+            });
+            recs.push({
+              title: `Upgrade HVAC / Heat Pump (${escapeHtml(eq.name)})`,
+              detail: 'High-efficiency inverter heat pump or SEER2 16+ system with smart setback controls.',
+              cost: propType === 'hotel' ? Math.round(32000 / countInCat) : (propType === 'business' ? 16000 : 9500),
+              savings: Math.round(savKwh * rate) + gasSav,
+              priority: 1
+            });
+          } else if (age >= 10) {
+            findings.push({
+              level: 'med',
+              title: `HVAC mid-to-late life (${age} yrs) — ${escapeHtml(eq.name)}`,
+              detail: 'Verify economizer dampers, refrigerant charge, and thermostat schedules.'
+            });
+          }
+        }
+
+        if (eq.type === 'fridge') {
+          if (age >= 12) {
+            const savKwh = Math.round(Math.min(unitShareKwh * 0.42, age >= 15 ? 550 : 340));
+            savingsByCat.fridge = (savingsByCat.fridge || 0) + savKwh;
+            findings.push({
+              level: age >= 15 ? 'high' : 'med',
+              title: `Older refrigeration (${age} yrs) — ${escapeHtml(eq.name)}`,
+              detail: `Pre-2010 units draw significantly more power. Est. opportunity ~${savKwh.toLocaleString()} kWh/yr ($${Math.round(savKwh * rate)}).`
+            });
+            recs.push({
+              title: `Replace ${escapeHtml(eq.name)} with ENERGY STAR`,
+              detail: 'High-efficiency compressor and door gaskets cut continuous baseload.',
+              cost: propType === 'hotel' || propType === 'business' ? 1800 : 1100,
+              savings: Math.round(savKwh * rate),
+              priority: 2
+            });
+          }
+        }
+
+        if (eq.type === 'wh') {
+          if (age >= 10) {
+            const nameLower = (eq.name || '').toLowerCase();
+            const isGas = /\bgas\b|propane|boiler|condensing|therm/.test(nameLower + ' ' + effLower);
+            const isElectric = /electric|heat.?pump|resistance/.test(nameLower + ' ' + effLower);
+            // Unknown fuel: assume electric only when there is no gas use on the bill.
+            const gasFired = isGas || (!isElectric && gasCost > 0);
+            const savKwh = gasFired ? 0 : Math.round(unitShareKwh * 0.45);
+            const gasSav = gasFired ? Math.round(gasCost * 0.14 / countInCat) : 0;
+            savingsByCat.wh = (savingsByCat.wh || 0) + savKwh;
+            findings.push({
+              level: 'med',
+              title: `Aging water heater (${age} yrs) — ${escapeHtml(eq.name)}`,
+              detail: 'Sediment buildup and standby losses reduce recovery efficiency.'
+            });
+            recs.push({
+              title: `Heat-Pump / Condensing Water Heater (${escapeHtml(eq.name)})`,
+              detail: gasFired ? 'Gas-fired unit: a condensing or heat-pump replacement cuts hot-water fuel use. Savings counted on gas only.' : 'Electric unit: a heat-pump water heater cuts hot-water electricity by 45–65%.',
+              cost: propType === 'hotel' ? 12000 : 2800,
+              savings: Math.round(savKwh * rate) + gasSav,
+              priority: 2
+            });
+          }
+        }
+
+        if (eq.type === 'lighting') {
+          if (age >= 6 || effLower.includes('mixed') || effLower.includes('t8') || effLower.includes('cfl')) {
+            const savKwh = Math.round(unitShareKwh * 0.40);
+            savingsByCat.lighting = (savingsByCat.lighting || 0) + savKwh;
+            findings.push({
+              level: 'med',
+              title: `Non-LED / uncontrolled lighting — ${escapeHtml(eq.name)}`,
+              detail: `Lighting accounts for ~${(shares.lighting * 100 / countInCat).toFixed(0)}% of usage. Full LED + occupancy sensors save ~${savKwh.toLocaleString()} kWh/yr.`
+            });
+            recs.push({
+              title: `Complete LED + Controls (${escapeHtml(eq.name)})`,
+              detail: 'Replace remaining T8/CFL lamps and add occupancy/daylight sensors.',
+              cost: propType === 'hotel' ? 18000 : (propType === 'business' ? 5800 : 850),
+              savings: Math.round(savKwh * rate),
+              priority: 1
+            });
+          }
+        }
+
+        if (eq.type === 'pool' && age >= 5 && !effLower.includes('variable')) {
+          const savKwh = Math.round(unitShareKwh * 0.55);
+          savingsByCat.pool = (savingsByCat.pool || 0) + savKwh;
+          findings.push({
+            level: 'med',
+            title: `Single-speed or aging pool pump — ${escapeHtml(eq.name)}`,
+            detail: `Variable-speed pumps cut pump draw by 50–65% (~${savKwh.toLocaleString()} kWh/yr).`
+          });
+          recs.push({
+            title: 'Variable-Speed Pool Pump',
+            detail: 'Programmable flow schedules reduce off-peak circulation draw.',
+            cost: 1450,
+            savings: Math.round(savKwh * rate),
+            priority: 1
+          });
+        }
+      });
+
+      if (variancePct > 20) {
+        findings.unshift({
+          level: 'high',
+          title: `Measured usage ${Math.round(variancePct)}% above benchmark (+${Math.round(measuredExcessKwh).toLocaleString()} kWh/yr)`,
+          detail: `Your ${Math.round(annualKwh).toLocaleString()} kWh/yr exceeds the ~${Math.round(expectedAnnual).toLocaleString()} kWh peer benchmark. Check schedules, setbacks, and simultaneous heating/cooling.`
+        });
+      } else if (variancePct > 8) {
+        findings.unshift({
+          level: 'med',
+          title: `Measured usage ${Math.round(variancePct)}% above benchmark`,
+          detail: 'Moderate elevation vs. peer benchmark. Focus on HVAC controls and older equipment.'
+        });
+      } else {
+        findings.unshift({
+          level: 'low',
+          title: variancePct < -10 ? 'Usage below peer benchmark' : 'Usage within expected benchmark range',
+          detail: `Consumption (${Math.round(annualKwh).toLocaleString()} kWh/yr) compares favorably against ~${Math.round(expectedAnnual).toLocaleString()} kWh expected.`
+        });
+      }
+
+      const buildingAge = CURRENT_YEAR - yearBuilt;
+      if (buildingAge > 28) {
+        // Envelope work and an HVAC upgrade shrink the same heating/cooling load, so their
+        // combined electric savings are capped at 35% of HVAC kWh.
+        const hvacCap = Math.round((endUseKwh.hvac || 0) * 0.35);
+        const envElecSav = Math.max(0, Math.min(Math.round((endUseKwh.hvac || 0) * 0.14), hvacCap - (savingsByCat.hvac || 0)));
+        const envGasSav = Math.round(gasCost * 0.15);
+        findings.push({
+          level: 'med',
+          title: `Building envelope age (~${buildingAge} yrs)`,
+          detail: 'Air infiltration and older insulation increase HVAC & heating loads.'
+        });
+        recs.push({
+          title: 'Envelope Air Sealing + Attic Insulation',
+          detail: 'Reduces both summer cooling kWh and winter heating gas.',
+          cost: Math.round(Math.min(18000, sqft * 1.05)),
+          savings: Math.round(envElecSav * rate) + envGasSav,
+          priority: 2
+        });
+      }
+
+      recs.sort((a, b) => a.priority - b.priority || b.savings - a.savings);
+
+      // Total modeled upgrade savings capped at realistic 45% of total utility spend
+      const rawPotential = recs.reduce((s, r) => s + r.savings, 0);
+      const totalUtilityCost = annualCost + gasCost;
+      const cappedPotential = Math.min(rawPotential, Math.round(totalUtilityCost * 0.45));
+      if (rawPotential > cappedPotential) dataNotes.push(`The listed upgrades add up to $${rawPotential.toLocaleString()}/yr, but upgrade potential is capped at 45% of total energy spend ($${cappedPotential.toLocaleString()}) because savings from separate measures overlap.`);
+      if (!monthlyEntered) dataNotes.push('No monthly bills entered, so the seasonal pattern was not checked.');
+      dataNotes.forEach(n => findings.push({ level: 'low', title: 'Data check', detail: escapeHtml(n) }));
+      const measuredExcessDollars = Math.round(measuredExcessKwh * rate);
+
+      // Confidence score based on completeness
+      const hasEffNotes = equipment.some(e => (e.eff || '').trim().length > 2);
+      const confBadge = document.getElementById('confidenceBadge');
+      if (mSum > 0 && hasEffNotes && equipment.length >= 3) {
+        confBadge.textContent = 'High Confidence (12-Mo + Inventory)';
+        confBadge.className = 'conf-pill conf-high';
+      } else if (equipment.length >= 2) {
+        confBadge.textContent = 'Medium Confidence (Screening)';
+        confBadge.className = 'conf-pill conf-med';
+      } else {
+        confBadge.textContent = 'Low Confidence (Add Equipment)';
+        confBadge.className = 'conf-pill conf-low';
+      }
+
+      document.getElementById('results').classList.add('visible');
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi ${variancePct > 20 ? 'bad' : variancePct > 8 ? 'warn' : 'good'}">
+          <div class="value">${variancePct > 0 ? '+' : ''}${Math.round(variancePct)}%</div>
+          <div class="label">Measured vs Benchmark</div>
+        </div>
+        <div class="kpi info">
+          <div class="value">$${measuredExcessDollars.toLocaleString()}</div>
+          <div class="label">Measured Excess / yr</div>
+        </div>
+        <div class="kpi good">
+          <div class="value">$${cappedPotential.toLocaleString()}</div>
+          <div class="label">Modeled Upgrade Potential</div>
+        </div>
+        <div class="kpi">
+          <div class="value">${siteEui.toFixed(1)}</div>
+          <div class="label">Site EUI (kBtu/sf/yr)</div>
+        </div>
+        <div class="kpi">
+          <div class="value" style="font-size:1.05rem">${intensityNote}</div>
+          <div class="label">Electric Intensity</div>
+        </div>
+      `;
+
+      document.getElementById('methodologyNote').textContent =
+        `Total annual energy cost: $${Math.round(totalUtilityCost).toLocaleString()} ($${Math.round(annualCost).toLocaleString()} electric + $${Math.round(gasCost).toLocaleString()} gas across ${Math.round(gasTherms).toLocaleString()} therms / ${Math.round(gasKwhEq).toLocaleString()} kWh-eq).`;
+
+      document.getElementById('findings').innerHTML = findings.map(f => `
+        <div class="finding ${f.level}">
+          <strong>${f.title}</strong>
+          <span>${f.detail}</span>
+        </div>
+      `).join('');
+
+      const recEl = document.getElementById('recommendations');
+      if (recs.length === 0) {
+        recEl.innerHTML = '<p class="note">No high-priority equipment upgrades flagged from current inventory.</p>';
+      } else {
+        recEl.innerHTML = recs.map(r => {
+          const netCost = Math.round(r.cost * (1 - rebatePct / 100));
+          const grossPayback = r.savings > 0 ? (r.cost / r.savings).toFixed(1) : '—';
+          const netPayback = r.savings > 0 ? (netCost / r.savings).toFixed(1) : '—';
+          return `
+            <div class="rec">
+              <div>
+                <h4>${r.title}</h4>
+                <p>${r.detail}</p>
+              </div>
+              <div class="meta">
+                <div class="savings">~$${r.savings.toLocaleString()}/yr</div>
+                <div class="payback">Net ~$${netCost.toLocaleString()} (${netPayback} yr) · Gross ${grossPayback} yr</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Usage vs Benchmark Chart
+      const ctx1 = document.getElementById('usageChart').getContext('2d');
+      if (usageChartInstance) usageChartInstance.destroy();
+      usageChartInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['Your Electricity', 'Peer Benchmark'],
+          datasets: [{
+            label: 'Annual kWh',
+            data: [annualKwh, Math.round(expectedAnnual)],
+            backgroundColor: [
+              variancePct > 15 ? 'rgba(239,68,68,0.75)' : variancePct > 5 ? 'rgba(245,158,11,0.75)' : 'rgba(34,197,94,0.75)',
+              'rgba(59,130,246,0.65)'
+            ],
+            borderRadius: 6,
+            barThickness: 46
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, title: { display: true, text: 'Electricity vs. Benchmark (kWh/yr)', color: '#e8eef7' } },
+          scales: {
+            y: { beginAtZero: true, ticks: { color: '#8b9bb4', callback: v => v >= 1000 ? (v/1000)+'k' : v }, grid: { color: 'rgba(45,58,79,0.6)' } },
+            x: { ticks: { color: '#e8eef7' }, grid: { display: false } }
+          }
+        }
+      });
+
+      // End-Use Partition Chart
+      const ctx2 = document.getElementById('endUseChart').getContext('2d');
+      if (endUseChartInstance) endUseChartInstance.destroy();
+      const activeCats = Object.entries(endUseKwh).filter(([, v]) => v > 0);
+      endUseChartInstance = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: activeCats.map(([k]) => k.toUpperCase()),
+          datasets: [{
+            data: activeCats.map(([, v]) => Math.round(v)),
+            backgroundColor: ['#3b82f6','#f59e0b','#ef4444','#22c55e','#a855f7','#06b6d4','#ec4899','#64748b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: { display: true, text: 'Non-Overlapping End-Use Share (kWh)', color: '#e8eef7' },
+            legend: { position: 'right', labels: { color: '#94a3b8', boxWidth: 10, font: { size: 11 } } }
+          },
+          cutout: '55%'
+        }
+      });
+    }
+  </script>
+</body>
+</html>

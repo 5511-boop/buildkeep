@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Lifecycle Predictor — Equipment Replacement &amp; TCO Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    input[type="range"] { accent-color: #4f46e5; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+<div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="activity" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Asset Lifecycle Predictor</h1>
+          <p class="text-xs text-slate-500 hidden sm:block truncate">Depreciation, maintenance escalation &amp; repair-vs-replace economics</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Export CSV</span>
+        </button>
+        <button id="btnBackupJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition" title="Save every asset, its history and outcomes to a file">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Backup</span>
+        </button>
+        <button id="btnRestoreJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition" title="Load a backup file">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Restore</span>
+        </button>
+        <input id="restoreJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btnResetFleet" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Reset Demo</span>
+        </button>
+        <button id="btnAddAsset" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add Asset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Fleet KPI Summary -->
+    <section id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></section>
+
+    <!-- Main Two-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Fleet Roster -->
+      <aside class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-900">Equipment Fleet</h2>
+            <span id="fleetCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0 assets</span>
+          </div>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="searchInput" type="text" placeholder="Search equipment or ID..." class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="categoryFilter" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">All Categories</option>
+              <option value="HVAC &amp; Facilities">HVAC &amp; Facilities</option>
+              <option value="Manufacturing">Manufacturing</option>
+              <option value="Fleet Vehicles">Fleet Vehicles</option>
+              <option value="IT &amp; Servers">IT &amp; Servers</option>
+              <option value="Material Handling">Material Handling</option>
+            </select>
+            <select id="statusFilter" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">All Decisions</option>
+              <option value="replace">Replace Now</option>
+              <option value="repair">Repair &amp; Extend</option>
+              <option value="continue">Continue Operating</option>
+            </select>
+          </div>
+        </div>
+        <div id="assetList" class="divide-y divide-slate-100 max-h-[620px] overflow-y-auto"></div>
+      </aside>
+
+      <!-- Right Column: Selected Asset Workbench -->
+      <section class="lg:col-span-8 space-y-5" id="workbench">
+        <!-- Empty state if filtered out -->
+        <div id="emptyWorkbench" class="hidden bg-white rounded-xl border border-slate-200 p-10 text-center">
+          <i data-lucide="package-search" class="w-10 h-10 text-slate-400 mx-auto mb-3"></i>
+          <h3 class="text-base font-semibold text-slate-800">No Equipment Selected</h3>
+          <p class="text-sm text-slate-500 mt-1">Adjust your filters or add a new piece of equipment to begin analysis.</p>
+        </div>
+
+        <div id="activeWorkbench" class="space-y-5">
+          <!-- Edge-Case Validation Banner -->
+          <div id="validationBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-1"></div>
+          <!-- Decision Banner -->
+          <div id="decisionBanner" class="rounded-xl border p-4 sm:p-5 shadow-sm transition-colors"></div>
+
+          <!-- Workbench Header & Tabs -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="wbTitle" class="text-lg font-bold text-slate-900"></h2>
+                  <span id="wbTag" class="text-xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600"></span>
+                </div>
+                <p id="wbSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btnDeleteAsset" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Remove</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="px-4 sm:px-6 bg-slate-50 border-b border-slate-200 flex gap-1 overflow-x-auto">
+              <button type="button" data-tab="overview" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 transition whitespace-nowrap">Economics &amp; Charts</button>
+              <button type="button" data-tab="simulator" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 transition whitespace-nowrap">Parameters &amp; What-If</button>
+              <button type="button" data-tab="schedule" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 transition whitespace-nowrap">Depreciation &amp; Cash Flow</button>
+              <button type="button" data-tab="history" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 transition whitespace-nowrap">History &amp; Outcomes</button>
+            </div>
+
+            <!-- Tab 1: Economics & Charts -->
+            <div id="tab-overview" class="p-4 sm:p-6 space-y-6">
+              <!-- 3-Way Decision Comparison -->
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-semibold text-slate-900">3-Way Replacement Economics (Equivalent Annual Cost &amp; 3-Year Impact)</h3>
+                  <span class="text-xs text-slate-500" id="discountRateBadge"></span>
+                </div>
+                <div id="optionCards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+              </div>
+
+              <!-- Charts -->
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+                  <div class="mb-2">
+                    <h4 class="text-sm font-semibold text-slate-900">Equivalent Annual Cost (EAC) Crossover</h4>
+                    <p class="text-xs text-slate-500">Current unit annual cost vs. new replacement benchmark</p>
+                  </div>
+                  <div class="relative h-64">
+                    <canvas id="eacChart"></canvas>
+                  </div>
+                </div>
+                <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+                  <div class="mb-2">
+                    <h4 class="text-sm font-semibold text-slate-900">Book Value vs. Cumulative Maintenance</h4>
+                    <p class="text-xs text-slate-500">Depreciated asset value compared to cumulative upkeep</p>
+                  </div>
+                  <div class="relative h-64">
+                    <canvas id="depChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Parameters & What-If Simulator -->
+            <div id="tab-simulator" class="hidden p-4 sm:p-6 space-y-6">
+              <div class="flex items-center justify-between bg-indigo-50 border border-indigo-100 rounded-lg px-4 py-2.5">
+                <p class="text-xs text-indigo-800">Adjust any parameter below to test repair vs. replace thresholds in real time.</p>
+                <span class="text-xs font-semibold text-indigo-700">Live Sync</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Current Asset Specs -->
+                <div class="space-y-4">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Current Asset Profile</h4>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">Purchase Price ($)</label>
+                      <input id="inPurchasePrice" type="number" min="500" step="500" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg tabular-nums" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">Current Salvage ($)</label>
+                      <input id="inSalvageValue" type="number" min="0" step="250" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg tabular-nums" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">Current Age (yrs)</label>
+                      <input id="inCurrentAge" type="number" min="0" max="40" step="1" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg tabular-nums" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">Useful Life (yrs)</label>
+                      <input id="inUsefulLife" type="number" min="2" max="40" step="1" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg tabular-nums" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Depreciation Method</label>
+                    <select id="inDepMethod" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white">
+                      <option value="straight">Straight-Line</option>
+                      <option value="ddb">Double-Declining Balance (DDB)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                      <span>Current Annual Maintenance</span>
+                      <span id="lblAnnualMaint" class="tabular-nums font-semibold text-indigo-600"></span>
+                    </div>
+                    <input id="inAnnualMaint" type="range" min="200" max="45000" step="200" class="sim-input w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                      <span>Annual Maintenance Escalation</span>
+                      <span id="lblMaintGrowth" class="tabular-nums font-semibold text-indigo-600"></span>
+                    </div>
+                    <input id="inMaintGrowth" type="range" min="0" max="35" step="1" class="sim-input w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                      <span>Annual Unplanned Downtime Cost</span>
+                      <span id="lblDowntime" class="tabular-nums font-semibold text-indigo-600"></span>
+                    </div>
+                    <input id="inDowntime" type="range" min="0" max="30000" step="250" class="sim-input w-full" />
+                  </div>
+                </div>
+
+                <!-- Repair & Replacement Benchmarks -->
+                <div class="space-y-4">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Repair vs. Replace Assumptions</h4>
+                  <div class="p-3.5 rounded-lg bg-amber-50/70 border border-amber-200 space-y-3">
+                    <div class="text-xs font-semibold text-amber-900">Option B: Major Repair / Overhaul</div>
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Overhaul Cost ($)</label>
+                        <input id="inRepairCost" type="number" min="0" step="500" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white tabular-nums" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Life Extended (yrs)</label>
+                        <input id="inRepairExt" type="number" min="1" max="15" step="1" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white tabular-nums" />
+                      </div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                        <span>Post-Repair Maintenance Reduction</span>
+                        <span id="lblRepairRed" class="tabular-nums font-semibold text-amber-700"></span>
+                      </div>
+                      <input id="inRepairRed" type="range" min="0" max="75" step="5" class="sim-input w-full" />
+                    </div>
+                  </div>
+
+                  <div class="p-3.5 rounded-lg bg-indigo-50/60 border border-indigo-200 space-y-3">
+                    <div class="text-xs font-semibold text-indigo-900">Option C: New Replacement Equipment</div>
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Replacement Price ($)</label>
+                        <input id="inReplacePrice" type="number" min="1000" step="500" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white tabular-nums" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">New Useful Life (yrs)</label>
+                        <input id="inReplaceLife" type="number" min="2" max="40" step="1" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white tabular-nums" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">New Annual Maint. ($)</label>
+                        <input id="inReplaceMaint" type="number" min="0" step="200" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white tabular-nums" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Efficiency Gain ($/yr)</label>
+                        <input id="inEfficiencyGain" type="number" min="0" step="250" class="sim-input w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white tabular-nums" />
+                      </div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                        <span>Cost of Capital / Discount Rate</span>
+                        <span id="lblDiscountRate" class="tabular-nums font-semibold text-indigo-700"></span>
+                      </div>
+                      <input id="inDiscountRate" type="range" min="2" max="18" step="0.5" class="sim-input w-full" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            
+            <!-- Tab 4: Historical Maintenance & Outcome Validation -->
+            <div id="tab-history" class="hidden p-4 sm:p-6 space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900">Empirical Maintenance Calibration</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Derive escalation rate &amp; baseline upkeep directly from logged maintenance history instead of manual sliders.</p>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer bg-white px-3 py-2 rounded-lg border border-slate-300">
+                  <input id="chkEmpiricalMode" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span>Use Empirical History</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <!-- Maintenance History Log -->
+                <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-sm font-semibold text-slate-900">Maintenance &amp; Downtime Log</h4>
+                    <div>
+                      <input id="historyCsvInput" type="file" accept=".csv,text/csv" class="hidden" />
+                      <button id="btnImportHistoryCsv" type="button" class="px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">↑ Import CSV</button>
+                    </div>
+                  </div>
+                  <form id="addHistoryForm" class="grid grid-cols-4 gap-2">
+                    <input id="histYear" type="number" min="1990" max="2035" placeholder="Year" required class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+                    <input id="histMaint" type="number" min="0" step="50" placeholder="Maint ($)" required class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+                    <input id="histDown" type="number" min="0" step="50" placeholder="Downtime ($)" value="0" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+                    <button type="submit" class="px-2.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">+ Log</button>
+                  </form>
+                  <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs">
+                      <thead class="bg-slate-50 text-slate-600">
+                        <tr><th class="px-3 py-2 text-left">Year</th><th class="px-3 py-2 text-right">Maint.</th><th class="px-3 py-2 text-right">Downtime</th><th class="px-3 py-2 text-right"></th></tr>
+                      </thead>
+                      <tbody id="historyTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+                    </table>
+                  </div>
+                  <p id="empiricalSummary" class="text-xs text-slate-500"></p>
+                </div>
+
+                <!-- Decision & Outcome Validation -->
+                <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+                  <div>
+                    <h4 class="text-sm font-semibold text-slate-900">Decision &amp; Outcome Validation</h4>
+                    <p class="text-xs text-slate-500">Record the actual decision taken and post-decision spend to audit model accuracy.</p>
+                  </div>
+                  <form id="outcomeForm" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Actual Decision Taken</label>
+                        <select id="outDecision" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                          <option value="pending">Pending Review</option>
+                          <option value="continue">Continued Operating</option>
+                          <option value="repair">Repaired / Overhauled</option>
+                          <option value="replace">Replaced Equipment</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Decision Date</label>
+                        <input id="outDate" type="date" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Actual CapEx Spent ($)</label>
+                        <input id="outCapEx" type="number" min="0" step="100" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg tabular-nums" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Observed Annual OpEx ($/yr)</label>
+                        <input id="outOpEx" type="number" min="0" step="100" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg tabular-nums" />
+                      </div>
+                    </div>
+                    <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800">Save Outcome Record</button>
+                  </form>
+                  <div id="outcomeComparison" class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs space-y-1"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Depreciation & Cash Flow Schedule -->
+            <div id="tab-schedule" class="hidden p-4 sm:p-6">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900">Year-by-Year Lifecycle &amp; Depreciation Schedule</h3>
+                  <p class="text-xs text-slate-500">Highlighted row indicates current asset age</p>
+                </div>
+                <span id="scheduleMethodBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700"></span>
+              </div>
+              <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                  <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                      <th class="px-3 py-2.5 text-left font-semibold">Year</th>
+                      <th class="px-3 py-2.5 text-right font-semibold">Begin Book</th>
+                      <th class="px-3 py-2.5 text-right font-semibold">Depreciation</th>
+                      <th class="px-3 py-2.5 text-right font-semibold">End Book</th>
+                      <th class="px-3 py-2.5 text-right font-semibold">Est. Maint.</th>
+                      <th class="px-3 py-2.5 text-right font-semibold">Downtime</th>
+                      <th class="px-3 py-2.5 text-right font-semibold">Cumul. OpEx</th>
+                    </tr>
+                  </thead>
+                  <tbody id="scheduleBody" class="divide-y divide-slate-100 bg-white tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Add Equipment Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Business Equipment</h3>
+        <button id="btnCloseModal" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="addAssetForm" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-700 mb-1">Equipment Name</label>
+            <input id="newName" type="text" required placeholder="e.g., Haas VF-2SS CNC Mill" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Asset Tag / ID</label>
+            <input id="newTag" type="text" required placeholder="e.g., EQ-108" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Category</label>
+            <select id="newCategory" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+              <option value="Manufacturing">Manufacturing</option>
+              <option value="HVAC &amp; Facilities">HVAC &amp; Facilities</option>
+              <option value="Fleet Vehicles">Fleet Vehicles</option>
+              <option value="IT &amp; Servers">IT &amp; Servers</option>
+              <option value="Material Handling">Material Handling</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Purchase Price ($)</label>
+            <input id="newPurchasePrice" type="number" min="500" step="100" value="45000" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Current Salvage ($)</label>
+            <input id="newSalvageValue" type="number" min="0" step="100" value="8000" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Current Age (yrs)</label>
+            <input id="newCurrentAge" type="number" min="0" max="40" value="5" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Expected Useful Life (yrs)</label>
+            <input id="newUsefulLife" type="number" min="2" max="40" value="10" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Annual Maintenance ($)</label>
+            <input id="newAnnualMaint" type="number" min="0" step="100" value="4800" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Replacement Cost ($)</label>
+            <input id="newReplacePrice" type="number" min="500" step="100" value="52000" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="btnCancelModal" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">Add Equipment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Remove Equipment?</h3>
+          <p id="confirmText" class="text-xs text-slate-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelDelete" type="button" class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Cancel</button>
+        <button id="btnConfirmDelete" type="button" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-rose-600 rounded-lg hover:bg-rose-700">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg shadow-lg"></div>
+
+  <script>
+    const DEFAULT_ASSETS = [
+      {
+        id: 'eq-1',
+        tag: 'CNC-204',
+        name: 'Haas VF-3 CNC Vertical Mill',
+        category: 'Manufacturing',
+        purchasePrice: 92000,
+        salvageValue: 18500,
+        currentAge: 8,
+        usefulLife: 10,
+        depMethod: 'ddb',
+        annualMaint: 12400,
+        maintGrowth: 16,
+        downtimeCost: 7500,
+        repairCost: 14500,
+        repairExt: 4,
+        repairRed: 45,
+        replacePrice: 108000,
+        replaceLife: 10,
+        replaceMaint: 3200,
+        efficiencyGain: 4800,
+        discountRate: 8
+      },
+      {
+        id: 'eq-2',
+        tag: 'HVAC-07',
+        name: 'Trane 25-Ton Rooftop Chiller',
+        category: 'HVAC & Facilities',
+        purchasePrice: 64000,
+        salvageValue: 6500,
+        currentAge: 11,
+        usefulLife: 14,
+        depMethod: 'straight',
+        annualMaint: 6200,
+        maintGrowth: 12,
+        downtimeCost: 3400,
+        repairCost: 6500,
+        repairExt: 5,
+        repairRed: 55,
+        replacePrice: 82000,
+        replaceLife: 15,
+        replaceMaint: 2100,
+        efficiencyGain: 3200,
+        discountRate: 8
+      },
+      {
+        id: 'eq-3',
+        tag: 'FLT-112',
+        name: 'Ford E-Transit Delivery Van #4',
+        category: 'Fleet Vehicles',
+        purchasePrice: 54000,
+        salvageValue: 26000,
+        currentAge: 2,
+        usefulLife: 7,
+        depMethod: 'ddb',
+        annualMaint: 1600,
+        maintGrowth: 8,
+        downtimeCost: 800,
+        repairCost: 2200,
+        repairExt: 2,
+        repairRed: 20,
+        replacePrice: 56500,
+        replaceLife: 7,
+        replaceMaint: 1200,
+        efficiencyGain: 600,
+        discountRate: 8
+      },
+      {
+        id: 'eq-4',
+        tag: 'MAT-019',
+        name: 'Toyota 8FGCU25 Forklift',
+        category: 'Material Handling',
+        purchasePrice: 34000,
+        salvageValue: 4500,
+        currentAge: 9,
+        usefulLife: 9,
+        depMethod: 'straight',
+        annualMaint: 6800,
+        maintGrowth: 18,
+        downtimeCost: 4200,
+        repairCost: 9200,
+        repairExt: 3,
+        repairRed: 30,
+        replacePrice: 38500,
+        replaceLife: 9,
+        replaceMaint: 1600,
+        efficiencyGain: 2400,
+        discountRate: 8
+      },
+      {
+        id: 'eq-5',
+        tag: 'SRV-041',
+        name: 'Dell PowerEdge R750 Cluster',
+        category: 'IT & Servers',
+        purchasePrice: 42000,
+        salvageValue: 7500,
+        currentAge: 4,
+        usefulLife: 6,
+        depMethod: 'ddb',
+        annualMaint: 2800,
+        maintGrowth: 10,
+        downtimeCost: 1500,
+        repairCost: 3500,
+        repairExt: 2,
+        repairRed: 35,
+        replacePrice: 46000,
+        replaceLife: 6,
+        replaceMaint: 1800,
+        efficiencyGain: 2200,
+        discountRate: 8
+      }
+    ];
+
+    const STORAGE_KEY = 'asset_lifecycle_predictor_v1';
+    let state = {
+      assets: [],
+      selectedId: null,
+      activeTab: 'overview',
+      search: '',
+      category: 'all',
+      status: 'all'
+    };
+
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function ensureAssetDefaults(a) {
+      if (!Array.isArray(a.history)) {
+        a.history = [
+          { year: 2024, maint: Math.round(a.annualMaint * 0.76), downtime: Math.round(a.downtimeCost * 0.7) },
+          { year: 2025, maint: Math.round(a.annualMaint * 0.88), downtime: Math.round(a.downtimeCost * 0.85) },
+          { year: 2026, maint: Math.round(a.annualMaint), downtime: Math.round(a.downtimeCost) }
+        ];
+      }
+      if (typeof a.useEmpirical !== 'boolean') a.useEmpirical = false;
+      if (!a.outcome || typeof a.outcome !== 'object') {
+        a.outcome = { decision: 'pending', date: '', actualCapEx: 0, actualOpEx: 0 };
+      }
+      return a;
+    }
+
+    // Fit ln(cost) = a + b*year by least squares over every logged year, so one odd year
+    // moves the trend less than a first-to-last CAGR would. The current run-rate is the
+    // fitted value for the latest year (not that single year's raw figure).
+    function logLinearFit(rows, key) {
+      const pts = rows.filter(r => Number(r[key]) > 0).map(r => [r.year, Math.log(Number(r[key]))]);
+      if (pts.length < 2) return null;
+      const n = pts.length;
+      const mx = pts.reduce((s, p) => s + p[0], 0) / n;
+      const my = pts.reduce((s, p) => s + p[1], 0) / n;
+      const sxx = pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+      if (sxx === 0) return null;
+      const b = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / sxx;
+      const a = my - b * mx;
+      const ssTot = pts.reduce((s, p) => s + (p[1] - my) ** 2, 0);
+      const ssRes = pts.reduce((s, p) => s + (p[1] - (a + b * p[0])) ** 2, 0);
+      return { a, b, r2: ssTot > 0 ? 1 - ssRes / ssTot : 1, n };
+    }
+
+    function computeEmpiricalParams(asset) {
+      const h = (asset.history || []).filter(r => Number.isFinite(r.year)).slice().sort((a, b) => a.year - b.year);
+      if (h.length < 2) return null;
+      const lastYear = h[h.length - 1].year;
+      const mFit = logLinearFit(h, 'maint');
+      const dFit = logLinearFit(h, 'downtime');
+      let growth = asset.maintGrowth;
+      let maint = Math.max(0, h[h.length - 1].maint);
+      let r2 = null;
+      if (mFit) {
+        growth = Math.max(0, Math.min(45, Math.round((Math.exp(mFit.b) - 1) * 100)));
+        maint = Math.round(Math.exp(mFit.a + mFit.b * lastYear));
+        r2 = mFit.r2;
+      }
+      const downtime = dFit ? Math.round(Math.exp(dFit.a + dFit.b * lastYear)) : Math.max(0, h[h.length - 1].downtime || 0);
+      return { annualMaint: maint, downtimeCost: downtime, maintGrowth: growth, points: h.length, r2 };
+    }
+
+    // The values the model actually uses (fitted values when empirical mode is on).
+    function effectiveAsset(a) {
+      const emp = a.useEmpirical ? computeEmpiricalParams(a) : null;
+      return emp ? { ...a, annualMaint: emp.annualMaint, downtimeCost: emp.downtimeCost, maintGrowth: emp.maintGrowth } : a;
+    }
+
+    function validateAssetInputs(asset) {
+      const warnings = [];
+      if (asset.salvageValue > asset.purchasePrice) warnings.push('Current salvage value exceeds original purchase price.');
+      if (asset.currentAge > asset.usefulLife * 1.5) warnings.push(`Asset age (${asset.currentAge} yrs) is far beyond its ${asset.usefulLife}-yr useful life; verify replacement assumptions.`);
+      if (asset.repairCost > asset.replacePrice) warnings.push('Major overhaul cost exceeds new replacement price.');
+      if (!asset.history || asset.history.length < 2) warnings.push('Fewer than 2 years of maintenance history logged; escalation rate is assumption-driven.');
+      const hist = (asset.history || []).slice().sort((a, b) => a.year - b.year);
+      const thisYear = new Date().getFullYear();
+      if (hist.some(r => r.year > thisYear)) warnings.push('History contains a future year.');
+      for (let i = 1; i < hist.length; i++) {
+        if (hist[i].year - hist[i - 1].year > 1) { warnings.push(`History has a gap between ${hist[i - 1].year} and ${hist[i].year}.`); break; }
+      }
+      if (hist.some(r => !(r.maint > 0))) warnings.push('A history year has $0 maintenance; it is left out of the trend fit.');
+      const emp = asset.useEmpirical ? computeEmpiricalParams(asset) : null;
+      if (emp && emp.r2 !== null && emp.points >= 3 && emp.r2 < 0.5) warnings.push(`Maintenance history is noisy (trend fit R² ${emp.r2.toFixed(2)}); treat the escalation rate with caution.`);
+      if (asset.discountRate < 2) warnings.push('Discount rate is unusually low (<2%).');
+      return warnings;
+    }
+
+    let eacChartInstance = null;
+    let depChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.assets = parsed.map(ensureAssetDefaults);
+            state.selectedId = parsed[0].id;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.assets = JSON.parse(JSON.stringify(DEFAULT_ASSETS)).map(ensureAssetDefaults);
+      state.selectedId = state.assets[0].id;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.assets));
+      } catch (e) {}
+    }
+
+    function fmtCurrency(val) {
+      const num = Number.isFinite(val) ? val : 0;
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(num);
+    }
+
+    function crf(ratePct, n) {
+      const r = Math.max(0.0001, ratePct / 100);
+      const years = Math.max(1, n);
+      return (r * Math.pow(1 + r, years)) / (Math.pow(1 + r, years) - 1);
+    }
+
+    function computeSchedule(asset) {
+      const life = Math.max(1, Math.round(asset.usefulLife));
+      const maxYears = Math.max(life, Math.round(asset.currentAge) + 3);
+      const salvageFloor = Math.min(asset.purchasePrice, Math.max(0, asset.salvageValue));
+      const growth = Math.max(0, asset.maintGrowth) / 100;
+      const currentAge = Math.max(0, Math.round(asset.currentAge));
+
+      let book = asset.purchasePrice;
+      let cumulOpEx = 0;
+      const rows = [];
+
+      for (let yr = 1; yr <= maxYears; yr++) {
+        const beginBook = book;
+        let dep = 0;
+        if (yr <= life && beginBook > salvageFloor) {
+          if (asset.depMethod === 'ddb') {
+            dep = Math.min(beginBook * (2 / life), beginBook - salvageFloor);
+          } else {
+            dep = Math.min((asset.purchasePrice - salvageFloor) / life, beginBook - salvageFloor);
+          }
+        }
+        const endBook = Math.max(salvageFloor, beginBook - dep);
+        book = endBook;
+
+        const anchorAge = Math.max(1, currentAge);
+        const maint = asset.annualMaint * Math.pow(1 + growth, yr - anchorAge);
+        const downtime = asset.downtimeCost * Math.pow(1 + growth * 0.75, yr - anchorAge);
+        cumulOpEx += maint + downtime;
+
+        rows.push({
+          year: yr,
+          beginBook,
+          dep,
+          endBook,
+          maint,
+          downtime,
+          cumulOpEx
+        });
+      }
+      return rows;
+    }
+
+    function analyzeAsset(rawAsset) {
+      const asset = effectiveAsset(rawAsset);
+      const schedule = computeSchedule(asset);
+      const currentAge = Math.max(0, Math.round(asset.currentAge));
+      const currentRow = currentAge > 0 && schedule[currentAge - 1]
+        ? schedule[currentAge - 1]
+        : { endBook: asset.purchasePrice, maint: asset.annualMaint, downtime: asset.downtimeCost };
+      const currentBookValue = currentAge === 0 ? asset.purchasePrice : currentRow.endBook;
+
+      const r = Math.max(0.0001, asset.discountRate / 100);
+      const growth = Math.max(0, asset.maintGrowth) / 100;
+      const horizon = 3;
+
+      // Option A: Continue Operating (3-year EAC)
+      let pvContinueOpEx = 0;
+      for (let t = 1; t <= horizon; t++) {
+        const m = asset.annualMaint * Math.pow(1 + growth, t);
+        const d = asset.downtimeCost * Math.pow(1 + growth * 0.75, t);
+        pvContinueOpEx += (m + d) / Math.pow(1 + r, t);
+      }
+      const futureSalvageA = asset.salvageValue * Math.pow(0.85, horizon);
+      const pvCapLossA = Math.max(0, asset.salvageValue - futureSalvageA / Math.pow(1 + r, horizon));
+      const npcContinue = pvContinueOpEx + pvCapLossA;
+      const eacContinue = npcContinue * crf(asset.discountRate, horizon);
+
+      // Option B: Repair / Overhaul Now
+      const repairLife = Math.max(horizon, Math.round(asset.repairExt || 3));
+      const redFactor = Math.max(0, 1 - (asset.repairRed || 0) / 100);
+      let pvRepairOpEx = 0;
+      for (let t = 1; t <= repairLife; t++) {
+        const m = asset.annualMaint * redFactor * Math.pow(1 + growth * 0.65, t);
+        const d = asset.downtimeCost * 0.45 * Math.pow(1 + growth * 0.5, t);
+        pvRepairOpEx += (m + d) / Math.pow(1 + r, t);
+      }
+      const futureSalvageB = asset.salvageValue * Math.pow(0.92, repairLife);
+      const pvCapLossB = Math.max(0, asset.salvageValue - futureSalvageB / Math.pow(1 + r, repairLife));
+      const npcRepair = asset.repairCost + pvRepairOpEx + pvCapLossB;
+      const eacRepair = npcRepair * crf(asset.discountRate, repairLife);
+
+      // Option C: Replace Now (Challenger EAC uses full replacement price; Defender Options A & B already charge salvage opportunity cost)
+      const newLife = Math.max(2, Math.round(asset.replaceLife || 8));
+      const netCapEx = Math.max(0, asset.replacePrice - asset.salvageValue);
+      const newSalvage = asset.replacePrice * 0.15;
+      const eacNewCapEx = (asset.replacePrice - newSalvage / Math.pow(1 + r, newLife)) * crf(asset.discountRate, newLife);
+      const eacReplace = Math.max(0, eacNewCapEx + asset.replaceMaint - asset.efficiencyGain);
+
+      // Determine Recommendation
+      const options = [
+        { key: 'continue', label: 'Continue Operating', eac: eacContinue, threeYr: eacContinue * 3 },
+        { key: 'repair', label: 'Repair & Extend', eac: eacRepair, threeYr: eacRepair * 3 },
+        { key: 'replace', label: 'Replace Now', eac: eacReplace, threeYr: eacReplace * 3 }
+      ];
+
+      let best = options[0];
+      for (const opt of options) {
+        if (opt.eac < best.eac) best = opt;
+      }
+
+      if (asset.currentAge >= asset.usefulLife && best.key === 'continue' && eacReplace <= eacContinue * 1.05) {
+        best = options[2];
+      }
+
+      const secondBest = options.filter(o => o.key !== best.key).sort((a, b) => a.eac - b.eac)[0];
+      const annualSavings = Math.max(0, secondBest.eac - best.eac);
+      const threeYearSavings = annualSavings * 3;
+
+      const eacCurveLabels = [];
+      const eacCurrentSeries = [];
+      const eacReplaceSeries = [];
+      for (let k = 1; k <= 8; k++) {
+        eacCurveLabels.push(`+${k} yr`);
+        let pv = 0;
+        for (let t = 1; t <= k; t++) {
+          const m = asset.annualMaint * Math.pow(1 + growth, t);
+          const d = asset.downtimeCost * Math.pow(1 + growth * 0.75, t);
+          pv += (m + d) / Math.pow(1 + r, t);
+        }
+        const futSalv = asset.salvageValue * Math.pow(0.85, k);
+        const capLoss = Math.max(0, asset.salvageValue - futSalv / Math.pow(1 + r, k));
+        eacCurrentSeries.push(Math.round((pv + capLoss) * crf(asset.discountRate, k)));
+        eacReplaceSeries.push(Math.round(eacReplace));
+      }
+
+      return {
+        schedule,
+        currentBookValue,
+        eacContinue,
+        eacRepair,
+        eacReplace,
+        threeYrContinue: eacContinue * 3,
+        threeYrRepair: eacRepair * 3,
+        threeYrReplace: eacReplace * 3,
+        decision: best.key,
+        decisionLabel: best.label,
+        annualSavings,
+        threeYearSavings,
+        netCapEx,
+        eacCurveLabels,
+        eacCurrentSeries,
+        eacReplaceSeries
+      };
+    }
+
+    function getFilteredAssets() {
+      const q = state.search.trim().toLowerCase();
+      return state.assets.filter(a => {
+        const matchQ = !q || a.name.toLowerCase().includes(q) || a.tag.toLowerCase().includes(q) || a.category.toLowerCase().includes(q);
+        const matchCat = state.category === 'all' || a.category === state.category;
+        const analysis = analyzeAsset(a);
+        const matchStat = state.status === 'all' || analysis.decision === state.status;
+        return matchQ && matchCat && matchStat;
+      });
+    }
+
+    function badgeStyle(decision) {
+      if (decision === 'replace') return { bg: 'bg-rose-100 text-rose-700 border-rose-200', text: 'Replace Now' };
+      if (decision === 'repair') return { bg: 'bg-amber-100 text-amber-800 border-amber-200', text: 'Repair & Extend' };
+      return { bg: 'bg-emerald-100 text-emerald-700 border-emerald-200', text: 'Continue' };
+    }
+
+    function renderKPIs() {
+      let totalBook = 0;
+      let totalMaint = 0;
+      let replaceCount = 0;
+      let projectedCapEx = 0;
+
+      state.assets.forEach(a => {
+        const res = analyzeAsset(a);
+        totalBook += res.currentBookValue;
+        const eff = effectiveAsset(a);
+        totalMaint += eff.annualMaint + eff.downtimeCost;
+        if (res.decision === 'replace') {
+          replaceCount++;
+          projectedCapEx += res.netCapEx;
+        } else if (res.decision === 'repair') {
+          projectedCapEx += a.repairCost;
+        }
+      });
+
+      const kpis = [
+        { label: 'Total Fleet Book Value', value: fmtCurrency(totalBook), sub: `${state.assets.length} active assets`, icon: 'layers', color: 'text-indigo-600 bg-indigo-50' },
+        { label: 'Annual Upkeep & Downtime', value: fmtCurrency(totalMaint), sub: 'Current run-rate/yr', icon: 'wrench', color: 'text-amber-600 bg-amber-50' },
+        { label: 'Flagged for Replacement', value: `${replaceCount} of ${state.assets.length}`, sub: replaceCount > 0 ? 'Action recommended' : 'Fleet healthy', icon: 'alert-circle', color: 'text-rose-600 bg-rose-50' },
+        { label: 'Recommended CapEx', value: fmtCurrency(projectedCapEx), sub: 'Net of trade-in/salvage', icon: 'dollar-sign', color: 'text-emerald-600 bg-emerald-50' }
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-slate-500 truncate">${k.label}</div>
+            <div class="text-lg sm:text-xl font-bold text-slate-900 mt-1 tabular-nums">${k.value}</div>
+            <div class="text-xs text-slate-400 mt-0.5 truncate">${k.sub}</div>
+          </div>
+          <div class="w-9 h-9 rounded-lg ${k.color} flex items-center justify-center shrink-0">
+            <i data-lucide="${k.icon}" class="w-4 h-4"></i>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAssetList() {
+      const filtered = getFilteredAssets();
+      document.getElementById('fleetCountBadge').textContent = `${filtered.length} ${filtered.length === 1 ? 'asset' : 'assets'}`;
+
+      if (filtered.length > 0 && !filtered.some(a => a.id === state.selectedId)) {
+        state.selectedId = filtered[0].id;
+      }
+
+      const listEl = document.getElementById('assetList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No matching equipment found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(a => {
+        const res = analyzeAsset(a);
+        const badge = badgeStyle(res.decision);
+        const selected = a.id === state.selectedId;
+        const pct = Math.min(100, Math.round((a.currentAge / Math.max(1, a.usefulLife)) * 100));
+        const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
+
+        return `
+          <button type="button" data-select-id="${esc(a.id)}" class="w-full text-left p-4 transition flex flex-col gap-2 hover:bg-slate-50 ${selected ? 'bg-indigo-50/70 border-l-4 border-l-indigo-600' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-900 truncate">${esc(a.name)}</div>
+                <div class="text-xs text-slate-500">${esc(a.tag)} &middot; ${esc(a.category)}</div>
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${badge.bg}">${badge.text}</span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-500 tabular-nums">
+                <span>Age: ${a.currentAge} / ${a.usefulLife} yrs</span>
+                <span>Book: ${fmtCurrency(res.currentBookValue)}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-select-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedId = btn.getAttribute('data-select-id');
+          renderAll();
+        });
+      });
+    }
+
+    function renderWorkbench() {
+      const asset = state.assets.find(a => a.id === state.selectedId);
+      const emptyEl = document.getElementById('emptyWorkbench');
+      const activeEl = document.getElementById('activeWorkbench');
+
+      if (!asset) {
+        emptyEl.classList.remove('hidden');
+        activeEl.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      activeEl.classList.remove('hidden');
+
+      const res = analyzeAsset(asset);
+
+      // Validation Banner
+      const valEl = document.getElementById('validationBanner');
+      const warnings = validateAssetInputs(asset);
+      if (warnings.length) {
+        valEl.classList.remove('hidden');
+        valEl.innerHTML = '<div class="font-bold text-amber-900">Input &amp; Assumption Checks</div>' + warnings.map(w => `<div>• ${esc(w)}</div>`).join('');
+      } else {
+        valEl.classList.add('hidden');
+      }
+
+      // Decision Banner
+      const bannerEl = document.getElementById('decisionBanner');
+      const bannerConfig = {
+        replace: {
+          wrap: 'bg-rose-50 border-rose-200 text-rose-950',
+          iconBg: 'bg-rose-600 text-white',
+          icon: 'refresh-cw',
+          headline: `Recommendation: Replace ${esc(asset.name)} Now`,
+          detail: `Replacing lowers Equivalent Annual Cost to ${fmtCurrency(res.eacReplace)}/yr—saving ${fmtCurrency(res.threeYearSavings)} over 3 years compared to the next best option (${fmtCurrency(res.netCapEx)} net CapEx after ${fmtCurrency(asset.salvageValue)} salvage).`
+        },
+        repair: {
+          wrap: 'bg-amber-50 border-amber-200 text-amber-950',
+          iconBg: 'bg-amber-600 text-white',
+          icon: 'wrench',
+          headline: `Recommendation: Repair & Extend Life (+${asset.repairExt} yrs)`,
+          detail: `A ${fmtCurrency(asset.repairCost)} overhaul reduces maintenance by ${asset.repairRed}% and yields the lowest EAC at ${fmtCurrency(res.eacRepair)}/yr, saving ${fmtCurrency(res.threeYearSavings)} over 3 years vs. alternatives.`
+        },
+        continue: {
+          wrap: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+          iconBg: 'bg-emerald-600 text-white',
+          icon: 'check-circle-2',
+          headline: `Recommendation: Continue Operating Current Asset`,
+          detail: `Keeping this unit in service delivers the lowest EAC at ${fmtCurrency(res.eacContinue)}/yr—saving ${fmtCurrency(res.threeYearSavings)} over 3 years vs. premature replacement or overhaul.`
+        }
+      }[res.decision];
+
+      bannerEl.className = `rounded-xl border p-4 sm:p-5 shadow-sm transition-colors ${bannerConfig.wrap}`;
+      bannerEl.innerHTML = `
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl ${bannerConfig.iconBg} flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="${bannerConfig.icon}" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold">${bannerConfig.headline}</h3>
+            <p class="text-xs sm:text-sm opacity-90 mt-1 leading-relaxed">${bannerConfig.detail}</p>
+          </div>
+        </div>
+      `;
+
+      // Header
+      document.getElementById('wbTitle').textContent = asset.name;
+      document.getElementById('wbTag').textContent = `${asset.tag} · ${asset.category}`;
+      document.getElementById('wbSubtitle').textContent = `Purchased for ${fmtCurrency(asset.purchasePrice)} · Current Book Value ${fmtCurrency(res.currentBookValue)} · Age ${asset.currentAge} of ${asset.usefulLife} yrs`;
+      document.getElementById('discountRateBadge').textContent = `Discount Rate: ${asset.discountRate}%`;
+
+      // Tabs styling
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const tab = btn.getAttribute('data-tab');
+        const active = tab === state.activeTab;
+        btn.className = `tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 transition whitespace-nowrap ${
+          active ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800'
+        }`;
+        document.getElementById(`tab-${tab}`).classList.toggle('hidden', !active);
+      });
+
+      // Option Comparison Cards
+      const opts = [
+        {
+          key: 'continue',
+          title: 'Option A: Continue Operating',
+          eac: res.eacContinue,
+          threeYr: res.threeYrContinue,
+          meta: `Upkeep ${fmtCurrency(asset.annualMaint)}/yr + ${asset.maintGrowth}%/yr growth`
+        },
+        {
+          key: 'repair',
+          title: 'Option B: Repair & Extend',
+          eac: res.eacRepair,
+          threeYr: res.threeYrRepair,
+          meta: `${fmtCurrency(asset.repairCost)} overhaul · +${asset.repairExt} yrs life`
+        },
+        {
+          key: 'replace',
+          title: 'Option C: Replace Now',
+          eac: res.eacReplace,
+          threeYr: res.threeYrReplace,
+          meta: `${fmtCurrency(res.netCapEx)} net CapEx · ${fmtCurrency(asset.efficiencyGain)}/yr gain`
+        }
+      ];
+
+      document.getElementById('optionCards').innerHTML = opts.map(o => {
+        const isBest = o.key === res.decision;
+        return `
+          <div class="rounded-xl border p-4 transition ${isBest ? 'border-indigo-500 bg-indigo-50/40 ring-1 ring-indigo-500' : 'border-slate-200 bg-white'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-700">${o.title}</span>
+              ${isBest ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white">Optimal</span>' : ''}
+            </div>
+            <div class="mt-2 text-xl font-bold text-slate-900 tabular-nums">${fmtCurrency(o.eac)}<span class="text-xs font-normal text-slate-500">/yr EAC</span></div>
+            <div class="text-xs text-slate-600 mt-1 tabular-nums">3-Yr Effective Cost: <span class="font-semibold">${fmtCurrency(o.threeYr)}</span></div>
+            <div class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100">${o.meta}</div>
+          </div>
+        `;
+      }).join('');
+
+      syncSimulatorInputs(asset);
+      renderScheduleTable(asset, res);
+      renderHistoryTab(asset, res);
+
+      if (state.activeTab === 'overview') {
+        renderCharts(asset, res);
+      }
+    }
+
+    function syncSimulatorInputs(asset) {
+      document.getElementById('inPurchasePrice').value = asset.purchasePrice;
+      document.getElementById('inSalvageValue').value = asset.salvageValue;
+      document.getElementById('inCurrentAge').value = asset.currentAge;
+      document.getElementById('inUsefulLife').value = asset.usefulLife;
+      document.getElementById('inDepMethod').value = asset.depMethod;
+      document.getElementById('inAnnualMaint').value = asset.annualMaint;
+      document.getElementById('lblAnnualMaint').textContent = fmtCurrency(asset.annualMaint) + '/yr';
+      document.getElementById('inMaintGrowth').value = asset.maintGrowth;
+      document.getElementById('lblMaintGrowth').textContent = `${asset.maintGrowth}%/yr`;
+      document.getElementById('inDowntime').value = asset.downtimeCost;
+      document.getElementById('lblDowntime').textContent = fmtCurrency(asset.downtimeCost) + '/yr';
+
+      document.getElementById('inRepairCost').value = asset.repairCost;
+      document.getElementById('inRepairExt').value = asset.repairExt;
+      document.getElementById('inRepairRed').value = asset.repairRed;
+      document.getElementById('lblRepairRed').textContent = `-${asset.repairRed}%`;
+
+      document.getElementById('inReplacePrice').value = asset.replacePrice;
+      document.getElementById('inReplaceLife').value = asset.replaceLife;
+      document.getElementById('inReplaceMaint').value = asset.replaceMaint;
+      document.getElementById('inEfficiencyGain').value = asset.efficiencyGain;
+      document.getElementById('inDiscountRate').value = asset.discountRate;
+      document.getElementById('lblDiscountRate').textContent = `${asset.discountRate}%`;
+    }
+
+    function renderScheduleTable(asset, res) {
+      document.getElementById('scheduleMethodBadge').textContent =
+        asset.depMethod === 'ddb' ? 'Double-Declining Balance' : 'Straight-Line Depreciation';
+      const currentAge = Math.round(asset.currentAge);
+      document.getElementById('scheduleBody').innerHTML = res.schedule.map(row => {
+        const isCurrent = row.year === currentAge;
+        return `
+          <tr class="${isCurrent ? 'bg-indigo-50 font-semibold text-indigo-950' : 'hover:bg-slate-50'}">
+            <td class="px-3 py-2 text-left">Year ${row.year}${isCurrent ? ' <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-indigo-600 text-white">Now</span>' : ''}</td>
+            <td class="px-3 py-2 text-right">${fmtCurrency(row.beginBook)}</td>
+            <td class="px-3 py-2 text-right text-slate-600">${fmtCurrency(row.dep)}</td>
+            <td class="px-3 py-2 text-right">${fmtCurrency(row.endBook)}</td>
+            <td class="px-3 py-2 text-right">${fmtCurrency(row.maint)}</td>
+            <td class="px-3 py-2 text-right text-slate-600">${fmtCurrency(row.downtime)}</td>
+            <td class="px-3 py-2 text-right">${fmtCurrency(row.cumulOpEx)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCharts(asset, res) {
+      const eacCtx = document.getElementById('eacChart').getContext('2d');
+      if (eacChartInstance) eacChartInstance.destroy();
+      eacChartInstance = new Chart(eacCtx, {
+        type: 'line',
+        data: {
+          labels: res.eacCurveLabels,
+          datasets: [
+            {
+              label: 'Keep Current Asset (EAC)',
+              data: res.eacCurrentSeries,
+              borderColor: '#e11d48',
+              backgroundColor: 'rgba(225, 29, 72, 0.1)',
+              tension: 0.3,
+              fill: true,
+              borderWidth: 2.5
+            },
+            {
+              label: 'New Replacement (Min EAC)',
+              data: res.eacReplaceSeries,
+              borderColor: '#4f46e5',
+              borderDash: [6, 4],
+              tension: 0,
+              fill: false,
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}/yr`
+              }
+            }
+          },
+          scales: {
+            y: {
+              ticks: {
+                callback: v => '$' + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v),
+                font: { size: 11 }
+              }
+            },
+            x: { ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+
+      const depCtx = document.getElementById('depChart').getContext('2d');
+      if (depChartInstance) depChartInstance.destroy();
+      const labels = res.schedule.map(r => `Yr ${r.year}`);
+      depChartInstance = new Chart(depCtx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Ending Book Value',
+              data: res.schedule.map(r => Math.round(r.endBook)),
+              borderColor: '#0f766e',
+              backgroundColor: 'rgba(15, 118, 110, 0.1)',
+              tension: 0.25,
+              borderWidth: 2.5,
+              yAxisID: 'y'
+            },
+            {
+              type: 'bar',
+              label: 'Cumulative OpEx',
+              data: res.schedule.map(r => Math.round(r.cumulOpEx)),
+              backgroundColor: 'rgba(245, 158, 11, 0.65)',
+              borderRadius: 4,
+              yAxisID: 'y'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              ticks: {
+                callback: v => '$' + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v),
+                font: { size: 11 }
+              }
+            },
+            x: { ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderAssetList();
+      renderWorkbench();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderAssetList();
+      renderWorkbench();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('categoryFilter').addEventListener('change', e => {
+      state.category = e.target.value;
+      renderAssetList();
+      renderWorkbench();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', e => {
+      state.status = e.target.value;
+      renderAssetList();
+      renderWorkbench();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.getAttribute('data-tab');
+        renderWorkbench();
+        if (window.lucide) lucide.createIcons();
+      });
+    });
+
+    const simBindings = [
+      ['inPurchasePrice', 'purchasePrice', Number],
+      ['inSalvageValue', 'salvageValue', Number],
+      ['inCurrentAge', 'currentAge', Number],
+      ['inUsefulLife', 'usefulLife', Number],
+      ['inDepMethod', 'depMethod', String],
+      ['inAnnualMaint', 'annualMaint', Number],
+      ['inMaintGrowth', 'maintGrowth', Number],
+      ['inDowntime', 'downtimeCost', Number],
+      ['inRepairCost', 'repairCost', Number],
+      ['inRepairExt', 'repairExt', Number],
+      ['inRepairRed', 'repairRed', Number],
+      ['inReplacePrice', 'replacePrice', Number],
+      ['inReplaceLife', 'replaceLife', Number],
+      ['inReplaceMaint', 'replaceMaint', Number],
+      ['inEfficiencyGain', 'efficiencyGain', Number],
+      ['inDiscountRate', 'discountRate', Number]
+    ];
+
+    simBindings.forEach(([elId, field, cast]) => {
+      const el = document.getElementById(elId);
+      el.addEventListener('input', () => {
+        const asset = state.assets.find(a => a.id === state.selectedId);
+        if (!asset) return;
+        const val = cast(el.value);
+        if (cast === Number && (!Number.isFinite(val) || val < 0)) return;
+        asset[field] = val;
+        saveState();
+        renderKPIs();
+        renderAssetList();
+        renderWorkbench();
+        if (window.lucide) lucide.createIcons();
+      });
+    });
+
+    const addModal = document.getElementById('addModal');
+    document.getElementById('btnAddAsset').addEventListener('click', () => addModal.classList.remove('hidden'));
+    document.getElementById('btnCloseModal').addEventListener('click', () => addModal.classList.add('hidden'));
+    document.getElementById('btnCancelModal').addEventListener('click', () => addModal.classList.add('hidden'));
+
+    document.getElementById('addAssetForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const price = Math.max(500, Number(document.getElementById('newPurchasePrice').value) || 0);
+      const maint = Math.max(0, Number(document.getElementById('newAnnualMaint').value) || 0);
+      const repPrice = Math.max(500, Number(document.getElementById('newReplacePrice').value) || price);
+      const life = Math.max(2, Number(document.getElementById('newUsefulLife').value) || 10);
+
+      const newAsset = {
+        id: 'eq-' + Date.now(),
+        tag: document.getElementById('newTag').value.trim() || 'EQ-NEW',
+        name: document.getElementById('newName').value.trim() || 'New Equipment',
+        category: document.getElementById('newCategory').value,
+        purchasePrice: price,
+        salvageValue: Math.max(0, Number(document.getElementById('newSalvageValue').value) || 0),
+        currentAge: Math.max(0, Number(document.getElementById('newCurrentAge').value) || 0),
+        usefulLife: life,
+        depMethod: 'straight',
+        annualMaint: maint,
+        maintGrowth: 12,
+        downtimeCost: Math.round(maint * 0.4),
+        repairCost: Math.round(price * 0.15),
+        repairExt: 3,
+        repairRed: 35,
+        replacePrice: repPrice,
+        replaceLife: life,
+        replaceMaint: Math.round(maint * 0.35),
+        efficiencyGain: Math.round(price * 0.04),
+        discountRate: 8
+      };
+
+      state.assets.unshift(newAsset);
+      state.selectedId = newAsset.id;
+      state.search = '';
+      state.category = 'all';
+      state.status = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = 'all';
+      document.getElementById('statusFilter').value = 'all';
+
+      saveState();
+      addModal.classList.add('hidden');
+      document.getElementById('addAssetForm').reset();
+      renderAll();
+      showToast(`Added "${newAsset.name}" to fleet`);
+    });
+
+    const confirmModal = document.getElementById('confirmModal');
+    document.getElementById('btnDeleteAsset').addEventListener('click', () => {
+      const asset = state.assets.find(a => a.id === state.selectedId);
+      if (!asset) return;
+      document.getElementById('confirmText').textContent = `Remove "${asset.name}" (${asset.tag}) from your equipment fleet?`;
+      confirmModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCancelDelete').addEventListener('click', () => confirmModal.classList.add('hidden'));
+    document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+      const idx = state.assets.findIndex(a => a.id === state.selectedId);
+      if (idx !== -1) {
+        const removed = state.assets.splice(idx, 1)[0];
+        state.selectedId = state.assets[0] ? state.assets[0].id : null;
+        saveState();
+        renderAll();
+        showToast(`Removed "${removed.name}"`);
+      }
+      confirmModal.classList.add('hidden');
+    });
+
+    document.getElementById('btnResetFleet').addEventListener('click', () => {
+      if (!confirm('Replace all your equipment with the sample fleet? Make a Backup first if you want to keep it.')) return;
+      state.assets = JSON.parse(JSON.stringify(DEFAULT_ASSETS)).map(ensureAssetDefaults);
+      state.selectedId = state.assets[0].id;
+      saveState();
+      renderAll();
+      showToast('Restored sample equipment fleet');
+    });
+
+    // Quote a CSV cell; a leading = + - @ is prefixed so spreadsheets don't run it as a formula.
+    function csvCell(v) {
+      let t = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t;
+      return '"' + t.replace(/"/g, '""') + '"';
+    }
+
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById('btnBackupJson').addEventListener('click', () => {
+      const payload = { app: 'asset-lifecycle', version: 2, exportedAt: new Date().toISOString(), assets: state.assets };
+      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `asset-lifecycle-backup-${new Date().toISOString().slice(0, 10)}.json`);
+      showToast('Backup saved');
+    });
+    document.getElementById('btnRestoreJson').addEventListener('click', () => document.getElementById('restoreJsonInput').click());
+    document.getElementById('restoreJsonInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const list = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.assets) ? parsed.assets : null;
+        if (!list || !list.length) throw new Error('No assets in this file');
+        const nums = ['purchasePrice','salvageValue','currentAge','usefulLife','annualMaint','maintGrowth','downtimeCost','repairCost','repairExt','repairRed','replacePrice','replaceLife','replaceMaint','efficiencyGain','discountRate'];
+        const clean = list.filter(a => a && typeof a === 'object').map((a, i) => {
+          const o = {
+            id: String(a.id || ('eq-' + Date.now() + '-' + i)).replace(/[^\w-]/g, ''),
+            tag: String(a.tag || 'EQ-' + (i + 1)).slice(0, 40),
+            name: String(a.name || 'Equipment').slice(0, 120),
+            category: String(a.category || 'Other').slice(0, 60),
+            depMethod: a.depMethod === 'ddb' ? 'ddb' : 'straight',
+            useEmpirical: !!a.useEmpirical,
+            history: Array.isArray(a.history) ? a.history.map(h => ({ year: Math.round(Number(h.year)), maint: Math.max(0, Number(h.maint) || 0), downtime: Math.max(0, Number(h.downtime) || 0) })).filter(h => h.year >= 1950 && h.year <= 2100) : undefined,
+            outcome: a.outcome && typeof a.outcome === 'object' ? { decision: ['pending','continue','repair','replace'].includes(a.outcome.decision) ? a.outcome.decision : 'pending', date: String(a.outcome.date || ''), actualCapEx: Math.max(0, Number(a.outcome.actualCapEx) || 0), actualOpEx: Math.max(0, Number(a.outcome.actualOpEx) || 0) } : undefined
+          };
+          nums.forEach(k => { o[k] = Math.max(0, Number(a[k]) || 0); });
+          o.usefulLife = Math.max(1, o.usefulLife);
+          return ensureAssetDefaults(o);
+        });
+        if (!confirm(`Replace your current ${state.assets.length} asset(s) with ${clean.length} from this backup?`)) return;
+        state.assets = clean;
+        state.selectedId = clean[0].id;
+        saveState();
+        renderAll();
+        showToast(`Restored ${clean.length} asset(s)`);
+      } catch (err) {
+        showToast('Restore failed: ' + err.message);
+      }
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const headers = ['Tag', 'Name', 'Category', 'Age', 'UsefulLife', 'BookValue', 'AnnualMaint', 'EAC_Continue', 'EAC_Repair', 'EAC_Replace', 'Recommendation'];
+      const lines = [headers.join(',')];
+      state.assets.forEach(a => {
+        const r = analyzeAsset(a);
+        lines.push([
+          csvCell(a.tag),
+          csvCell(a.name),
+          csvCell(a.category),
+          a.currentAge,
+          a.usefulLife,
+          Math.round(r.currentBookValue),
+          a.annualMaint,
+          Math.round(r.eacContinue),
+          Math.round(r.eacRepair),
+          Math.round(r.eacReplace),
+          csvCell(r.decisionLabel)
+        ].join(','));
+      });
+      downloadBlob(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), 'asset_lifecycle_report.csv');
+      showToast('Exported fleet lifecycle CSV');
+    });
+
+
+    function renderHistoryTab(asset, res) {
+      ensureAssetDefaults(asset);
+      document.getElementById('chkEmpiricalMode').checked = !!asset.useEmpirical;
+      const hSorted = asset.history.slice().sort((a, b) => a.year - b.year);
+      document.getElementById('historyTableBody').innerHTML = hSorted.length
+        ? hSorted.map((row, idx) => `
+          <tr>
+            <td class="px-3 py-2 font-medium">${row.year}</td>
+            <td class="px-3 py-2 text-right">${fmtCurrency(row.maint)}</td>
+            <td class="px-3 py-2 text-right text-slate-600">${fmtCurrency(row.downtime || 0)}</td>
+            <td class="px-3 py-2 text-right"><button type="button" data-del-hist="${row.year}" class="text-rose-600 hover:underline font-medium">Remove</button></td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">No historical records yet.</td></tr>';
+
+      const emp = computeEmpiricalParams(asset);
+      document.getElementById('empiricalSummary').textContent = emp
+        ? `Trend fit over ${emp.points} years${emp.r2 !== null ? ` (R² ${emp.r2.toFixed(2)})` : ''}: ${fmtCurrency(emp.annualMaint)}/yr maint, ${fmtCurrency(emp.downtimeCost)}/yr downtime, ${emp.maintGrowth}%/yr escalation.`
+        : 'Log at least 2 years of history to enable empirical escalation calculation.';
+
+      document.getElementById('outDecision').value = asset.outcome.decision || 'pending';
+      document.getElementById('outDate').value = asset.outcome.date || '';
+      document.getElementById('outCapEx').value = asset.outcome.actualCapEx || 0;
+      document.getElementById('outOpEx').value = asset.outcome.actualOpEx || 0;
+
+      const compEl = document.getElementById('outcomeComparison');
+      if (asset.outcome.decision === 'pending') {
+        compEl.innerHTML = '<span class="text-slate-500">No completed decision logged yet.</span>';
+      } else {
+        const predEac = asset.outcome.decision === 'replace' ? res.eacReplace : asset.outcome.decision === 'repair' ? res.eacRepair : res.eacContinue;
+        const life = asset.outcome.decision === 'replace' ? Math.max(2, asset.replaceLife || 8)
+          : asset.outcome.decision === 'repair' ? Math.max(3, asset.repairExt || 3) : 3;
+        const actualAnnual = (asset.outcome.actualCapEx || 0) * crf(asset.discountRate, life) + (asset.outcome.actualOpEx || 0);
+        const diff = actualAnnual - predEac;
+        compEl.innerHTML = `
+          <div class="font-semibold text-slate-800">Predicted EAC (${esc(asset.outcome.decision)}): ${fmtCurrency(predEac)}/yr</div>
+          <div class="text-slate-700">Observed Annualized Cost: ${fmtCurrency(actualAnnual)}/yr <span class="text-slate-500">(CapEx spread over ${life} yrs)</span></div>
+          <div class="font-semibold ${diff > 0 ? 'text-rose-700' : 'text-emerald-700'}">Variance: ${diff >= 0 ? '+' : ''}${fmtCurrency(diff)}/yr</div>
+        `;
+      }
+    }
+
+    document.getElementById('chkEmpiricalMode').addEventListener('change', e => {
+      const asset = state.assets.find(a => a.id === state.selectedId);
+      if (!asset) return;
+      asset.useEmpirical = e.target.checked;
+      saveState();
+      renderAll();
+      showToast(asset.useEmpirical ? 'Empirical history calibration enabled' : 'Using manual parameter sliders');
+    });
+
+    document.getElementById('addHistoryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const asset = state.assets.find(a => a.id === state.selectedId);
+      if (!asset) return;
+      ensureAssetDefaults(asset);
+      const yr = Math.round(Number(document.getElementById('histYear').value));
+      if (!(yr >= 1950 && yr <= new Date().getFullYear())) { showToast('Enter a year between 1950 and this year'); return; }
+      const maint = Math.max(0, Number(document.getElementById('histMaint').value) || 0);
+      const downtime = Math.max(0, Number(document.getElementById('histDown').value) || 0);
+      asset.history = asset.history.filter(h => h.year !== yr);
+      asset.history.push({ year: yr, maint, downtime });
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast(`Logged ${yr} maintenance record`);
+    });
+
+    document.getElementById('historyTableBody').addEventListener('click', e => {
+      const btn = e.target.closest('[data-del-hist]');
+      if (!btn) return;
+      const asset = state.assets.find(a => a.id === state.selectedId);
+      if (!asset) return;
+      const yr = Number(btn.getAttribute('data-del-hist'));
+      asset.history = asset.history.filter(h => h.year !== yr);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('btnImportHistoryCsv').addEventListener('click', () => document.getElementById('historyCsvInput').click());
+    document.getElementById('historyCsvInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      const asset = state.assets.find(a => a.id === state.selectedId);
+      if (!file || !asset) return;
+      try {
+        const lines = (await file.text()).trim().split(/\r?\n/).filter(Boolean);
+        let added = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => Number(c.trim().replace(/^"|"$/g, '').replace(/[$\s]/g, '')));
+          const maxYear = new Date().getFullYear();
+          if (cols.length >= 2 && Number.isInteger(cols[0]) && cols[0] >= 1990 && cols[0] <= maxYear && cols[1] >= 0) {
+            asset.history = asset.history.filter(h => h.year !== cols[0]);
+            asset.history.push({ year: cols[0], maint: cols[1], downtime: cols[2] || 0 });
+            added++;
+          }
+        }
+        if (!added) throw new Error('No valid Year,MaintCost,DowntimeCost rows found');
+        saveState();
+        renderAll();
+        showToast(`Imported ${added} historical row(s)`);
+      } catch (err) {
+        showToast('CSV error: ' + err.message);
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('outcomeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const asset = state.assets.find(a => a.id === state.selectedId);
+      if (!asset) return;
+      asset.outcome = {
+        decision: document.getElementById('outDecision').value,
+        date: document.getElementById('outDate').value,
+        actualCapEx: Math.max(0, Number(document.getElementById('outCapEx').value) || 0),
+        actualOpEx: Math.max(0, Number(document.getElementById('outOpEx').value) || 0)
+      };
+      saveState();
+      renderAll();
+      showToast('Outcome record saved');
+    });
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>

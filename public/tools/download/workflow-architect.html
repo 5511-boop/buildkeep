@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workflow Architect — Visual Process Builder for Small Businesses</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    /* Dot grid canvas background */
+    .canvas-grid {
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+    }
+
+    /* Node card styling */
+    .wf-node {
+      position: absolute;
+      width: 248px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      cursor: grab;
+    }
+
+    .wf-node:active {
+      cursor: grabbing;
+    }
+
+    .wf-node.selected {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18), 0 10px 20px -4px rgba(15, 23, 42, 0.1);
+    }
+
+    .wf-node.sim-active {
+      border-color: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28), 0 12px 24px -4px rgba(16, 185, 129, 0.18);
+      transform: scale(1.02);
+    }
+
+    .wf-node.sim-done {
+      border-color: #34d399;
+    }
+
+    .wf-node.val-error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+
+    /* Ports */
+    .port {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #64748b;
+      cursor: crosshair;
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+      z-index: 20;
+    }
+
+    .port:hover, .port.port-active {
+      transform: scale(1.3);
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .port-out-true {
+      border-color: #10b981;
+    }
+    .port-out-true:hover {
+      border-color: #059669;
+      background: #ecfdf5;
+    }
+
+    .port-out-false {
+      border-color: #f43f5e;
+    }
+    .port-out-false:hover {
+      border-color: #e11d48;
+      background: #fff1f2;
+    }
+
+    /* SVG Edges */
+    .edge-path {
+      fill: none;
+      stroke: #94a3b8;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      transition: stroke 0.15s ease, stroke-width 0.15s ease;
+      cursor: pointer;
+    }
+
+    .edge-path:hover {
+      stroke: #4f46e5;
+      stroke-width: 3.5;
+    }
+
+    .edge-path.selected {
+      stroke: #4f46e5;
+      stroke-width: 3.5;
+    }
+
+    .edge-path.sim-flow {
+      stroke: #10b981;
+      stroke-width: 3.5;
+      stroke-dasharray: 8 6;
+      animation: dashFlow 0.7s linear infinite;
+    }
+
+    .edge-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 16;
+      cursor: pointer;
+    }
+
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -14;
+      }
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+<div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
+
+  <!-- TOP HEADER BAR -->
+  <header class="h-14 bg-white border-b border-slate-200 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30">
+    <!-- Left: Brand + Mobile Palette Toggle + Workflow Name -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button id="togglePaletteBtn" type="button" title="Toggle Action Palette" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+        <i data-lucide="panel-left" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="workflow" class="w-4 h-4"></i>
+        </div>
+        <span class="hidden sm:inline font-bold text-slate-900 tracking-tight text-sm md:text-base">Workflow Architect</span>
+      </div>
+
+      <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+      <input id="workflowNameInput" type="text" value="New Employee Onboarding" aria-label="Workflow Name"
+        class="text-sm font-semibold text-slate-800 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-indigo-400 rounded-lg px-2.5 py-1.5 w-36 sm:w-52 md:w-60 outline-none transition truncate" />
+    </div>
+
+    <!-- Center/Right: Template Selector + Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="relative hidden md:flex items-center">
+        <i data-lucide="layout-template" class="w-4 h-4 text-slate-400 absolute left-2.5 pointer-events-none"></i>
+        <select id="templateSelect" aria-label="Load Process Template"
+          class="pl-8 pr-7 py-1.5 text-xs font-medium bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 outline-none focus:border-indigo-400 cursor-pointer">
+          <option value="onboarding">Template: New Employee Onboarding</option>
+          <option value="inspection">Template: Daily Facility Inspection</option>
+          <option value="followup">Template: Customer Follow-Up &amp; Review</option>
+          <option value="blank">Blank Canvas</option>
+        </select>
+      </div>
+
+      <button id="undoBtn" type="button" title="Undo (Ctrl+Z)" class="p-1.5 sm:px-2 sm:py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-40 text-xs font-medium flex items-center gap-1">
+        <i data-lucide="undo-2" class="w-4 h-4"></i>
+      </button>
+
+      <button id="validateBtn" type="button" title="Validate Workflow" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium flex items-center gap-1.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-600"></i>
+        <span class="hidden sm:inline">Validate</span>
+      </button>
+
+      <button id="execModeBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition" title="Toggle between Dry-Run Simulation and Live Webhook/Email Execution"><span id="execModeDot" class="w-2 h-2 rounded-full bg-amber-500"></span><span id="execModeLabel">Dry-Run</span></button>
+        <button id="simulateBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+        <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+        <span>Simulate</span>
+      </button>
+
+      <button id="exportBtn" type="button" title="Import / Export JSON" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium flex items-center gap-1.5">
+        <i data-lucide="code-2" class="w-4 h-4 text-slate-600"></i>
+        <span class="hidden lg:inline">JSON</span>
+      </button>
+
+      <button id="toggleInspectorBtn" type="button" title="Toggle Inspector" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+        <i data-lucide="panel-right" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex flex-1 min-h-0 relative overflow-hidden">
+
+    <!-- LEFT SIDEBAR: ACTION PALETTE -->
+    <aside id="paletteSidebar" class="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 z-20 absolute lg:static inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+      <div class="p-3 border-b border-slate-100 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Building Blocks</span>
+          <button id="closePaletteBtn" type="button" class="lg:hidden p-1 text-slate-400 hover:text-slate-700 rounded">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <!-- Mobile template switcher -->
+        <div class="md:hidden">
+          <select id="templateSelectMobile" aria-label="Load Process Template Mobile"
+            class="w-full px-2.5 py-1.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg text-slate-700 outline-none">
+            <option value="onboarding">Template: New Employee Onboarding</option>
+            <option value="inspection">Template: Daily Facility Inspection</option>
+            <option value="followup">Template: Customer Follow-Up</option>
+            <option value="blank">Blank Canvas</option>
+          </select>
+        </div>
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+          <input id="paletteSearch" type="text" placeholder="Search actions..."
+            class="w-full pl-8 pr-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-indigo-400 outline-none" />
+        </div>
+        <p class="text-[11px] text-slate-400 leading-tight">Drag onto canvas or click to add</p>
+      </div>
+
+      <div id="paletteList" class="flex-1 overflow-y-auto p-3 space-y-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </aside>
+
+    <!-- CENTER: INTERACTIVE WORKFLOW CANVAS -->
+    <main id="canvasContainer" class="flex-1 relative overflow-hidden canvas-grid cursor-grab active:cursor-grabbing">
+      <!-- Transformed World Layer -->
+      <div id="canvasWorld" class="absolute inset-0 origin-top-left" style="transform: translate(0px, 0px) scale(1);">
+        <!-- SVG Connection Layer -->
+        <svg id="edgesSvg" class="overflow-visible absolute top-0 left-0 w-1 h-1 pointer-events-none" style="z-index: 5;">
+          <defs>
+            <marker id="arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#94a3b8"></path>
+            </marker>
+            <marker id="arrow-selected" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#4f46e5"></path>
+            </marker>
+            <marker id="arrow-sim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#10b981"></path>
+            </marker>
+          </defs>
+          <g id="edgesGroup" class="pointer-events-auto"></g>
+          <path id="tempEdgePath" class="edge-path" style="stroke: #4f46e5; stroke-dasharray: 5 5; display: none;" marker-end="url(#arrow-selected)"></path>
+        </svg>
+
+        <!-- Nodes Layer -->
+        <div id="nodesLayer" class="absolute top-0 left-0" style="z-index: 10;"></div>
+      </div>
+
+      <!-- Empty State Overlay -->
+      <div id="emptyCanvasHint" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center p-6">
+        <div class="bg-white/90 backdrop-blur border border-slate-200 rounded-2xl p-6 max-w-sm text-center shadow-sm pointer-events-auto">
+          <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="mouse-pointer-click" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-800 mb-1">Start Building Your Process</h3>
+          <p class="text-xs text-slate-500 mb-4">Drag any trigger or action from the left palette onto the canvas, or load a small-business template above.</p>
+          <button id="emptyLoadTemplateBtn" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+            Load Onboarding Template
+          </button>
+        </div>
+      </div>
+
+      <!-- Floating Top-Left Workflow Metrics Pill -->
+      <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
+        <div class="bg-white/95 backdrop-blur border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-3 text-xs pointer-events-auto">
+          <span class="flex items-center gap-1.5 text-slate-600 font-medium">
+            <i data-lucide="boxes" class="w-3.5 h-3.5 text-indigo-500"></i>
+            <strong id="statNodes" class="text-slate-900">0</strong> steps
+          </span>
+          <span class="text-slate-300">|</span>
+          <span class="flex items-center gap-1.5 text-slate-600 font-medium">
+            <i data-lucide="git-branch" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <strong id="statEdges" class="text-slate-900">0</strong> links
+          </span>
+          <span class="text-slate-300 hidden sm:inline">|</span>
+          <span class="hidden sm:flex items-center gap-1.5 text-slate-600 font-medium">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-500"></i>
+            Est. <strong id="statTime" class="text-slate-900">0m</strong>
+          </span>
+        </div>
+
+        <!-- Connecting mode banner -->
+        <div id="connectHintPill" class="hidden bg-indigo-600 text-white rounded-xl px-3 py-1.5 shadow-md text-xs font-medium flex items-center gap-2 pointer-events-auto">
+          <span>Click any target step's input dot to connect</span>
+          <button id="cancelConnectBtn" type="button" class="underline hover:text-indigo-200 font-semibold">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Floating Selected Edge Delete Bar -->
+      <div id="edgeSelectedBar" class="hidden absolute top-3 right-3 z-20 bg-white border border-indigo-200 rounded-xl px-3 py-1.5 shadow-md flex items-center gap-2.5 text-xs">
+        <span class="font-medium text-slate-700">Connection selected</span>
+        <button id="deleteSelectedEdgeBtn" type="button" class="px-2 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold flex items-center gap-1">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove
+        </button>
+      </div>
+
+      <!-- Floating Bottom-Left Zoom Controls -->
+      <div class="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur border border-slate-200 rounded-xl p-1 shadow-sm flex items-center gap-1">
+        <button id="zoomOutBtn" type="button" title="Zoom Out" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <i data-lucide="minus" class="w-4 h-4"></i>
+        </button>
+        <span id="zoomLabel" class="text-xs font-semibold text-slate-700 w-11 text-center">100%</span>
+        <button id="zoomInBtn" type="button" title="Zoom In" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+        <div class="w-px h-4 bg-slate-200 mx-0.5"></div>
+        <button id="fitViewBtn" type="button" title="Fit Workflow to Screen" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Simulation Interactive Branch Modal / Bar -->
+      <div id="simControlBar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 bg-slate-900 text-white rounded-2xl px-4 py-2.5 shadow-xl flex items-center gap-3 text-xs max-w-[92vw]">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span id="simStatusText" class="font-medium truncate">Running simulation...</span>
+        <div id="simBranchBtns" class="hidden flex items-center gap-1.5 shrink-0">
+          <button id="simChooseTrueBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-semibold">Yes / True</button>
+          <button id="simChooseFalseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 font-semibold">No / False</button>
+        </div>
+        <button id="simStopBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium shrink-0">Stop</button>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: INSPECTOR & EXECUTION LOG -->
+    <aside id="inspectorSidebar" class="w-80 bg-white border-l border-slate-200 flex flex-col shrink-0 z-20 absolute lg:static inset-y-0 right-0 transform translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+      <div class="flex items-center border-b border-slate-200 px-2 pt-2 gap-1">
+        <button id="tabInspectorBtn" type="button" class="flex-1 py-2 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600">
+          Step Properties
+        </button>
+        <button id="tabLogBtn" type="button" class="flex-1 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5">
+          <span>Run Log</span>
+          <span id="logCountBadge" class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 text-[10px]">0</span>
+        </button>
+        <button id="closeInspectorBtn" type="button" class="lg:hidden p-1.5 text-slate-400 hover:text-slate-700 rounded">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Inspector Panel -->
+      <div id="inspectorPanel" class="flex-1 overflow-y-auto p-4">
+        <div id="noSelectionState" class="h-full flex flex-col items-center justify-center text-center py-10 px-4">
+          <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+            <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+          </div>
+          <p class="text-xs font-semibold text-slate-700 mb-1">No Step Selected</p>
+          <p class="text-xs text-slate-400">Click any step on the canvas to edit its title, owner, duration, or branching rule.</p>
+        </div>
+
+        <form id="nodeEditForm" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="editNodeBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold"></span>
+            <div class="flex items-center gap-1">
+              <button id="duplicateNodeBtn" type="button" title="Duplicate Step" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+              <button id="deleteNodeBtn" type="button" title="Delete Step" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="editTitle" class="block text-xs font-semibold text-slate-700 mb-1">Step Name</label>
+            <input id="editTitle" type="text" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-indigo-400 outline-none font-medium" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="editOwner" class="block text-xs font-semibold text-slate-700 mb-1">Owner / Role</label>
+              <input id="editOwner" type="text" placeholder="e.g. Ops Manager" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-indigo-400 outline-none" />
+            </div>
+            <div>
+              <label for="editDuration" class="block text-xs font-semibold text-slate-700 mb-1">Est. Mins</label>
+              <input id="editDuration" type="number" min="0" step="1" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-indigo-400 outline-none" />
+            </div>
+          </div>
+
+          <div id="editConditionGroup" class="hidden">
+            <label for="editCondition" class="block text-xs font-semibold text-slate-700 mb-1">Branch Condition</label>
+            <input id="editCondition" type="text" placeholder="e.g. Score >= 4 or Issue Found" class="w-full px-3 py-2 text-xs bg-rose-50/50 border border-rose-200 rounded-lg focus:bg-white focus:border-rose-400 outline-none font-mono" />
+            <p class="text-[11px] text-slate-400 mt-1">Top output = True/Yes, Bottom output = False/No</p>
+          </div>
+
+          <div>
+            <label for="editDetails" class="block text-xs font-semibold text-slate-700 mb-1">Instructions / Notes</label>
+            <textarea id="editDetails" rows="4" placeholder="Checklist items, email template, or SLA notes..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-indigo-400 outline-none resize-none"></textarea>
+          </div>
+
+          <div>
+            <label for="editChannel" class="block text-xs font-semibold text-slate-700 mb-1">Tool / Channel</label>
+            <select id="editChannel" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-indigo-400 outline-none">
+              <option value="Automated System">Automated System</option>
+              <option value="Email">Email</option>
+              <option value="SMS / WhatsApp">SMS / WhatsApp</option>
+              <option value="In-Person / Floor">In-Person / Floor</option>
+              <option value="HR / Payroll Portal">HR / Payroll Portal</option>
+              <option value="CRM / Ticketing">CRM / Ticketing</option>
+              <option value="Calendar">Calendar</option>
+            </select>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <p class="text-[11px] font-semibold text-slate-500 mb-2">Connections from this step</p>
+            <div id="nodeConnectionsList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Run Log Panel -->
+      <div id="logPanel" class="hidden flex-1 overflow-y-auto p-4 space-y-2.5">
+        <div id="emptyLogState" class="text-center py-10 px-3">
+          <p class="text-xs font-semibold text-slate-700 mb-1">No Simulation Runs Yet</p>
+          <p class="text-xs text-slate-400">Click <strong>Simulate</strong> in the top bar to test your workflow step-by-step and verify every branch.</p>
+        </div>
+        <div id="logEntries" class="space-y-2"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- JSON IMPORT / EXPORT MODAL -->
+  <div id="jsonModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Import / Export Workflow JSON</h3>
+        <button id="closeJsonModalBtn" type="button" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 flex-1 overflow-y-auto space-y-3">
+        <p class="text-xs text-slate-500">Copy this JSON to back up or share your workflow, or paste a workflow JSON below and click Load.</p>
+        <textarea id="jsonTextarea" rows="12" class="w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-indigo-400 outline-none"></textarea>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button id="copyJsonBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy JSON
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="downloadJsonBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
+          </button>
+          <button id="loadJsonBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+            Load JSON
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. ACTION CATALOG & CATEGORY STYLES
+    // =========================================================================
+    const CATEGORIES = {
+      trigger: {
+        label: 'Triggers',
+        badgeBg: 'bg-emerald-50',
+        badgeText: 'text-emerald-700',
+        border: 'border-emerald-200',
+        accent: 'bg-emerald-500',
+        iconBg: 'bg-emerald-100 text-emerald-700'
+      },
+      hr: {
+        label: 'People & HR',
+        badgeBg: 'bg-blue-50',
+        badgeText: 'text-blue-700',
+        border: 'border-blue-200',
+        accent: 'bg-blue-500',
+        iconBg: 'bg-blue-100 text-blue-700'
+      },
+      ops: {
+        label: 'Operations',
+        badgeBg: 'bg-amber-50',
+        badgeText: 'text-amber-700',
+        border: 'border-amber-200',
+        accent: 'bg-amber-500',
+        iconBg: 'bg-amber-100 text-amber-700'
+      },
+      customer: {
+        label: 'Customer & Comms',
+        badgeBg: 'bg-violet-50',
+        badgeText: 'text-violet-700',
+        border: 'border-violet-200',
+        accent: 'bg-violet-500',
+        iconBg: 'bg-violet-100 text-violet-700'
+      },
+      logic: {
+        label: 'Logic & Timing',
+        badgeBg: 'bg-rose-50',
+        badgeText: 'text-rose-700',
+        border: 'border-rose-200',
+        accent: 'bg-rose-500',
+        iconBg: 'bg-rose-100 text-rose-700'
+      }
+    };
+
+    const ACTION_LIBRARY = [
+      // Triggers
+      { type: 'trigger_hire', category: 'trigger', title: 'New Hire Signed', icon: 'user-plus', owner: 'HR / Automated', duration: 0, channel: 'HR / Payroll Portal', details: 'Triggered when offer letter is e-signed.' },
+      { type: 'trigger_schedule', category: 'trigger', title: 'Daily Schedule', icon: 'calendar-clock', owner: 'Automated', duration: 0, channel: 'Automated System', details: 'Runs every business day at 8:00 AM.' },
+      { type: 'trigger_invoice', category: 'trigger', title: 'Job / Invoice Paid', icon: 'receipt', owner: 'Automated', duration: 0, channel: 'CRM / Ticketing', details: 'Fires when customer payment clears.' },
+      { type: 'trigger_manual', category: 'trigger', title: 'Manual Start', icon: 'play-circle', owner: 'Ops Manager', duration: 0, channel: 'In-Person / Floor', details: 'Started manually by a team lead.' },
+
+      // People & HR
+      { type: 'hr_welcome', category: 'hr', title: 'Send Welcome Packet', icon: 'mail-check', owner: 'HR Coordinator', duration: 10, channel: 'Email', details: 'Send handbook, tax forms, and first-day schedule.' },
+      { type: 'hr_accounts', category: 'hr', title: 'Provision Accounts', icon: 'key-round', owner: 'IT / Admin', duration: 20, channel: 'HR / Payroll Portal', details: 'Create email, POS login, and door badge.' },
+      { type: 'hr_training', category: 'hr', title: 'Assign Safety Training', icon: 'graduation-cap', owner: 'Shift Lead', duration: 30, channel: 'In-Person / Floor', details: 'Complete compliance & equipment orientation.' },
+      { type: 'hr_checkin', category: 'hr', title: '30-Day Check-In', icon: 'calendar-heart', owner: 'Hiring Manager', duration: 30, channel: 'Calendar', details: 'Schedule 1:1 feedback & probation review.' },
+
+      // Operations
+      { type: 'ops_inspect', category: 'ops', title: 'Inspection Checklist', icon: 'clipboard-check', owner: 'Floor Supervisor', duration: 15, channel: 'In-Person / Floor', details: 'Verify cleanliness, temperature logs, and exits.' },
+      { type: 'ops_ticket', category: 'ops', title: 'Create Work Order', icon: 'wrench', owner: 'Maintenance', duration: 45, channel: 'CRM / Ticketing', details: 'Log repair ticket with photo and priority.' },
+      { type: 'ops_task', category: 'ops', title: 'Assign Team Task', icon: 'check-square', owner: 'Ops Manager', duration: 15, channel: 'In-Person / Floor', details: 'Delegate task to on-duty staff.' },
+      { type: 'ops_log', category: 'ops', title: 'Update Audit Log', icon: 'file-spreadsheet', owner: 'Automated', duration: 2, channel: 'Automated System', details: 'Archive signed compliance record.' },
+
+      // Customer & Comms
+      { type: 'cust_email', category: 'customer', title: 'Send Email', icon: 'send', owner: 'Automated', duration: 1, channel: 'Email', details: 'Send personalized message to customer.' },
+      { type: 'cust_sms', category: 'customer', title: 'Send SMS Reminder', icon: 'message-square', owner: 'Automated', duration: 1, channel: 'SMS / WhatsApp', details: 'Text quick reminder or status update.' },
+      { type: 'cust_review', category: 'customer', title: 'Request Review', icon: 'star', owner: 'Automated', duration: 2, channel: 'Email', details: 'Send 1-click satisfaction survey & Google review link.' },
+      { type: 'cust_escalate', category: 'customer', title: 'Manager Callback', icon: 'phone-forwarded', owner: 'Customer Success', duration: 20, channel: 'CRM / Ticketing', details: 'Call customer within 4 hours to resolve issue.' },
+
+      // Logic & Timing
+      { type: 'logic_branch', category: 'logic', title: 'If / Else Condition', icon: 'git-fork', owner: 'Automated', duration: 0, channel: 'Automated System', isBranch: true, condition: 'Condition == True', details: 'Route workflow down True or False path.' },
+      { type: 'logic_delay', category: 'logic', title: 'Wait / Delay', icon: 'hourglass', owner: 'Automated', duration: 60, channel: 'Automated System', details: 'Pause before running the next step.' },
+      { type: 'logic_approval', category: 'logic', title: 'Manager Approval', icon: 'shield-check', owner: 'Ops Manager', duration: 15, channel: 'Email', details: 'Require sign-off before continuing. In a run you approve or reject it.' },
+      { type: 'webhook', category: 'logic', title: 'Send Webhook (HTTP POST)', icon: 'webhook', owner: 'Automated', duration: 0, channel: 'Automated System', details: 'https://example.com/your-webhook\nPut the URL on the first line. Live mode only sends it after a Manager Approval step earlier in the flow was approved.' }
+    ];
+
+    // =========================================================================
+    // 2. PRESET SMALL-BUSINESS WORKFLOW TEMPLATES
+    // =========================================================================
+    const TEMPLATES = {
+      onboarding: {
+        name: 'New Employee Onboarding',
+        nodes: [
+          { id: 'n1', type: 'trigger_hire', category: 'trigger', title: 'New Hire Signed', icon: 'user-plus', owner: 'HR / Automated', duration: 0, channel: 'HR / Payroll Portal', details: 'Triggered when offer letter is e-signed.', x: 60, y: 180 },
+          { id: 'n2', type: 'hr_welcome', category: 'hr', title: 'Send Welcome Packet', icon: 'mail-check', owner: 'HR Coordinator', duration: 10, channel: 'Email', details: 'Send handbook, W-4/I-9 links, and Day 1 arrival info.', x: 350, y: 180 },
+          { id: 'n3', type: 'logic_branch', category: 'logic', title: 'Field or Office Role?', icon: 'git-fork', owner: 'Automated', duration: 0, channel: 'Automated System', isBranch: true, condition: 'Role == Field Staff', details: 'Route equipment & safety steps by role.', x: 640, y: 180 },
+          { id: 'n4', type: 'hr_training', category: 'hr', title: 'Safety & Gear Issue', icon: 'graduation-cap', owner: 'Site Supervisor', duration: 45, channel: 'In-Person / Floor', details: 'Issue PPE, vehicle keys, and OSHA briefing.', x: 950, y: 70 },
+          { id: 'n5', type: 'hr_accounts', category: 'hr', title: 'Provision IT & POS', icon: 'key-round', owner: 'Admin / IT', duration: 20, channel: 'HR / Payroll Portal', details: 'Create workspace email, Slack, and POS PIN.', x: 950, y: 290 },
+          { id: 'n6', type: 'hr_checkin', category: 'hr', title: '30-Day Check-In', icon: 'calendar-heart', owner: 'Hiring Manager', duration: 30, channel: 'Calendar', details: 'Schedule 30-day review & feedback session.', x: 1260, y: 180 }
+        ],
+        edges: [
+          { id: 'e1', from: 'n1', fromPort: 'out', to: 'n2' },
+          { id: 'e2', from: 'n2', fromPort: 'out', to: 'n3' },
+          { id: 'e3', from: 'n3', fromPort: 'true', to: 'n4' },
+          { id: 'e4', from: 'n3', fromPort: 'false', to: 'n5' },
+          { id: 'e5', from: 'n4', fromPort: 'out', to: 'n6' },
+          { id: 'e6', from: 'n5', fromPort: 'out', to: 'n6' }
+        ]
+      },
+      inspection: {
+        name: 'Daily Facility Inspection',
+        nodes: [
+          { id: 'i1', type: 'trigger_schedule', category: 'trigger', title: 'Daily 8:00 AM Trigger', icon: 'calendar-clock', owner: 'Automated', duration: 0, channel: 'Automated System', details: 'Starts every morning before opening.', x: 60, y: 180 },
+          { id: 'i2', type: 'ops_inspect', category: 'ops', title: 'Opening Safety Check', icon: 'clipboard-check', owner: 'Shift Supervisor', duration: 15, channel: 'In-Person / Floor', details: 'Check fire exits, cooler temps, and floor hazards.', x: 350, y: 180 },
+          { id: 'i3', type: 'logic_branch', category: 'logic', title: 'Any Issue Found?', icon: 'git-fork', owner: 'Automated', duration: 0, channel: 'Automated System', isBranch: true, condition: 'Defects > 0', details: 'Check if any checklist item failed.', x: 650, y: 180 },
+          { id: 'i4', type: 'ops_ticket', category: 'ops', title: 'Create Work Order', icon: 'wrench', owner: 'Maintenance', duration: 45, channel: 'CRM / Ticketing', details: 'Assign urgent repair ticket with photo.', x: 960, y: 70 },
+          { id: 'i5', type: 'cust_sms', category: 'customer', title: 'Alert Ops Manager', icon: 'message-square', owner: 'Automated', duration: 1, channel: 'SMS / WhatsApp', details: 'Notify manager of failed inspection item.', x: 1260, y: 70 },
+          { id: 'i6', type: 'ops_log', category: 'ops', title: 'Log Passed Audit', icon: 'file-spreadsheet', owner: 'Automated', duration: 2, channel: 'Automated System', details: 'Record clean inspection in compliance sheet.', x: 960, y: 290 }
+        ],
+        edges: [
+          { id: 'ie1', from: 'i1', fromPort: 'out', to: 'i2' },
+          { id: 'ie2', from: 'i2', fromPort: 'out', to: 'i3' },
+          { id: 'ie3', from: 'i3', fromPort: 'true', to: 'i4' },
+          { id: 'ie4', from: 'i4', fromPort: 'out', to: 'i5' },
+          { id: 'ie5', from: 'i3', fromPort: 'false', to: 'i6' }
+        ]
+      },
+      followup: {
+        name: 'Customer Follow-Up & Review',
+        nodes: [
+          { id: 'f1', type: 'trigger_invoice', category: 'trigger', title: 'Service / Invoice Paid', icon: 'receipt', owner: 'Automated', duration: 0, channel: 'CRM / Ticketing', details: 'Triggers when customer job closes.', x: 60, y: 180 },
+          { id: 'f2', type: 'logic_delay', category: 'logic', title: 'Wait 48 Hours', icon: 'hourglass', owner: 'Automated', duration: 5, channel: 'Automated System', details: 'Allow customer time to experience service.', x: 350, y: 180 },
+          { id: 'f3', type: 'cust_review', category: 'customer', title: 'Send Satisfaction Pulse', icon: 'star', owner: 'Automated', duration: 2, channel: 'Email', details: 'Ask 1-5 star rating on recent service.', x: 640, y: 180 },
+          { id: 'f4', type: 'logic_branch', category: 'logic', title: 'Rating >= 4 Stars?', icon: 'git-fork', owner: 'Automated', duration: 0, channel: 'Automated System', isBranch: true, condition: 'Rating >= 4', details: 'Route happy vs unhappy customers.', x: 930, y: 180 },
+          { id: 'f5', type: 'cust_email', category: 'customer', title: 'Send Google Review Link', icon: 'send', owner: 'Automated', duration: 1, channel: 'Email', details: 'Thank customer & invite public review.', x: 1230, y: 70 },
+          { id: 'f6', type: 'cust_escalate', category: 'customer', title: 'Manager Recovery Call', icon: 'phone-forwarded', owner: 'Owner / CS Lead', duration: 20, channel: 'CRM / Ticketing', details: 'Personal call within 4 hours to make it right.', x: 1230, y: 290 }
+        ],
+        edges: [
+          { id: 'fe1', from: 'f1', fromPort: 'out', to: 'f2' },
+          { id: 'fe2', from: 'f2', fromPort: 'out', to: 'f3' },
+          { id: 'fe3', from: 'f3', fromPort: 'out', to: 'f4' },
+          { id: 'fe4', from: 'f4', fromPort: 'true', to: 'f5' },
+          { id: 'fe5', from: 'f4', fromPort: 'false', to: 'f6' }
+        ]
+      },
+      blank: {
+        name: 'Custom Business Process',
+        nodes: [],
+        edges: []
+      }
+    };
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    const STORAGE_KEY = 'workflow_architect_state_v1';
+
+    let state = {
+      name: 'New Employee Onboarding',
+      nodes: [],
+      edges: [],
+      selectedNodeId: null,
+      selectedEdgeId: null,
+      pan: { x: 20, y: 30 },
+      zoom: 1,
+      history: [],
+      sim: {
+        running: false,
+        activeNodeId: null,
+        visitedIds: [],
+        activeEdgeId: null,
+        waitingBranchNodeId: null,
+        logs: []
+      },
+      validationErrors: []
+    };
+
+    // Interaction state
+    let dragNodeState = null;
+    let panState = null;
+    let connectState = null; // { fromNodeId, fromPort, startX, startY }
+
+    // DOM references
+    const canvasContainer = document.getElementById('canvasContainer');
+    const canvasWorld = document.getElementById('canvasWorld');
+    const nodesLayer = document.getElementById('nodesLayer');
+    const edgesGroup = document.getElementById('edgesGroup');
+    const tempEdgePath = document.getElementById('tempEdgePath');
+    const workflowNameInput = document.getElementById('workflowNameInput');
+    const templateSelect = document.getElementById('templateSelect');
+    const templateSelectMobile = document.getElementById('templateSelectMobile');
+    const paletteList = document.getElementById('paletteList');
+    const paletteSearch = document.getElementById('paletteSearch');
+    const emptyCanvasHint = document.getElementById('emptyCanvasHint');
+    const connectHintPill = document.getElementById('connectHintPill');
+    const edgeSelectedBar = document.getElementById('edgeSelectedBar');
+    const zoomLabel = document.getElementById('zoomLabel');
+
+    // =========================================================================
+    // 4. INITIALIZATION & STORAGE
+    // =========================================================================
+    function init() {
+      loadFromStorageOrTemplate();
+      renderPalette();
+      renderAll();
+      bindGlobalEvents();
+      lucide.createIcons();
+    }
+
+    function loadFromStorageOrTemplate() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
+            const clean = sanitizeWorkflow(parsed);
+            state.name = clean.name;
+            state.nodes = clean.nodes;
+            state.edges = clean.edges;
+            workflowNameInput.value = state.name;
+            return;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+      applyTemplate('onboarding', false);
+    }
+
+    const SAFE_ID = v => String(v ?? '').replace(/[^\w-]/g, '').slice(0, 64);
+    function sanitizeWorkflow(parsed) {
+      const nodes = (Array.isArray(parsed.nodes) ? parsed.nodes : []).filter(n => n && typeof n === 'object').map((n, i) => ({
+        id: SAFE_ID(n.id) || ('node_imp_' + i),
+        type: String(n.type || 'ops_task').slice(0, 40),
+        category: CATEGORIES[n.category] ? n.category : 'ops',
+        title: String(n.title || 'Untitled Step').slice(0, 120),
+        icon: /^[a-z0-9-]{1,40}$/.test(String(n.icon || '')) ? n.icon : 'box',
+        owner: String(n.owner || '').slice(0, 80),
+        duration: Math.max(0, Math.min(100000, parseInt(n.duration, 10) || 0)),
+        channel: String(n.channel || 'Automated System').slice(0, 60),
+        details: String(n.details || '').slice(0, 4000),
+        isBranch: !!n.isBranch,
+        condition: String(n.condition || '').slice(0, 200),
+        x: Math.round(Number(n.x) || 0),
+        y: Math.round(Number(n.y) || 0)
+      }));
+      const ids = new Set(nodes.map(n => n.id));
+      const edges = (Array.isArray(parsed.edges) ? parsed.edges : []).filter(e => e && typeof e === 'object').map((e, i) => ({
+        id: SAFE_ID(e.id) || ('e_imp_' + i),
+        from: SAFE_ID(e.from),
+        fromPort: ['out', 'true', 'false'].includes(e.fromPort) ? e.fromPort : 'out',
+        to: SAFE_ID(e.to)
+      })).filter(e => ids.has(e.from) && ids.has(e.to) && e.from !== e.to);
+      return { name: String(parsed.name || 'Untitled Workflow').slice(0, 120), nodes, edges };
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          name: state.name,
+          nodes: state.nodes,
+          edges: state.edges
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function pushHistory() {
+      const snapshot = JSON.stringify({
+        name: state.name,
+        nodes: state.nodes,
+        edges: state.edges
+      });
+      state.history.push(snapshot);
+      if (state.history.length > 30) state.history.shift();
+      document.getElementById('undoBtn').disabled = state.history.length === 0;
+    }
+
+    function undo() {
+      if (state.history.length === 0) return;
+      const prev = JSON.parse(state.history.pop());
+      state.name = prev.name;
+      state.nodes = prev.nodes;
+      state.edges = prev.edges;
+      state.selectedNodeId = null;
+      state.selectedEdgeId = null;
+      state.validationErrors = [];
+      workflowNameInput.value = state.name;
+      document.getElementById('undoBtn').disabled = state.history.length === 0;
+      saveToStorage();
+      renderAll();
+      showToast('Undid last change', 'info');
+    }
+
+    function applyTemplate(key, saveHistory = true) {
+      const tpl = TEMPLATES[key];
+      if (!tpl) return;
+      if (saveHistory) pushHistory();
+      stopSimulation();
+      state.name = tpl.name;
+      state.nodes = JSON.parse(JSON.stringify(tpl.nodes));
+      state.edges = JSON.parse(JSON.stringify(tpl.edges));
+      state.selectedNodeId = null;
+      state.selectedEdgeId = null;
+      state.validationErrors = [];
+      workflowNameInput.value = state.name;
+      templateSelect.value = key;
+      templateSelectMobile.value = key;
+      saveToStorage();
+      renderAll();
+      setTimeout(fitToView, 30);
+    }
+
+    // =========================================================================
+    // 5. PALETTE RENDERING & DRAG-FROM-PALETTE
+    // =========================================================================
+    function renderPalette(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      paletteList.innerHTML = '';
+
+      Object.keys(CATEGORIES).forEach(catKey => {
+        const cat = CATEGORIES[catKey];
+        const items = ACTION_LIBRARY.filter(item =>
+          item.category === catKey &&
+          (item.title.toLowerCase().includes(q) || cat.label.toLowerCase().includes(q))
+        );
+        if (items.length === 0) return;
+
+        const section = document.createElement('div');
+        section.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">${cat.label}</div>`;
+        const list = document.createElement('div');
+        list.className = 'space-y-1.5';
+
+        items.forEach(item => {
+          const btn = document.createElement('div');
+          btn.draggable = true;
+          btn.className = 'group flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 cursor-grab active:cursor-grabbing transition shadow-2xs';
+          btn.innerHTML = `
+            <div class="w-7 h-7 rounded-lg ${cat.iconBg} flex items-center justify-center shrink-0">
+              <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(item.title)}</div>
+              <div class="text-[10px] text-slate-400 truncate">${escapeHtml(item.owner)}</div>
+            </div>
+            <i data-lucide="plus" class="w-3.5 h-3.5 text-slate-300 group-hover:text-indigo-500 shrink-0"></i>
+          `;
+
+          btn.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('application/x-wf-action', item.type);
+            e.dataTransfer.effectAllowed = 'copy';
+          });
+
+          btn.addEventListener('click', () => {
+            const rect = canvasContainer.getBoundingClientRect();
+            const cx = (rect.width / 2 - state.pan.x) / state.zoom - 124 + (Math.random() * 40 - 20);
+            const cy = (rect.height / 2 - state.pan.y) / state.zoom - 50 + (Math.random() * 40 - 20);
+            addNodeFromLibrary(item.type, Math.round(cx), Math.round(cy));
+            if (window.innerWidth < 1024) closeMobileDrawers();
+          });
+
+          list.appendChild(btn);
+        });
+
+        section.appendChild(list);
+        paletteList.appendChild(section);
+      });
+
+      lucide.createIcons();
+    }
+
+    function addNodeFromLibrary(type, x, y) {
+      const tpl = ACTION_LIBRARY.find(a => a.type === type);
+      if (!tpl) return;
+      pushHistory();
+      const id = 'node_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1000);
+      const newNode = {
+        id,
+        type: tpl.type,
+        category: tpl.category,
+        title: tpl.title,
+        icon: tpl.icon,
+        owner: tpl.owner,
+        duration: tpl.duration,
+        channel: tpl.channel,
+        details: tpl.details,
+        isBranch: !!tpl.isBranch,
+        condition: tpl.condition || '',
+        x,
+        y
+      };
+      state.nodes.push(newNode);
+      state.selectedNodeId = id;
+      state.selectedEdgeId = null;
+      state.validationErrors = [];
+      saveToStorage();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. RENDERING NODES, EDGES & STATS
+    // =========================================================================
+    function renderAll() {
+      applyCanvasTransform();
+      renderNodes();
+      renderEdges();
+      renderStats();
+      renderInspector();
+      emptyCanvasHint.classList.toggle('hidden', state.nodes.length > 0);
+      edgeSelectedBar.classList.toggle('hidden', !state.selectedEdgeId);
+      connectHintPill.classList.toggle('hidden', !connectState);
+      lucide.createIcons();
+    }
+
+    function applyCanvasTransform() {
+      canvasWorld.style.transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${state.zoom})`;
+      canvasContainer.style.backgroundPosition = `${state.pan.x}px ${state.pan.y}px`;
+      canvasContainer.style.backgroundSize = `${24 * state.zoom}px ${24 * state.zoom}px`;
+      zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function renderNodes() {
+      nodesLayer.innerHTML = '';
+
+      state.nodes.forEach(node => {
+        const cat = CATEGORIES[node.category] || CATEGORIES.ops;
+        const isSelected = state.selectedNodeId === node.id;
+        const isSimActive = state.sim.activeNodeId === node.id;
+        const isSimDone = state.sim.visitedIds.includes(node.id) && !isSimActive;
+        const hasValError = state.validationErrors.includes(node.id);
+
+        const el = document.createElement('div');
+        el.dataset.nodeId = node.id;
+        el.className = `wf-node ${isSelected ? 'selected' : ''} ${isSimActive ? 'sim-active' : ''} ${isSimDone ? 'sim-done' : ''} ${hasValError ? 'val-error' : ''}`;
+        el.style.left = `${node.x}px`;
+        el.style.top = `${node.y}px`;
+
+        const branchFooter = node.isBranch
+          ? `<div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-mono text-rose-600 bg-rose-50/60 -mx-3 -mb-2.5 px-3 py-1.5 rounded-b-xl">
+               <span class="truncate">${escapeHtml(node.condition || 'Condition')}</span>
+               <span class="font-sans font-semibold text-slate-500 ml-1 shrink-0">Yes / No</span>
+             </div>`
+          : '';
+
+        el.innerHTML = `
+          <div class="h-1.5 w-full rounded-t-[10px] ${cat.accent}"></div>
+          <div class="p-3">
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-lg ${cat.iconBg} flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="${node.icon || 'box'}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider ${cat.badgeText}">${cat.label}</div>
+                <div class="text-xs font-bold text-slate-900 leading-snug truncate mt-0.5">${escapeHtml(node.title)}</div>
+              </div>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-500">
+              <span class="truncate flex items-center gap-1">
+                <i data-lucide="user" class="w-3 h-3 text-slate-400"></i>
+                ${escapeHtml(node.owner || 'Unassigned')}
+              </span>
+              <span class="shrink-0 font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded text-[10px]">
+                ${node.duration > 0 ? node.duration + 'm' : 'Instant'}
+              </span>
+            </div>
+            ${branchFooter}
+          </div>
+        `;
+
+        if (node.category !== 'trigger') {
+          const inPort = document.createElement('div');
+          inPort.className = 'port port-in absolute -left-[7px] top-1/2 -translate-y-1/2';
+          inPort.title = 'Input: Drop connection here';
+          inPort.dataset.portType = 'in';
+          inPort.dataset.nodeId = node.id;
+          inPort.addEventListener('mouseup', e => handlePortMouseUp(e, node.id, 'in'));
+          inPort.addEventListener('click', e => handlePortClick(e, node.id, 'in'));
+          el.appendChild(inPort);
+        }
+
+        if (node.isBranch) {
+          const truePort = document.createElement('div');
+          truePort.className = 'port port-out-true absolute -right-[7px] top-[34%] -translate-y-1/2';
+          truePort.title = 'True / Yes Output';
+          truePort.dataset.portType = 'true';
+          truePort.dataset.nodeId = node.id;
+          truePort.addEventListener('mousedown', e => handlePortMouseDown(e, node.id, 'true'));
+          truePort.addEventListener('click', e => handlePortClick(e, node.id, 'true'));
+          el.appendChild(truePort);
+
+          const falsePort = document.createElement('div');
+          falsePort.className = 'port port-out-false absolute -right-[7px] top-[68%] -translate-y-1/2';
+          falsePort.title = 'False / No Output';
+          falsePort.dataset.portType = 'false';
+          falsePort.dataset.nodeId = node.id;
+          falsePort.addEventListener('mousedown', e => handlePortMouseDown(e, node.id, 'false'));
+          falsePort.addEventListener('click', e => handlePortClick(e, node.id, 'false'));
+          el.appendChild(falsePort);
+        } else {
+          const outPort = document.createElement('div');
+          outPort.className = 'port port-out absolute -right-[7px] top-1/2 -translate-y-1/2';
+          outPort.title = 'Output: Drag to connect to next step';
+          outPort.dataset.portType = 'out';
+          outPort.dataset.nodeId = node.id;
+          outPort.addEventListener('mousedown', e => handlePortMouseDown(e, node.id, 'out'));
+          outPort.addEventListener('click', e => handlePortClick(e, node.id, 'out'));
+          el.appendChild(outPort);
+        }
+
+        el.addEventListener('mousedown', e => {
+          if (e.target.classList.contains('port')) return;
+          e.stopPropagation();
+          selectNode(node.id);
+          dragNodeState = {
+            nodeId: node.id,
+            startMouseX: e.clientX,
+            startMouseY: e.clientY,
+            origX: node.x,
+            origY: node.y,
+            moved: false
+          };
+        });
+
+        nodesLayer.appendChild(el);
+      });
+    }
+
+    function getPortCoords(node, portType) {
+      const w = 248;
+      const h = node.isBranch ? 124 : 96;
+      if (portType === 'in') return { x: node.x, y: node.y + h / 2 };
+      if (portType === 'true') return { x: node.x + w, y: node.y + h * 0.34 };
+      if (portType === 'false') return { x: node.x + w, y: node.y + h * 0.68 };
+      return { x: node.x + w, y: node.y + h / 2 };
+    }
+
+    function buildBezierPath(x1, y1, x2, y2) {
+      const dx = Math.max(50, Math.abs(x2 - x1) * 0.5);
+      return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+    }
+
+    function renderEdges() {
+      edgesGroup.innerHTML = '';
+
+      state.edges.forEach(edge => {
+        const fromNode = state.nodes.find(n => n.id === edge.from);
+        const toNode = state.nodes.find(n => n.id === edge.to);
+        if (!fromNode || !toNode) return;
+
+        const p1 = getPortCoords(fromNode, edge.fromPort || 'out');
+        const p2 = getPortCoords(toNode, 'in');
+        const d = buildBezierPath(p1.x, p1.y, p2.x, p2.y);
+
+        const isSelected = state.selectedEdgeId === edge.id;
+        const isSimFlow = state.sim.activeEdgeId === edge.id;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+        const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        hit.setAttribute('d', d);
+        hit.setAttribute('class', 'edge-hit');
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        let cls = 'edge-path';
+        if (isSelected) cls += ' selected';
+        if (isSimFlow) cls += ' sim-flow';
+        path.setAttribute('class', cls);
+
+        if (edge.fromPort === 'true' && !isSelected && !isSimFlow) {
+          path.style.stroke = '#10b981';
+        } else if (edge.fromPort === 'false' && !isSelected && !isSimFlow) {
+          path.style.stroke = '#f43f5e';
+        }
+
+        const marker = isSimFlow ? 'url(#arrow-sim)' : (isSelected ? 'url(#arrow-selected)' : 'url(#arrow-default)');
+        path.setAttribute('marker-end', marker);
+
+        const selectEdgeHandler = e => {
+          e.stopPropagation();
+          state.selectedEdgeId = edge.id;
+          state.selectedNodeId = null;
+          renderAll();
+        };
+
+        hit.addEventListener('click', selectEdgeHandler);
+        path.addEventListener('click', selectEdgeHandler);
+
+        g.appendChild(hit);
+        g.appendChild(path);
+
+        if (edge.fromPort === 'true' || edge.fromPort === 'false') {
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2 - 8;
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          label.setAttribute('x', mx);
+          label.setAttribute('y', my);
+          label.setAttribute('text-anchor', 'middle');
+          label.setAttribute('font-size', '10');
+          label.setAttribute('font-weight', '700');
+          label.setAttribute('fill', edge.fromPort === 'true' ? '#059669' : '#e11d48');
+          label.textContent = edge.fromPort === 'true' ? 'YES' : 'NO';
+          g.appendChild(label);
+        }
+
+        edgesGroup.appendChild(g);
+      });
+    }
+
+    function renderStats() {
+      document.getElementById('statNodes').textContent = state.nodes.length;
+      document.getElementById('statEdges').textContent = state.edges.length;
+      const totalMins = state.nodes.reduce((acc, n) => acc + (Number(n.duration) || 0), 0);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      document.getElementById('statTime').textContent = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+    }
+
+    // =========================================================================
+    // 7. PORT CONNECTION LOGIC (DRAG OR CLICK-TO-CONNECT)
+    // =========================================================================
+    function handlePortMouseDown(e, nodeId, portType) {
+      e.stopPropagation();
+      e.preventDefault();
+      const node = state.nodes.find(n => n.id === nodeId);
+      if (!node) return;
+      const coords = getPortCoords(node, portType);
+      connectState = {
+        fromNodeId: nodeId,
+        fromPort: portType,
+        startX: coords.x,
+        startY: coords.y,
+        isDragging: true
+      };
+      connectHintPill.classList.remove('hidden');
+    }
+
+    function handlePortMouseUp(e, targetNodeId, targetPortType) {
+      if (!connectState || targetPortType !== 'in') return;
+      e.stopPropagation();
+      completeConnection(connectState.fromNodeId, connectState.fromPort, targetNodeId);
+      connectState = null;
+      tempEdgePath.style.display = 'none';
+      connectHintPill.classList.add('hidden');
+    }
+
+    function handlePortClick(e, nodeId, portType) {
+      e.stopPropagation();
+      if (portType === 'in') {
+        if (connectState && connectState.fromNodeId !== nodeId) {
+          completeConnection(connectState.fromNodeId, connectState.fromPort, nodeId);
+          connectState = null;
+          tempEdgePath.style.display = 'none';
+          connectHintPill.classList.add('hidden');
+        }
+      } else {
+        const node = state.nodes.find(n => n.id === nodeId);
+        if (!node) return;
+        const coords = getPortCoords(node, portType);
+        connectState = {
+          fromNodeId: nodeId,
+          fromPort: portType,
+          startX: coords.x,
+          startY: coords.y,
+          isDragging: false
+        };
+        connectHintPill.classList.remove('hidden');
+      }
+    }
+
+    function completeConnection(fromId, fromPort, toId) {
+      if (fromId === toId) {
+        showToast('Cannot connect a step to itself', 'error');
+        return;
+      }
+      const exists = state.edges.some(ed => ed.from === fromId && ed.fromPort === fromPort && ed.to === toId);
+      if (exists) {
+        showToast('Connection already exists', 'info');
+        return;
+      }
+      pushHistory();
+      state.edges.push({
+        id: 'e_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1000),
+        from: fromId,
+        fromPort,
+        to: toId
+      });
+      state.validationErrors = [];
+      saveToStorage();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 8. INSPECTOR PANEL
+    // =========================================================================
+    function selectNode(nodeId) {
+      state.selectedNodeId = nodeId;
+      state.selectedEdgeId = null;
+      renderAll();
+    }
+
+    function renderInspector() {
+      const noSel = document.getElementById('noSelectionState');
+      const form = document.getElementById('nodeEditForm');
+      const node = state.nodes.find(n => n.id === state.selectedNodeId);
+
+      if (!node) {
+        noSel.classList.remove('hidden');
+        form.classList.add('hidden');
+        return;
+      }
+
+      noSel.classList.add('hidden');
+      form.classList.remove('hidden');
+
+      const cat = CATEGORIES[node.category] || CATEGORIES.ops;
+      const badge = document.getElementById('editNodeBadge');
+      badge.className = `inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${cat.badgeBg} ${cat.badgeText}`;
+      badge.textContent = cat.label;
+
+      document.getElementById('editTitle').value = node.title;
+      document.getElementById('editOwner').value = node.owner || '';
+      document.getElementById('editDuration').value = node.duration ?? 0;
+      document.getElementById('editDetails').value = node.details || '';
+      document.getElementById('editChannel').value = node.channel || 'Automated System';
+
+      const condGroup = document.getElementById('editConditionGroup');
+      if (node.isBranch) {
+        condGroup.classList.remove('hidden');
+        document.getElementById('editCondition').value = node.condition || '';
+      } else {
+        condGroup.classList.add('hidden');
+      }
+
+      const connList = document.getElementById('nodeConnectionsList');
+      const outgoing = state.edges.filter(e => e.from === node.id);
+      if (outgoing.length === 0) {
+        connList.innerHTML = `<p class="text-[11px] text-slate-400 italic">No outgoing links. Drag from the right dot to connect.</p>`;
+      } else {
+        connList.innerHTML = '';
+        outgoing.forEach(edge => {
+          const target = state.nodes.find(n => n.id === edge.to);
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5';
+          const portLabel = edge.fromPort === 'true' ? '<span class="text-emerald-600 font-bold mr-1">[YES]</span>' : (edge.fromPort === 'false' ? '<span class="text-rose-600 font-bold mr-1">[NO]</span>' : '');
+          row.innerHTML = `
+            <span class="truncate text-slate-700">${portLabel}${escapeHtml(target ? target.title : 'Unknown')}</span>
+            <button type="button" class="text-slate-400 hover:text-rose-600 ml-2 shrink-0" title="Remove connection">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          `;
+          row.querySelector('button').addEventListener('click', () => {
+            pushHistory();
+            state.edges = state.edges.filter(e => e.id !== edge.id);
+            saveToStorage();
+            renderAll();
+          });
+          connList.appendChild(row);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 9. WORKFLOW VALIDATION & STEP-BY-STEP SIMULATION
+    // =========================================================================
+    const nodeById = id => state.nodes.find(n => n.id === id);
+    const isExternalNode = n => !!n && ['webhook', 'cust_email', 'cust_sms'].includes(n.type);
+    const isApprovalNode = n => !!n && n.type === 'logic_approval';
+    function ancestorIds(nodeId) {
+      const seen = new Set(), queue = [nodeId];
+      while (queue.length) {
+        const cur = queue.shift();
+        state.edges.filter(e => e.to === cur).forEach(e => {
+          if (!seen.has(e.from)) { seen.add(e.from); queue.push(e.from); }
+        });
+      }
+      return [...seen];
+    }
+    function webhookUrl(node) {
+      const m = String(node.details || '').match(/https?:\/\/[^\s"'<>]+/i);
+      return m ? m[0] : '';
+    }
+
+    function validateWorkflow() {
+      state.validationErrors = [];
+      if (state.nodes.length === 0) {
+        showToast('Canvas is empty. Add at least one trigger and action.', 'error');
+        return false;
+      }
+
+      const triggers = state.nodes.filter(n => n.category === 'trigger');
+      if (triggers.length === 0) {
+        showToast('Missing a Trigger block (green) to start the process.', 'error');
+        return false;
+      }
+
+      const errors = new Set();
+      // 1. Disconnected nodes
+      state.nodes.forEach(n => {
+        const hasIn = state.edges.some(e => e.to === n.id);
+        const hasOut = state.edges.some(e => e.from === n.id);
+        if (state.nodes.length > 1 && !hasIn && !hasOut) errors.add(n.id);
+      });
+
+      // 2. Branch completeness check (both YES and NO ports)
+      state.nodes.filter(n => n.isBranch).forEach(b => {
+        const hasTrue = state.edges.some(e => e.from === b.id && e.fromPort === 'true');
+        const hasFalse = state.edges.some(e => e.from === b.id && e.fromPort === 'false');
+        if (!hasTrue || !hasFalse) errors.add(b.id);
+      });
+
+      // 3. DFS cycle detection
+      const visited = new Set(), stack = new Set();
+      let hasCycle = false;
+      function dfs(id) {
+        visited.add(id); stack.add(id);
+        for (const e of state.edges.filter(x => x.from === id)) {
+          if (stack.has(e.to)) { hasCycle = true; errors.add(e.to); errors.add(id); }
+          else if (!visited.has(e.to)) dfs(e.to);
+        }
+        stack.delete(id);
+      }
+      triggers.forEach(t => { if (!visited.has(t.id)) dfs(t.id); });
+
+      // 4. Unreachable nodes from triggers
+      state.nodes.forEach(n => { if (!visited.has(n.id)) errors.add(n.id); });
+
+      if (errors.size > 0) {
+        state.validationErrors = Array.from(errors);
+        renderAll();
+        const reason = hasCycle ? 'Cycle/loop detected' : 'Disconnected, unreachable, or incomplete branch step(s)';
+        showToast(`${reason} (${errors.size} highlighted in red).`, 'error');
+        return false;
+      }
+
+      // 5. External actions need an approval step upstream (live runs enforce this)
+      const ungated = state.nodes.filter(n => isExternalNode(n) && !ancestorIds(n.id).some(id => isApprovalNode(nodeById(id))));
+      renderAll();
+      if (ungated.length) {
+        showToast(`Valid structure. ${ungated.length} external step(s) have no Manager Approval before them; live runs will block their webhooks.`, 'info');
+      } else {
+        showToast('Workflow structure is valid (no cycles, all branches complete)!', 'success');
+      }
+      return true;
+    }
+
+    let simTimer = null;
+    let liveExecMode = false;
+    let simStepCount = 0;
+
+    function startSimulation() {
+      if (state.sim.running) {
+        stopSimulation();
+        return;
+      }
+      if (!validateWorkflow()) return;
+
+      const startNode = state.nodes.find(n => n.category === 'trigger') || state.nodes[0];
+      if (liveExecMode && state.nodes.some(n => n.type === 'webhook' && webhookUrl(n))) {
+        if (!confirm('Live mode will send real HTTP POST requests to the webhook URLs in this workflow, after their approval steps. Continue?')) return;
+      }
+      state.sim = {
+        running: true,
+        activeNodeId: null,
+        visitedIds: [],
+        activeEdgeId: null,
+        waitingBranchNodeId: null,
+        waitingApprovalNodeId: null,
+        approvedIds: [],
+        firedIds: [],
+        queue: [],
+        runId: 'run_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        logs: []
+      };
+
+      switchInspectorTab('log');
+      if (window.innerWidth < 1024) {
+        document.getElementById('inspectorSidebar').classList.remove('translate-x-full');
+      }
+
+      document.getElementById('simControlBar').classList.remove('hidden');
+      document.getElementById('simBranchBtns').classList.add('hidden');
+      document.getElementById('simulateBtn').innerHTML = `<i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i><span>Stop</span>`;
+      document.getElementById('simulateBtn').classList.replace('bg-emerald-600', 'bg-rose-600');
+      document.getElementById('simulateBtn').classList.replace('hover:bg-emerald-700', 'hover:bg-rose-700');
+
+      simStepCount = 0;
+      addSimLog(`Workflow ${liveExecMode ? 'LIVE execution' : 'Dry-Run simulation'} started`, 'info');
+      stepSimulation(startNode.id);
+    }
+
+    async function stepSimulation(nodeId) {
+      if (!state.sim.running) return;
+      if (++simStepCount > 50) {
+        addSimLog('Safety loop guard triggered (>50 steps) — halting.', 'branch');
+        finishSimulation();
+        return;
+      }
+      const node = state.nodes.find(n => n.id === nodeId);
+      if (!node) {
+        continueOrFinish();
+        return;
+      }
+      if (state.sim.visitedIds.includes(node.id)) {
+        addSimLog(`"${node.title}" already ran on another path; joining here.`, 'info');
+        renderLogs();
+        continueOrFinish();
+        return;
+      }
+
+      state.sim.activeNodeId = node.id;
+      if (!state.sim.visitedIds.includes(node.id)) {
+        state.sim.visitedIds.push(node.id);
+      }
+
+      document.getElementById('simStatusText').textContent = `Running: ${node.title} (${node.owner})`;
+      addSimLog(`Executed "${node.title}" — ${node.owner} (${node.channel})`, 'step');
+      if (node.type === 'webhook') {
+        const url = webhookUrl(node);
+        const gated = ancestorIds(node.id).some(id => state.sim.approvedIds.includes(id));
+        if (!liveExecMode) {
+          if (!gated) addSimLog(`Dry run: live mode would BLOCK this webhook (no approved Manager Approval before it).`, 'branch');
+          else addSimLog(`Dry run: would POST to ${url || '(no URL set)'} once, with an idempotency key.`, 'info');
+        } else if (!url) {
+          addSimLog('No https:// URL on the first line of this step; nothing sent.', 'branch');
+        } else if (!gated) {
+          addSimLog('Blocked: no Manager Approval before this webhook was approved in this run. Nothing sent.', 'branch');
+        } else if (state.sim.firedIds.includes(node.id)) {
+          addSimLog('Already sent in this run; not sending twice.', 'info');
+        } else {
+          state.sim.firedIds.push(node.id);
+          try {
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Idempotency-Key': `${state.sim.runId}:${node.id}` },
+              body: JSON.stringify({ workflow: state.name, step: node.title, runId: state.sim.runId, stepId: node.id, ts: Date.now() })
+            });
+            addSimLog(`LIVE HTTP ${resp.status} from ${url}`, resp.ok ? 'success' : 'branch');
+          } catch (err) {
+            addSimLog(`LIVE HTTP failed (${err.message}). The receiving server may block browser requests (CORS).`, 'branch');
+          }
+        }
+        if (!state.sim.running) return;
+      }
+      renderAll();
+      renderLogs();
+
+      const outgoing = state.edges.filter(e => e.from === node.id);
+
+      if (isApprovalNode(node)) {
+        state.sim.waitingApprovalNodeId = node.id;
+        document.getElementById('simStatusText').textContent = `Approval needed: ${node.title} (${node.owner})`;
+        document.getElementById('simChooseTrueBtn').textContent = 'Approve';
+        document.getElementById('simChooseFalseBtn').textContent = 'Reject';
+        document.getElementById('simBranchBtns').classList.remove('hidden');
+        return;
+      }
+
+      if (outgoing.length === 0) {
+        simTimer = setTimeout(continueOrFinish, 900);
+        return;
+      }
+
+      if (node.isBranch) {
+        state.sim.waitingBranchNodeId = node.id;
+        document.getElementById('simStatusText').textContent = `Branch: ${node.condition || node.title}?`;
+        document.getElementById('simBranchBtns').classList.remove('hidden');
+        return;
+      }
+
+      followEdges(outgoing);
+    }
+
+    // Take the first edge now and queue the rest, so parallel paths all run.
+    function followEdges(edges) {
+      const [nextEdge, ...rest] = edges;
+      rest.forEach(e => state.sim.queue.push(e.to));
+      if (rest.length) {
+        addSimLog(`Parallel paths: ${rest.length} more queued.`, 'info');
+        renderLogs();
+      }
+      state.sim.activeEdgeId = nextEdge.id;
+      renderEdges();
+      simTimer = setTimeout(() => {
+        state.sim.activeEdgeId = null;
+        stepSimulation(nextEdge.to);
+      }, 950);
+    }
+
+    function continueOrFinish() {
+      if (!state.sim.running) return;
+      if (state.sim.queue.length) {
+        stepSimulation(state.sim.queue.shift());
+      } else {
+        finishSimulation();
+      }
+    }
+
+    function chooseSimBranch(branchChoice) {
+      const apprId = state.sim.waitingApprovalNodeId;
+      if (apprId) {
+        state.sim.waitingApprovalNodeId = null;
+        document.getElementById('simBranchBtns').classList.add('hidden');
+        document.getElementById('simChooseTrueBtn').textContent = 'Yes / True';
+        document.getElementById('simChooseFalseBtn').textContent = 'No / False';
+        const outgoing = state.edges.filter(e => e.from === apprId);
+        if (branchChoice === 'true') {
+          state.sim.approvedIds.push(apprId);
+          addSimLog('Approved.', 'success');
+          renderLogs();
+          if (outgoing.length) followEdges(outgoing); else continueOrFinish();
+        } else {
+          addSimLog('Rejected. This path stops here.', 'branch');
+          renderLogs();
+          continueOrFinish();
+        }
+        return;
+      }
+      const nodeId = state.sim.waitingBranchNodeId;
+      if (!nodeId) return;
+      document.getElementById('simBranchBtns').classList.add('hidden');
+      state.sim.waitingBranchNodeId = null;
+
+      const edge = state.edges.find(e => e.from === nodeId && e.fromPort === branchChoice);
+      addSimLog(`Branch evaluated as ${branchChoice.toUpperCase()}`, 'branch');
+      renderLogs();
+
+      if (!edge) {
+        addSimLog(`No ${branchChoice.toUpperCase()} path connected; this path stops.`, 'info');
+        renderLogs();
+        continueOrFinish();
+        return;
+      }
+
+      state.sim.activeEdgeId = edge.id;
+      renderEdges();
+      simTimer = setTimeout(() => {
+        state.sim.activeEdgeId = null;
+        stepSimulation(edge.to);
+      }, 750);
+    }
+
+    function finishSimulation() {
+      addSimLog('Workflow completed successfully.', 'success');
+      renderLogs();
+      showToast('Simulation complete!', 'success');
+      stopSimulation(true);
+    }
+
+    function stopSimulation(keepLogs = false) {
+      if (simTimer) clearTimeout(simTimer);
+      state.sim.running = false;
+      state.sim.activeNodeId = null;
+      state.sim.activeEdgeId = null;
+      state.sim.waitingBranchNodeId = null;
+      state.sim.waitingApprovalNodeId = null;
+      state.sim.queue = [];
+      document.getElementById('simChooseTrueBtn').textContent = 'Yes / True';
+      document.getElementById('simChooseFalseBtn').textContent = 'No / False';
+      if (!keepLogs) state.sim.visitedIds = [];
+
+      document.getElementById('simControlBar').classList.add('hidden');
+      document.getElementById('simBranchBtns').classList.add('hidden');
+      const simBtn = document.getElementById('simulateBtn');
+      simBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>Simulate</span>`;
+      simBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+      simBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+      renderAll();
+    }
+
+    function addSimLog(message, type) {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.sim.logs.push({ time, message, type });
+      document.getElementById('logCountBadge').textContent = state.sim.logs.length;
+    }
+
+    function renderLogs() {
+      const empty = document.getElementById('emptyLogState');
+      const list = document.getElementById('logEntries');
+      if (state.sim.logs.length === 0) {
+        empty.classList.remove('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      empty.classList.add('hidden');
+      list.innerHTML = '';
+      state.sim.logs.forEach(entry => {
+        const badgeColor = entry.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+          : entry.type === 'branch' ? 'border-indigo-200 bg-indigo-50 text-indigo-800'
+          : 'border-slate-200 bg-slate-50 text-slate-700';
+        const div = document.createElement('div');
+        div.className = `p-2.5 rounded-xl border text-xs ${badgeColor}`;
+        div.innerHTML = `
+          <div class="text-[10px] opacity-60 font-mono mb-0.5">${entry.time}</div>
+          <div class="font-medium leading-snug">${escapeHtml(entry.message)}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function switchInspectorTab(tab) {
+      const inspBtn = document.getElementById('tabInspectorBtn');
+      const logBtn = document.getElementById('tabLogBtn');
+      const inspPanel = document.getElementById('inspectorPanel');
+      const logPanel = document.getElementById('logPanel');
+
+      if (tab === 'inspector') {
+        inspBtn.className = 'flex-1 py-2 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600';
+        logBtn.className = 'flex-1 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5';
+        inspPanel.classList.remove('hidden');
+        logPanel.classList.add('hidden');
+      } else {
+        logBtn.className = 'flex-1 py-2 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center justify-center gap-1.5';
+        inspBtn.className = 'flex-1 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+        logPanel.classList.remove('hidden');
+        inspPanel.classList.add('hidden');
+        renderLogs();
+      }
+    }
+
+    // =========================================================================
+    // 10. ZOOM & FIT TO VIEW
+    // =========================================================================
+    function setZoom(newZoom, centerX, centerY) {
+      const clamped = Math.min(1.6, Math.max(0.25, newZoom));
+      if (centerX !== undefined && centerY !== undefined) {
+        const ratio = clamped / state.zoom;
+        state.pan.x = centerX - (centerX - state.pan.x) * ratio;
+        state.pan.y = centerY - (centerY - state.pan.y) * ratio;
+      }
+      state.zoom = clamped;
+      applyCanvasTransform();
+    }
+
+    function fitToView() {
+      if (state.nodes.length === 0) {
+        state.pan = { x: 20, y: 30 };
+        state.zoom = 1;
+        applyCanvasTransform();
+        return;
+      }
+      const rect = canvasContainer.getBoundingClientRect();
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      state.nodes.forEach(n => {
+        minX = Math.min(minX, n.x);
+        minY = Math.min(minY, n.y);
+        maxX = Math.max(maxX, n.x + 250);
+        maxY = Math.max(maxY, n.y + 130);
+      });
+      const contentW = maxX - minX + 80;
+      const contentH = maxY - minY + 80;
+      const scale = Math.min(1.05, Math.max(0.25, Math.min(rect.width / contentW, rect.height / contentH)));
+      state.zoom = scale;
+      state.pan.x = (rect.width - (maxX - minX) * scale) / 2 - minX * scale;
+      state.pan.y = (rect.height - (maxY - minY) * scale) / 2 - minY * scale;
+      applyCanvasTransform();
+    }
+
+    // =========================================================================
+    // 11. EVENT BINDINGS
+    // =========================================================================
+    function bindGlobalEvents() {
+      canvasContainer.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+      });
+
+      canvasContainer.addEventListener('drop', e => {
+        e.preventDefault();
+        const type = e.dataTransfer.getData('application/x-wf-action');
+        if (!type) return;
+        const rect = canvasContainer.getBoundingClientRect();
+        const x = Math.round((e.clientX - rect.left - state.pan.x) / state.zoom - 124);
+        const y = Math.round((e.clientY - rect.top - state.pan.y) / state.zoom - 45);
+        addNodeFromLibrary(type, x, y);
+      });
+
+      canvasContainer.addEventListener('mousedown', e => {
+        if (e.target === canvasContainer || e.target === canvasWorld || e.target.id === 'edgesSvg') {
+          state.selectedNodeId = null;
+          state.selectedEdgeId = null;
+          if (connectState) {
+            connectState = null;
+            tempEdgePath.style.display = 'none';
+          }
+          renderAll();
+          panState = {
+            startX: e.clientX,
+            startY: e.clientY,
+            origPanX: state.pan.x,
+            origPanY: state.pan.y
+          };
+        }
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (dragNodeState) {
+          const dx = (e.clientX - dragNodeState.startMouseX) / state.zoom;
+          const dy = (e.clientY - dragNodeState.startMouseY) / state.zoom;
+          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+            if (!dragNodeState.moved) {
+              pushHistory();
+              dragNodeState.moved = true;
+            }
+            const node = state.nodes.find(n => n.id === dragNodeState.nodeId);
+            if (node) {
+              node.x = Math.round(dragNodeState.origX + dx);
+              node.y = Math.round(dragNodeState.origY + dy);
+              const el = nodesLayer.querySelector(`[data-node-id="${node.id}"]`);
+              if (el) {
+                el.style.left = `${node.x}px`;
+                el.style.top = `${node.y}px`;
+              }
+              renderEdges();
+            }
+          }
+        } else if (panState) {
+          state.pan.x = panState.origPanX + (e.clientX - panState.startX);
+          state.pan.y = panState.origPanY + (e.clientY - panState.startY);
+          applyCanvasTransform();
+        } else if (connectState && connectState.isDragging) {
+          const rect = canvasContainer.getBoundingClientRect();
+          const mx = (e.clientX - rect.left - state.pan.x) / state.zoom;
+          const my = (e.clientY - rect.top - state.pan.y) / state.zoom;
+          tempEdgePath.setAttribute('d', buildBezierPath(connectState.startX, connectState.startY, mx, my));
+          tempEdgePath.style.display = 'block';
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (dragNodeState && dragNodeState.moved) {
+          saveToStorage();
+        }
+        dragNodeState = null;
+        panState = null;
+        if (connectState && connectState.isDragging) {
+          connectState = null;
+          tempEdgePath.style.display = 'none';
+          connectHintPill.classList.add('hidden');
+        }
+      });
+
+      canvasContainer.addEventListener('wheel', e => {
+        e.preventDefault();
+        const rect = canvasContainer.getBoundingClientRect();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        setZoom(state.zoom + delta, e.clientX - rect.left, e.clientY - rect.top);
+      }, { passive: false });
+
+      window.addEventListener('keydown', e => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          undo();
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          if (state.selectedEdgeId) {
+            pushHistory();
+            state.edges = state.edges.filter(ed => ed.id !== state.selectedEdgeId);
+            state.selectedEdgeId = null;
+            saveToStorage();
+            renderAll();
+          } else if (state.selectedNodeId) {
+            deleteSelectedNode();
+          }
+        } else if (e.key === 'Escape' && connectState) {
+          connectState = null;
+          tempEdgePath.style.display = 'none';
+          connectHintPill.classList.add('hidden');
+        }
+      });
+
+      workflowNameInput.addEventListener('input', e => {
+        state.name = e.target.value;
+        saveToStorage();
+      });
+
+      templateSelect.addEventListener('change', e => applyTemplate(e.target.value));
+      templateSelectMobile.addEventListener('change', e => applyTemplate(e.target.value));
+      document.getElementById('emptyLoadTemplateBtn').addEventListener('click', () => applyTemplate('onboarding'));
+
+      document.getElementById('undoBtn').addEventListener('click', undo);
+      document.getElementById('validateBtn').addEventListener('click', validateWorkflow);
+      document.getElementById('execModeBtn').addEventListener('click', () => {
+        liveExecMode = !liveExecMode;
+        document.getElementById('execModeDot').className = `w-2 h-2 rounded-full ${liveExecMode ? 'bg-emerald-500' : 'bg-amber-500'}`;
+        document.getElementById('execModeLabel').textContent = liveExecMode ? 'Live Exec' : 'Dry-Run';
+        showToast(liveExecMode ? 'Live mode: webhook steps send real requests, only after an approval step is approved' : 'Dry-Run Simulation Mode enabled');
+      });
+      document.getElementById('simulateBtn').addEventListener('click', startSimulation);
+      document.getElementById('simStopBtn').addEventListener('click', () => stopSimulation(false));
+      document.getElementById('simChooseTrueBtn').addEventListener('click', () => chooseSimBranch('true'));
+      document.getElementById('simChooseFalseBtn').addEventListener('click', () => chooseSimBranch('false'));
+
+      document.getElementById('zoomInBtn').addEventListener('click', () => setZoom(state.zoom + 0.12));
+      document.getElementById('zoomOutBtn').addEventListener('click', () => setZoom(state.zoom - 0.12));
+      document.getElementById('fitViewBtn').addEventListener('click', fitToView);
+
+      document.getElementById('cancelConnectBtn').addEventListener('click', () => {
+        connectState = null;
+        tempEdgePath.style.display = 'none';
+        connectHintPill.classList.add('hidden');
+      });
+
+      document.getElementById('deleteSelectedEdgeBtn').addEventListener('click', () => {
+        if (!state.selectedEdgeId) return;
+        pushHistory();
+        state.edges = state.edges.filter(e => e.id !== state.selectedEdgeId);
+        state.selectedEdgeId = null;
+        saveToStorage();
+        renderAll();
+      });
+
+      paletteSearch.addEventListener('input', e => renderPalette(e.target.value));
+
+      ['editTitle', 'editOwner', 'editDuration', 'editDetails', 'editChannel', 'editCondition'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          const node = state.nodes.find(n => n.id === state.selectedNodeId);
+          if (!node) return;
+          node.title = document.getElementById('editTitle').value || 'Untitled Step';
+          node.owner = document.getElementById('editOwner').value;
+          node.duration = Math.max(0, parseInt(document.getElementById('editDuration').value || '0', 10));
+          node.details = document.getElementById('editDetails').value;
+          node.channel = document.getElementById('editChannel').value;
+          if (node.isBranch) node.condition = document.getElementById('editCondition').value;
+          saveToStorage();
+          renderNodes();
+          renderStats();
+          lucide.createIcons();
+        });
+      });
+
+      document.getElementById('deleteNodeBtn').addEventListener('click', deleteSelectedNode);
+      document.getElementById('duplicateNodeBtn').addEventListener('click', duplicateSelectedNode);
+
+      document.getElementById('tabInspectorBtn').addEventListener('click', () => switchInspectorTab('inspector'));
+      document.getElementById('tabLogBtn').addEventListener('click', () => switchInspectorTab('log'));
+
+      document.getElementById('togglePaletteBtn').addEventListener('click', () => {
+        document.getElementById('paletteSidebar').classList.toggle('-translate-x-full');
+        document.getElementById('inspectorSidebar').classList.add('translate-x-full');
+      });
+      document.getElementById('closePaletteBtn').addEventListener('click', closeMobileDrawers);
+      document.getElementById('toggleInspectorBtn').addEventListener('click', () => {
+        document.getElementById('inspectorSidebar').classList.toggle('translate-x-full');
+        document.getElementById('paletteSidebar').classList.add('-translate-x-full');
+      });
+      document.getElementById('closeInspectorBtn').addEventListener('click', closeMobileDrawers);
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        document.getElementById('jsonTextarea').value = JSON.stringify({
+          name: state.name,
+          nodes: state.nodes,
+          edges: state.edges
+        }, null, 2);
+        document.getElementById('jsonModal').classList.remove('hidden');
+      });
+      document.getElementById('closeJsonModalBtn').addEventListener('click', () => {
+        document.getElementById('jsonModal').classList.add('hidden');
+      });
+      document.getElementById('copyJsonBtn').addEventListener('click', () => {
+        const txt = document.getElementById('jsonTextarea').value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('JSON copied to clipboard', 'success')).catch(() => fallbackCopy(txt));
+        } else {
+          fallbackCopy(txt);
+        }
+      });
+      document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([document.getElementById('jsonTextarea').value], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (state.name || 'workflow').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      document.getElementById('loadJsonBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('jsonTextarea').value);
+          if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
+            throw new Error('Invalid format');
+          }
+          pushHistory();
+          const clean = sanitizeWorkflow(parsed);
+          state.name = clean.name || 'Imported Workflow';
+          state.nodes = clean.nodes;
+          state.edges = clean.edges;
+          state.selectedNodeId = null;
+          state.selectedEdgeId = null;
+          workflowNameInput.value = state.name;
+          saveToStorage();
+          renderAll();
+          fitToView();
+          document.getElementById('jsonModal').classList.add('hidden');
+          showToast('Workflow imported successfully', 'success');
+        } catch (err) {
+          showToast('Invalid JSON workflow structure', 'error');
+        }
+      });
+    }
+
+    function deleteSelectedNode() {
+      if (!state.selectedNodeId) return;
+      pushHistory();
+      const id = state.selectedNodeId;
+      state.nodes = state.nodes.filter(n => n.id !== id);
+      state.edges = state.edges.filter(e => e.from !== id && e.to !== id);
+      state.selectedNodeId = null;
+      saveToStorage();
+      renderAll();
+    }
+
+    function duplicateSelectedNode() {
+      const orig = state.nodes.find(n => n.id === state.selectedNodeId);
+      if (!orig) return;
+      pushHistory();
+      const copy = JSON.parse(JSON.stringify(orig));
+      copy.id = 'node_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1000);
+      copy.x += 40;
+      copy.y += 40;
+      copy.title = copy.title + ' (Copy)';
+      state.nodes.push(copy);
+      state.selectedNodeId = copy.id;
+      saveToStorage();
+      renderAll();
+    }
+
+    function closeMobileDrawers() {
+      document.getElementById('paletteSidebar').classList.add('-translate-x-full');
+      document.getElementById('inspectorSidebar').classList.add('translate-x-full');
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.getElementById('jsonTextarea');
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSON copied to clipboard', 'success');
+      } catch (e) {
+        showToast('Select all and press Ctrl+C to copy', 'info');
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = type === 'success' ? 'bg-emerald-600 text-white'
+        : type === 'error' ? 'bg-rose-600 text-white'
+        : 'bg-slate-800 text-white';
+      const el = document.createElement('div');
+      el.className = `${colors} px-3.5 py-2 rounded-xl shadow-lg text-xs font-medium pointer-events-auto transition-opacity duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

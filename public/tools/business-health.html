@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Health Monitor</title>
+  <script src="/vendor/tailwind-3.4.17.js"></script>
+  <script src="/vendor/chart-4.4.1.min.js"></script>
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              850: '#1a2332',
+              950: '#0b1120'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); }
+    .score-ring { transition: stroke-dashoffset 0.8s ease; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(0,0,0,0.4); }
+    .status-good { background: linear-gradient(135deg, #059669, #10b981); }
+    .status-warn { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .status-crit { background: linear-gradient(135deg, #dc2626, #ef4444); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+<div style="background:#0C1A20;color:#D5E0E0;font:13px/1.5 system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;text-align:center"><a href="/tools" style="color:#F2BC48;font-weight:600;text-decoration:none">&#8592; BuildKeep Toolbox</a><span>Your data stays in this browser. Estimates and AI answers can be wrong: check them before acting. Provided as is, not professional advice.</span></div>
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center">
+          <i class="fas fa-heartbeat text-white text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">Business Health Monitor</h1>
+          <p class="text-xs text-slate-400">Validated financial &amp; operational pulse · CSV/JSON ingestion</p>
+        </div>
+      </div>
+      <div class="flex items-center flex-wrap gap-2 sm:gap-3">
+        <div class="text-right hidden md:block mr-2">
+          <p class="text-xs text-slate-400">Company</p>
+          <p id="companyNameDisplay" class="font-semibold">NovaTech Solutions</p>
+        </div>
+        <select id="scenarioSelect" onchange="recalculateAndRender()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-cyan-500" title="Stress-test scenario">
+          <option value="base">Scenario: Base Case</option>
+          <option value="rev_drop">Stress: -15% Revenue</option>
+          <option value="cost_shock">Stress: +15% Expenses</option>
+        </select>
+        <input id="importFileInput" type="file" accept=".csv,.json" class="hidden" onchange="handleImportFile(event)" />
+        <button onclick="document.getElementById('importFileInput').click()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Import monthly P&amp;L CSV or JSON backup">
+          <i class="fas fa-file-import text-cyan-400"></i> <span class="hidden sm:inline">Import CSV/JSON</span>
+        </button>
+        <button onclick="exportReport('csv')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Export monthly CSV">
+          <i class="fas fa-file-csv text-emerald-400"></i> <span class="hidden sm:inline">CSV</span>
+        </button>
+        <button onclick="exportReport('json')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Export JSON snapshot">
+          <i class="fas fa-download text-slate-300"></i> <span class="hidden sm:inline">JSON</span>
+        </button>
+        <button onclick="toggleEditor()" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-medium transition flex items-center gap-2">
+          <i class="fas fa-sliders-h"></i> Edit Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Data Validation / Edge-Case Alerts Banner -->
+    <div id="validationBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-950/40 px-4 py-3 text-xs text-amber-200 space-y-1">
+      <div class="font-semibold flex items-center gap-2 text-amber-300">
+        <i class="fas fa-shield-alt"></i> Data Validation &amp; Edge-Case Warnings
+      </div>
+      <ul id="validationList" class="list-disc list-inside space-y-0.5 text-amber-200/90"></ul>
+    </div>
+
+    <!-- Overall Health Score -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-1 glass rounded-2xl border border-slate-700/50 p-6 flex flex-col items-center justify-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-cyan-500/5"></div>
+        <p class="text-sm text-slate-400 mb-2 relative z-10">Overall Health Score</p>
+        <div class="relative w-40 h-40 mb-4">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#1e293b" stroke-width="8"/>
+            <circle id="scoreCircle" class="score-ring" cx="50" cy="50" r="42" fill="none" stroke="#10b981" stroke-width="8"
+              stroke-dasharray="263.9" stroke-dashoffset="263.9" stroke-linecap="round"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="overallScore" class="text-4xl font-bold">—</span>
+            <span id="scoreLabel" class="text-xs text-slate-400 mt-1">Calculating</span>
+          </div>
+        </div>
+        <div id="statusBadge" class="px-4 py-1.5 rounded-full text-sm font-semibold status-good relative z-10">Healthy</div>
+        <p id="scoreInsight" class="text-xs text-slate-400 text-center mt-3 relative z-10 max-w-xs"></p>
+      </div>
+
+      <!-- Key Metric Cards -->
+      <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div class="glass rounded-xl border border-slate-700/50 p-4 card-hover transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-slate-400 uppercase tracking-wider">Cash Runway</span>
+            <i class="fas fa-clock text-cyan-400"></i>
+          </div>
+          <p id="runwayValue" class="text-2xl font-bold">—</p>
+          <p id="runwaySub" class="text-xs text-slate-400 mt-1">months remaining</p>
+        </div>
+        <div class="glass rounded-xl border border-slate-700/50 p-4 card-hover transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-slate-400 uppercase tracking-wider">Revenue Trend</span>
+            <i class="fas fa-chart-line text-emerald-400"></i>
+          </div>
+          <p id="revGrowthValue" class="text-2xl font-bold">—</p>
+          <p id="revGrowthSub" class="text-xs text-slate-400 mt-1">3-mo avg MoM</p>
+        </div>
+        <div class="glass rounded-xl border border-slate-700/50 p-4 card-hover transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-slate-400 uppercase tracking-wider">Top Customer</span>
+            <i class="fas fa-users text-amber-400"></i>
+          </div>
+          <p id="concValue" class="text-2xl font-bold">—</p>
+          <p id="concSub" class="text-xs text-slate-400 mt-1">of total revenue</p>
+        </div>
+        <div class="glass rounded-xl border border-slate-700/50 p-4 card-hover transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-slate-400 uppercase tracking-wider">Break-even</span>
+            <i class="fas fa-balance-scale text-violet-400"></i>
+          </div>
+          <p id="beValue" class="text-2xl font-bold">—</p>
+          <p id="beSub" class="text-xs text-slate-400 mt-1">margin of safety</p>
+        </div>
+        <div class="glass rounded-xl border border-slate-700/50 p-4 card-hover transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-slate-400 uppercase tracking-wider">Expense Health</span>
+            <i class="fas fa-exclamation-triangle text-rose-400"></i>
+          </div>
+          <p id="expAnomalyValue" class="text-2xl font-bold">—</p>
+          <p id="expAnomalySub" class="text-xs text-slate-400 mt-1">anomalies detected</p>
+        </div>
+        <div class="glass rounded-xl border border-slate-700/50 p-4 card-hover transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-slate-400 uppercase tracking-wider">Net Burn</span>
+            <i class="fas fa-fire text-orange-400"></i>
+          </div>
+          <p id="burnValue" class="text-2xl font-bold">—</p>
+          <p id="burnSub" class="text-xs text-slate-400 mt-1">avg monthly</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass rounded-2xl border border-slate-700/50 p-5">
+        <h3 class="text-sm font-semibold text-slate-300 mb-4 flex items-center gap-2">
+          <i class="fas fa-chart-area text-cyan-400"></i> Revenue vs Expenses Trend
+        </h3>
+        <div class="h-64">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+      <div class="glass rounded-2xl border border-slate-700/50 p-5">
+        <h3 class="text-sm font-semibold text-slate-300 mb-4 flex items-center gap-2">
+          <i class="fas fa-pie-chart text-amber-400"></i> Customer Concentration
+        </h3>
+        <div class="h-64 flex items-center justify-center">
+          <canvas id="concChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Panels -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Cash Runway Detail -->
+      <div class="glass rounded-2xl border border-slate-700/50 p-5">
+        <h3 class="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+          <i class="fas fa-clock text-cyan-400"></i> Cash Flow Runway
+        </h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between"><span class="text-slate-400">Current Cash</span><span id="detailCash" class="font-mono">$0</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Avg Monthly Burn</span><span id="detailBurn" class="font-mono">$0</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Runway</span><span id="detailRunway" class="font-mono font-semibold">—</span></div>
+          <div class="h-2 bg-slate-800 rounded-full overflow-hidden mt-2">
+            <div id="runwayBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all duration-700" style="width:0%"></div>
+          </div>
+          <p id="runwayAdvice" class="text-xs text-slate-400 mt-2 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Break-even Detail -->
+      <div class="glass rounded-2xl border border-slate-700/50 p-5">
+        <h3 class="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+          <i class="fas fa-balance-scale text-violet-400"></i> Break-even Projection
+        </h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between"><span class="text-slate-400">Monthly Fixed Costs</span><span id="detailFixed" class="font-mono">$0</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Contribution Margin</span><span id="detailCM" class="font-mono">0%</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Break-even Revenue</span><span id="detailBE" class="font-mono font-semibold">$0</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Current Revenue (latest)</span><span id="detailCurrRev" class="font-mono">$0</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Margin of Safety</span><span id="detailMOS" class="font-mono">—</span></div>
+          <p id="beAdvice" class="text-xs text-slate-400 mt-2 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Expense Anomalies -->
+      <div class="glass rounded-2xl border border-slate-700/50 p-5">
+        <h3 class="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+          <i class="fas fa-exclamation-triangle text-rose-400"></i> Expense Anomalies
+        </h3>
+        <div id="anomalyList" class="space-y-2 text-sm max-h-48 overflow-y-auto"></div>
+        <p id="anomalyAdvice" class="text-xs text-slate-400 mt-3 leading-relaxed"></p>
+      </div>
+
+      <!-- Customer Concentration Detail -->
+      <div class="glass rounded-2xl border border-slate-700/50 p-5">
+        <h3 class="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+          <i class="fas fa-users text-amber-400"></i> Customer Concentration Risk
+        </h3>
+        <div class="space-y-2 text-sm" id="customerList"></div>
+        <p id="concAdvice" class="text-xs text-slate-400 mt-3 leading-relaxed"></p>
+      </div>
+    </section>
+
+    <!-- Insights Footer -->
+    <section class="glass rounded-2xl border border-slate-700/50 p-5">
+      <h3 class="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+        <i class="fas fa-lightbulb text-yellow-400"></i> Key Insights &amp; Recommendations
+      </h3>
+      <ul id="insightsList" class="space-y-2 text-sm text-slate-300 list-disc list-inside"></ul>
+    </section>
+  </main>
+
+  <!-- Data Editor Modal -->
+  <div id="editorModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-2xl border border-slate-700 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+      <div class="sticky top-0 bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+        <h2 class="text-lg font-semibold">Edit Company Data</h2>
+        <button onclick="toggleEditor()" class="text-slate-400 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+      </div>
+      <div class="p-6 space-y-6">
+        <div id="editorErrorBox" class="hidden rounded-lg border border-rose-500/40 bg-rose-950/40 px-4 py-2.5 text-xs text-rose-200"></div>
+
+        <!-- Company & Cash -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Company Name</label>
+            <input id="inputCompany" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" value="NovaTech Solutions">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Current Cash Balance ($)</label>
+            <input id="inputCash" type="number" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" value="485000">
+          </div>
+        </div>
+
+        <!-- Monthly Data -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-sm font-medium text-slate-300">Monthly Revenue &amp; Expenses</h4>
+            <button type="button" onclick="addMonthRow()" class="text-xs text-cyan-400 hover:text-cyan-300">+ Add Month</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-slate-400 text-left">
+                  <th class="pb-2 pr-2">Month</th>
+                  <th class="pb-2 pr-2">Revenue ($)</th>
+                  <th class="pb-2 pr-2">Expenses ($)</th>
+                  <th class="pb-2"></th>
+                </tr>
+              </thead>
+              <tbody id="monthlyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Customers -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-sm font-medium text-slate-300">Top Customers (Annual / LTM Revenue)</h4>
+            <button type="button" onclick="addCustomerRow()" class="text-xs text-cyan-400 hover:text-cyan-300">+ Add Customer</button>
+          </div>
+          <div id="customerInputs" class="space-y-2"></div>
+        </div>
+
+        <!-- Break-even inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Monthly Fixed Costs ($)</label>
+            <input id="inputFixed" type="number" min="0" step="1" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" value="92000">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Variable Cost % of Revenue (0–99.9)</label>
+            <input id="inputVarPct" type="number" min="0" max="99.9" step="0.1" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" value="28">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Avg Contribution Margin %</label>
+            <input id="inputCM" type="number" step="0.1" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" value="72" readonly>
+          </div>
+        </div>
+
+        <div class="flex justify-between flex-wrap gap-3 pt-2">
+          <p class="text-xs text-slate-400 self-center">CSV import expects columns: <code class="text-cyan-300">Month,Revenue,Expenses</code></p>
+          <div class="flex gap-3">
+            <button type="button" onclick="resetSampleData()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Reset Sample</button>
+            <button type="button" onclick="applyData()" class="px-5 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-sm font-semibold text-white">Apply &amp; Recalculate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-emerald-900/90 border border-emerald-500/40 text-emerald-100 text-xs px-4 py-2.5 rounded-lg shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'bhm_data_v2';
+    const DEFAULT_DATA = {
+      company: "NovaTech Solutions",
+      cash: 485000,
+      months: [
+        { label: "Jul", revenue: 142000, expenses: 128000 },
+        { label: "Aug", revenue: 151000, expenses: 131000 },
+        { label: "Sep", revenue: 138000, expenses: 145000 },
+        { label: "Oct", revenue: 167000, expenses: 134000 },
+        { label: "Nov", revenue: 178000, expenses: 139000 },
+        { label: "Dec", revenue: 185000, expenses: 142000 }
+      ],
+      customers: [
+        { name: "Apex Logistics", revenue: 312000 },
+        { name: "BrightForge Inc", revenue: 198000 },
+        { name: "CloudPeak Systems", revenue: 145000 },
+        { name: "DeltaWave Media", revenue: 98000 },
+        { name: "Others (12)", revenue: 267000 }
+      ],
+      fixedCosts: 92000,
+      varPct: 28
+    };
+
+    function loadSavedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.months) && parsed.months.length > 0 && Array.isArray(parsed.customers)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    let data = loadSavedData();
+    let trendChart, concChart;
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const fmt = (n) => Number.isFinite(n) ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n) : 'N/A';
+    const fmtK = (n) => !Number.isFinite(n) ? 'N/A' : (Math.abs(n) >= 1000 ? (n < 0 ? '-$' : '$') + (Math.abs(n)/1000).toFixed(0) + 'k' : fmt(n));
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function mean(arr) { return arr.length ? arr.reduce((a,b) => a + b, 0) / arr.length : 0; }
+    function median(arr) {
+      if (!arr.length) return 0;
+      const a = [...arr].sort((x, y) => x - y), mid = Math.floor(a.length / 2);
+      return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
+    }
+    // Quoted CSV fields, so "$1,200" stays one value.
+    function parseCSVLine(line) {
+      const out = []; let cur = '', q = false;
+      for (let k = 0; k < line.length; k++) {
+        const c = line[k];
+        if (q) { if (c === '"') { if (line[k + 1] === '"') { cur += '"'; k++; } else q = false; } else cur += c; }
+        else if (c === '"') q = true; else if (c === ',') { out.push(cur.trim()); cur = ''; } else cur += c;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+    function std(arr) {
+      if (arr.length < 2) return 0;
+      const m = mean(arr);
+      return Math.sqrt(arr.reduce((s, x) => s + (x - m) ** 2, 0) / arr.length);
+    }
+
+    function getScenarioMultipliers() {
+      const sc = document.getElementById('scenarioSelect')?.value || 'base';
+      if (sc === 'rev_drop') return { rev: 0.85, exp: 1.0, label: 'Stress: -15% Revenue' };
+      if (sc === 'cost_shock') return { rev: 1.0, exp: 1.15, label: 'Stress: +15% Expenses' };
+      return { rev: 1.0, exp: 1.0, label: 'Base Case' };
+    }
+
+    // ========== VALIDATED CALCULATIONS ==========
+    function calculate() {
+      const warnings = [];
+      const mult = getScenarioMultipliers();
+
+      const validMonths = (data.months || []).filter(m => m && String(m.label || '').trim() !== '');
+      if (validMonths.length < 2) {
+        warnings.push('Fewer than 2 monthly periods provided — trend and anomaly statistics have low confidence.');
+      }
+
+      const months = validMonths.map((m, idx) => {
+        let rev = Number(m.revenue);
+        let exp = Number(m.expenses);
+        if (!Number.isFinite(rev) || rev < 0) {
+          warnings.push(`Month "${m.label || idx + 1}" had invalid/negative revenue (${m.revenue}); clamped to $0.`);
+          rev = 0;
+        }
+        if (!Number.isFinite(exp) || exp < 0) {
+          warnings.push(`Month "${m.label || idx + 1}" had invalid/negative expenses (${m.expenses}); clamped to $0.`);
+          exp = 0;
+        }
+        return {
+          label: String(m.label || `M${idx + 1}`),
+          revenue: rev * mult.rev,
+          expenses: exp * mult.exp
+        };
+      });
+
+      if (months.length === 0) {
+        months.push({ label: 'Current', revenue: 0, expenses: 0 });
+      }
+
+      const cash = Number.isFinite(Number(data.cash)) ? Number(data.cash) : 0;
+      if (cash < 0) {
+        warnings.push(`Cash balance is negative (${fmt(cash)}), indicating an overdraft or cash deficit.`);
+      }
+
+      const fixedCosts = Math.max(0, Number(data.fixedCosts) || 0);
+      let varPct = Number(data.varPct);
+      if (!Number.isFinite(varPct) || varPct < 0 || varPct >= 100) {
+        warnings.push(`Variable cost % (${data.varPct}%) must be between 0% and 99.9% for break-even analysis; clamped.`);
+        varPct = Math.min(99.9, Math.max(0, Number.isFinite(varPct) ? varPct : 30));
+      }
+
+      const revs = months.map(m => m.revenue);
+      const exps = months.map(m => m.expenses);
+      const nets = months.map(m => m.revenue - m.expenses);
+
+      // --- Cash Runway ---
+      const windowNets = nets.slice(-Math.min(3, nets.length));
+      const avgBurn = -mean(windowNets);
+      let runwayMonths = null;
+      let runwayStatus = 'healthy';
+      if (cash <= 0 && avgBurn > 0) {
+        runwayMonths = 0;
+        runwayStatus = 'critical';
+      } else if (avgBurn <= 0) {
+        runwayMonths = Infinity;
+        runwayStatus = 'excellent';
+      } else {
+        runwayMonths = cash / avgBurn;
+        if (runwayMonths < 3) runwayStatus = 'critical';
+        else if (runwayMonths < 6) runwayStatus = 'warning';
+        else runwayStatus = 'healthy';
+      }
+
+      // --- Revenue Trends (guard zero-revenue prior periods) ---
+      const momGrowths = [];
+      for (let i = 1; i < revs.length; i++) {
+        if (revs[i - 1] > 0) {
+          momGrowths.push((revs[i] - revs[i - 1]) / revs[i - 1]);
+        } else if (revs[i] > 0) {
+          warnings.push(`Prior month "${months[i - 1].label}" had $0 revenue; MoM growth from $0 is excluded.`);
+        }
+      }
+      const avgMom = momGrowths.length ? mean(momGrowths.slice(-3)) : 0;
+      const totalGrowth = revs[0] > 0 ? (revs[revs.length - 1] - revs[0]) / revs[0] : 0;
+
+      // --- Expense Anomalies ---
+      // Compared with the median month and the median absolute deviation (MAD), so one large
+      // spike does not drag the baseline up and hide itself.
+      const expMed = median(exps);
+      const expMad = median(exps.map(x => Math.abs(x - expMed)));
+      const anomalies = [];
+      if (months.length >= 3 && expMed > 0) {
+        months.forEach((m) => {
+          const z = expMad > 0 ? 0.6745 * (m.expenses - expMed) / expMad : 0;
+          const pctAbove = (m.expenses - expMed) / expMed;
+          if (pctAbove > 0.15 && (z > 3 || expMad === 0 || pctAbove > 0.35)) {
+            anomalies.push({ month: m.label, amount: m.expenses, z: expMad > 0 ? z.toFixed(1) : 'n/a', pct: (pctAbove * 100).toFixed(0) });
+          }
+        });
+      }
+
+      // --- Customer Concentration ---
+      const cleanCustomers = (data.customers || []).map(c => ({
+        name: String(c.name || 'Unnamed'),
+        revenue: Math.max(0, Number(c.revenue) || 0)
+      })).filter(c => c.revenue > 0);
+      const totalCustRev = cleanCustomers.reduce((s, c) => s + c.revenue, 0);
+      if (totalCustRev === 0) {
+        warnings.push('Total customer revenue is $0 — customer concentration risk cannot be computed.');
+      }
+      const sorted = [...cleanCustomers].sort((a, b) => b.revenue - a.revenue);
+      const top1 = totalCustRev > 0 && sorted[0] ? sorted[0].revenue / totalCustRev : 0;
+      const top3 = totalCustRev > 0 ? sorted.slice(0, 3).reduce((s, c) => s + c.revenue, 0) / totalCustRev : 0;
+      let concRisk = 'low';
+      if (top1 > 0.35) concRisk = 'high';
+      else if (top1 > 0.22) concRisk = 'medium';
+
+      // --- Break-even ---
+      const cm = (100 - varPct) / 100;
+      const beRevenue = cm > 0 ? fixedCosts / cm : Infinity;
+      const latestRev = revs[revs.length - 1] || 0;
+      let mos = null;
+      if (latestRev > 0 && Number.isFinite(beRevenue)) {
+        mos = (latestRev - beRevenue) / latestRev;
+      } else {
+        warnings.push('Latest month revenue is $0 — Margin of Safety cannot be expressed as a percentage.');
+        mos = -1;
+      }
+      let beStatus = 'healthy';
+      if (mos < 0) beStatus = 'critical';
+      else if (mos < 0.15) beStatus = 'warning';
+
+      // --- Overall Score (0-100) ---
+      let score = 0;
+      if (runwayMonths === Infinity) score += 30;
+      else if (runwayMonths >= 12) score += 30;
+      else if (runwayMonths >= 6) score += 22;
+      else if (runwayMonths >= 3) score += 12;
+      else score += Math.max(0, runwayMonths * 3);
+
+      if (avgMom > 0.05) score += 20;
+      else if (avgMom > 0.02) score += 15;
+      else if (avgMom > 0) score += 10;
+      else if (avgMom > -0.03) score += 5;
+
+      if (totalCustRev === 0) score += 10;
+      else if (top1 < 0.15) score += 20;
+      else if (top1 < 0.22) score += 15;
+      else if (top1 < 0.30) score += 8;
+      else score += 2;
+
+      if (mos > 0.25) score += 20;
+      else if (mos > 0.10) score += 14;
+      else if (mos > 0) score += 8;
+
+      score += Math.max(0, 10 - anomalies.length * 4);
+      score = Math.round(Math.min(100, Math.max(0, score)));
+
+      return {
+        warnings,
+        cash,
+        avgBurn,
+        runwayMonths,
+        runwayStatus,
+        avgMom,
+        totalGrowth,
+        anomalies,
+        top1,
+        top3,
+        concRisk,
+        sorted,
+        totalCustRev,
+        fixedCosts,
+        beRevenue,
+        latestRev,
+        mos,
+        beStatus,
+        cm,
+        score,
+        revs,
+        exps,
+        months
+      };
+    }
+
+    function recalculateAndRender() {
+      const results = calculate();
+      render(results);
+    }
+
+    // ========== RENDER ==========
+    function render(results) {
+      document.getElementById('companyNameDisplay').textContent = data.company || 'Company';
+
+      // Validation Banner
+      const vBanner = document.getElementById('validationBanner');
+      const vList = document.getElementById('validationList');
+      if (results.warnings.length > 0) {
+        vBanner.classList.remove('hidden');
+        vList.innerHTML = results.warnings.map(w => `<li>${esc(w)}</li>`).join('');
+      } else {
+        vBanner.classList.add('hidden');
+      }
+
+      // Overall score
+      document.getElementById('overallScore').textContent = results.score;
+      const circle = document.getElementById('scoreCircle');
+      const offset = 263.9 - (263.9 * results.score / 100);
+      circle.style.strokeDashoffset = offset;
+      circle.setAttribute('stroke', results.score >= 75 ? '#10b981' : results.score >= 50 ? '#f59e0b' : '#ef4444');
+
+      const badge = document.getElementById('statusBadge');
+      const label = document.getElementById('scoreLabel');
+      if (results.score >= 80) {
+        badge.textContent = 'Excellent'; badge.className = 'px-4 py-1.5 rounded-full text-sm font-semibold status-good relative z-10';
+        label.textContent = 'Strong position';
+      } else if (results.score >= 60) {
+        badge.textContent = 'Healthy'; badge.className = 'px-4 py-1.5 rounded-full text-sm font-semibold status-good relative z-10';
+        label.textContent = 'Good health';
+      } else if (results.score >= 40) {
+        badge.textContent = 'Watch'; badge.className = 'px-4 py-1.5 rounded-full text-sm font-semibold status-warn relative z-10';
+        label.textContent = 'Needs attention';
+      } else {
+        badge.textContent = 'Critical'; badge.className = 'px-4 py-1.5 rounded-full text-sm font-semibold status-crit relative z-10';
+        label.textContent = 'Immediate action';
+      }
+
+      document.getElementById('scoreInsight').textContent =
+        results.score >= 70
+          ? 'Business shows solid fundamentals across cash, growth and risk metrics.'
+          : results.score >= 45
+          ? 'Several areas need monitoring. Review runway and customer concentration.'
+          : 'Multiple risk factors present. Prioritize cash management and diversification.';
+
+      if (results.runwayMonths === Infinity) {
+        document.getElementById('runwayValue').textContent = '∞';
+        document.getElementById('runwaySub').textContent = 'cash flow positive';
+      } else {
+        document.getElementById('runwayValue').textContent = results.runwayMonths.toFixed(1);
+        document.getElementById('runwaySub').textContent = 'months remaining';
+      }
+
+      document.getElementById('revGrowthValue').textContent = (results.avgMom >= 0 ? '+' : '') + (results.avgMom * 100).toFixed(1) + '%';
+      document.getElementById('revGrowthSub').textContent = '3-mo avg MoM';
+
+      document.getElementById('concValue').textContent = results.totalCustRev > 0 ? (results.top1 * 100).toFixed(0) + '%' : 'N/A';
+      document.getElementById('concSub').textContent = 'top customer share';
+
+      document.getElementById('beValue').textContent = results.latestRev > 0
+        ? (results.mos >= 0 ? '+' : '') + (results.mos * 100).toFixed(0) + '%'
+        : 'N/A';
+      document.getElementById('beSub').textContent = 'margin of safety';
+
+      document.getElementById('expAnomalyValue').textContent = results.anomalies.length;
+      document.getElementById('expAnomalySub').textContent = results.anomalies.length === 1 ? 'anomaly detected' : 'anomalies detected';
+
+      document.getElementById('burnValue').textContent = results.avgBurn <= 0 ? '+' + fmtK(-results.avgBurn) : '-' + fmtK(results.avgBurn);
+      document.getElementById('burnSub').textContent = results.avgBurn <= 0 ? 'avg monthly surplus' : 'avg monthly burn';
+
+      document.getElementById('detailCash').textContent = fmt(results.cash);
+      document.getElementById('detailBurn').textContent = results.avgBurn <= 0 ? fmt(-results.avgBurn) + ' surplus' : fmt(results.avgBurn);
+      document.getElementById('detailRunway').textContent = results.runwayMonths === Infinity ? '∞ (profitable)' : results.runwayMonths.toFixed(1) + ' months';
+
+      const barPct = results.runwayMonths === Infinity ? 100 : Math.min(100, Math.max(0, (results.runwayMonths / 12) * 100));
+      document.getElementById('runwayBar').style.width = barPct + '%';
+      document.getElementById('runwayBar').className = 'h-full rounded-full transition-all duration-700 ' +
+        (results.runwayStatus === 'critical' ? 'bg-gradient-to-r from-red-500 to-rose-400' :
+         results.runwayStatus === 'warning' ? 'bg-gradient-to-r from-amber-500 to-yellow-400' :
+         'bg-gradient-to-r from-cyan-500 to-emerald-400');
+
+      document.getElementById('runwayAdvice').textContent =
+        results.runwayMonths === Infinity
+          ? 'Cash flow positive — maintain reserves for growth opportunities or downturns.'
+          : results.runwayMonths < 3
+          ? 'Critical: under 3 months runway. Cut non-essential spend, accelerate collections, or raise capital immediately.'
+          : results.runwayMonths < 6
+          ? 'Caution: runway under 6 months. Monitor burn closely and prepare contingency plans.'
+          : 'Healthy runway. Aim to keep ≥6–12 months as a buffer for uncertainty.';
+
+      document.getElementById('detailFixed').textContent = fmt(results.fixedCosts);
+      document.getElementById('detailCM').textContent = (results.cm * 100).toFixed(1) + '%';
+      document.getElementById('detailBE').textContent = fmt(results.beRevenue);
+      document.getElementById('detailCurrRev').textContent = fmt(results.latestRev);
+      document.getElementById('detailMOS').textContent = results.latestRev <= 0
+        ? 'No current revenue'
+        : results.mos >= 0
+        ? '+' + (results.mos * 100).toFixed(1) + '% above break-even'
+        : (results.mos * 100).toFixed(1) + '% below break-even';
+
+      document.getElementById('beAdvice').textContent =
+        results.mos < 0
+          ? 'Currently operating below break-even. Focus on increasing volume or reducing fixed costs.'
+          : results.mos < 0.15
+          ? 'Thin margin of safety. Small revenue dips could push you into losses. Build buffer.'
+          : 'Comfortable distance above break-even. Good operational leverage.';
+
+      const anomEl = document.getElementById('anomalyList');
+      if (results.anomalies.length === 0) {
+        anomEl.innerHTML = '<p class="text-emerald-400/80"><i class="fas fa-check-circle mr-1"></i> No significant expense anomalies in the period.</p>';
+        document.getElementById('anomalyAdvice').textContent = 'Expenses are tracking consistently. Continue monitoring for one-off spikes.';
+      } else {
+        anomEl.innerHTML = results.anomalies.map(a =>
+          `<div class="flex justify-between items-center bg-slate-800/60 rounded-lg px-3 py-2">
+            <span><span class="font-medium text-rose-300">${esc(a.month)}</span> — ${fmt(a.amount)}</span>
+            <span class="text-xs text-rose-400" title="Above the median month; robust z uses the median absolute deviation">+${a.pct}% vs median / robust z=${a.z}</span>
+          </div>`
+        ).join('');
+        document.getElementById('anomalyAdvice').textContent = 'Investigate flagged months for one-time costs, inefficiencies, or classification errors.';
+      }
+
+      const custEl = document.getElementById('customerList');
+      custEl.innerHTML = results.sorted.length
+        ? results.sorted.map((c, i) => {
+            const share = (c.revenue / results.totalCustRev * 100).toFixed(1);
+            return `<div class="flex justify-between items-center">
+              <span class="truncate max-w-[60%]">${i + 1}. ${esc(c.name)}</span>
+              <span class="font-mono text-slate-300">${share}% · ${fmtK(c.revenue)}</span>
+            </div>`;
+          }).join('')
+        : '<p class="text-slate-400 text-xs">No customer revenue entries.</p>';
+
+      document.getElementById('concAdvice').textContent =
+        results.top1 > 0.30
+          ? 'High concentration risk. Losing the top customer would be severe. Accelerate diversification.'
+          : results.top1 > 0.20
+          ? 'Moderate concentration. Top customer is meaningful — maintain strong relationship and grow others.'
+          : 'Healthy diversification. No single customer dominates revenue.';
+
+      const insights = [];
+      if (results.runwayMonths !== Infinity && results.runwayMonths < 6)
+        insights.push('Prioritize extending cash runway — current buffer is limited.');
+      if (results.avgMom < 0)
+        insights.push('Revenue has contracted recently. Diagnose pipeline and churn.');
+      else if (results.avgMom > 0.04)
+        insights.push('Strong recent revenue growth — ensure capacity and cash can support it.');
+      if (results.top1 > 0.25)
+        insights.push(`Customer concentration is elevated (${(results.top1 * 100).toFixed(0)}% from one client). Diversify the book.`);
+      if (data.months.length >= 2 && Number.isFinite(results.totalGrowth) && results.totalGrowth !== 0)
+        insights.push(`Revenue is ${results.totalGrowth > 0 ? 'up' : 'down'} ${(Math.abs(results.totalGrowth) * 100).toFixed(0)}% from ${esc(data.months[0].label)} to ${esc(data.months[data.months.length - 1].label)}.`);
+      if (results.anomalies.length > 0)
+        insights.push(`Review expense spikes in ${results.anomalies.map(a => esc(a.month)).join(', ')}.`);
+      if (results.mos < 0.1)
+        insights.push('Margin of safety is thin or negative. Protect contribution margin and control fixed costs.');
+      if (insights.length === 0)
+        insights.push('All major indicators look solid. Continue monitoring and refine forecasts monthly.');
+      document.getElementById('insightsList').innerHTML = insights.map(i => `<li>${i}</li>`).join('');
+
+      updateCharts(results);
+    }
+
+    function updateCharts(results) {
+      const labels = results.months.map(m => m.label);
+
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Revenue',
+              data: results.revs,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16,185,129,0.1)',
+              fill: true,
+              tension: 0.3,
+              pointRadius: 4
+            },
+            {
+              label: 'Expenses',
+              data: results.exps,
+              borderColor: '#f43f5e',
+              backgroundColor: 'rgba(244,63,94,0.08)',
+              fill: true,
+              tension: 0.3,
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#94a3b8' } } },
+          scales: {
+            x: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+            y: { ticks: { color: '#64748b', callback: v => '$' + (v / 1000) + 'k' }, grid: { color: '#1e293b' } }
+          }
+        }
+      });
+
+      if (concChart) concChart.destroy();
+      const colors = ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b', '#64748b', '#ec4899', '#14b8a6'];
+      concChart = new Chart(document.getElementById('concChart'), {
+        type: 'doughnut',
+        data: {
+          labels: results.sorted.map(c => c.name),
+          datasets: [{
+            data: results.sorted.map(c => c.revenue),
+            backgroundColor: colors.slice(0, results.sorted.length),
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'right', labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } }
+          },
+          cutout: '58%'
+        }
+      });
+    }
+
+    // ========== EDITOR & IMPORT/EXPORT ==========
+    function toggleEditor() {
+      const modal = document.getElementById('editorModal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+      document.getElementById('editorErrorBox').classList.add('hidden');
+      if (!modal.classList.contains('hidden')) populateEditor();
+    }
+
+    function populateEditor() {
+      document.getElementById('inputCompany').value = data.company;
+      document.getElementById('inputCash').value = data.cash;
+      document.getElementById('inputFixed').value = data.fixedCosts;
+      document.getElementById('inputVarPct').value = data.varPct;
+      document.getElementById('inputCM').value = (100 - data.varPct).toFixed(1);
+
+      const tbody = document.getElementById('monthlyTableBody');
+      tbody.innerHTML = data.months.map((m, i) => `
+        <tr>
+          <td class="py-1.5 pr-2"><input data-idx="${i}" data-field="label" type="text" value="${esc(m.label)}" class="w-24 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-sm"></td>
+          <td class="py-1.5 pr-2"><input data-idx="${i}" data-field="revenue" type="number" min="0" step="1" value="${m.revenue}" class="w-32 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-sm"></td>
+          <td class="py-1.5 pr-2"><input data-idx="${i}" data-field="expenses" type="number" min="0" step="1" value="${m.expenses}" class="w-32 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-sm"></td>
+          <td class="py-1.5"><button type="button" onclick="removeMonthRow(${i})" class="text-slate-500 hover:text-rose-400" title="Remove month"><i class="fas fa-trash-alt"></i></button></td>
+        </tr>
+      `).join('');
+
+      const custDiv = document.getElementById('customerInputs');
+      custDiv.innerHTML = data.customers.map((c, i) => `
+        <div class="flex gap-2 items-center">
+          <input data-cidx="${i}" data-cfield="name" type="text" value="${esc(c.name)}" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm">
+          <input data-cidx="${i}" data-cfield="revenue" type="number" min="0" step="1" value="${c.revenue}" class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm">
+          <button type="button" onclick="removeCustomer(${i})" class="text-slate-500 hover:text-rose-400"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      `).join('');
+    }
+
+    function addMonthRow() {
+      syncEditorInputsToState();
+      data.months.push({ label: `M${data.months.length + 1}`, revenue: 0, expenses: 0 });
+      populateEditor();
+    }
+
+    function removeMonthRow(idx) {
+      if (data.months.length <= 1) {
+        showEditorError('At least 1 monthly period is required.');
+        return;
+      }
+      syncEditorInputsToState();
+      data.months.splice(idx, 1);
+      populateEditor();
+    }
+
+    function addCustomerRow() {
+      syncEditorInputsToState();
+      data.customers.push({ name: 'New Customer', revenue: 50000 });
+      populateEditor();
+    }
+
+    function removeCustomer(idx) {
+      syncEditorInputsToState();
+      data.customers.splice(idx, 1);
+      populateEditor();
+    }
+
+    function showEditorError(msg) {
+      const box = document.getElementById('editorErrorBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function syncEditorInputsToState() {
+      data.company = document.getElementById('inputCompany').value.trim() || 'Company';
+      data.cash = parseFloat(document.getElementById('inputCash').value) || 0;
+      data.fixedCosts = Math.max(0, parseFloat(document.getElementById('inputFixed').value) || 0);
+      data.varPct = parseFloat(document.getElementById('inputVarPct').value);
+
+      document.querySelectorAll('#monthlyTableBody input').forEach(inp => {
+        const i = +inp.dataset.idx;
+        const f = inp.dataset.field;
+        if (!data.months[i]) return;
+        if (f === 'label') data.months[i].label = inp.value;
+        else data.months[i][f] = parseFloat(inp.value) || 0;
+      });
+
+      document.querySelectorAll('#customerInputs input').forEach(inp => {
+        const i = +inp.dataset.cidx;
+        const f = inp.dataset.cfield;
+        if (!data.customers[i]) return;
+        if (f === 'name') data.customers[i].name = inp.value;
+        else data.customers[i].revenue = parseFloat(inp.value) || 0;
+      });
+    }
+
+    function applyData() {
+      syncEditorInputsToState();
+      if (!Number.isFinite(data.varPct) || data.varPct < 0 || data.varPct >= 100) {
+        showEditorError('Variable cost % must be between 0 and 99.9.');
+        return;
+      }
+      saveData();
+      toggleEditor();
+      recalculateAndRender();
+      showToast('Financial data updated & saved');
+    }
+
+    function resetSampleData() {
+      data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveData();
+      populateEditor();
+      recalculateAndRender();
+      showToast('Restored sample business data');
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '').trim();
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(text);
+            if (!parsed || !Array.isArray(parsed.months) || parsed.months.length === 0) {
+              throw new Error('JSON must contain a non-empty "months" array.');
+            }
+            data = {
+              company: String(parsed.company || data.company),
+              cash: Number.isFinite(Number(parsed.cash)) ? Number(parsed.cash) : 0,
+              months: parsed.months.map((m, idx) => ({
+                label: String(m.label || `M${idx + 1}`),
+                revenue: Math.max(0, Number(m.revenue) || 0),
+                expenses: Math.max(0, Number(m.expenses) || 0)
+              })),
+              customers: Array.isArray(parsed.customers) ? parsed.customers.map(c => ({
+                name: String(c.name || 'Customer'),
+                revenue: Math.max(0, Number(c.revenue) || 0)
+              })) : data.customers,
+              fixedCosts: Math.max(0, Number(parsed.fixedCosts) || 0),
+              varPct: (parsed.varPct === undefined || parsed.varPct === null || parsed.varPct === '' || !Number.isFinite(Number(parsed.varPct))) ? 30 : Math.min(99.9, Math.max(0, Number(parsed.varPct)))
+            };
+          } else {
+            // CSV parser: Month,Revenue,Expenses
+            const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length < 2) throw new Error('CSV needs a header row and at least 1 data row.');
+            const parsedMonths = [];
+            for (let i = 1; i < lines.length; i++) {
+              const cols = parseCSVLine(lines[i]);
+              if (cols.length >= 3) {
+                parsedMonths.push({
+                  label: cols[0] || `M${i}`,
+                  revenue: Math.max(0, parseFloat(cols[1].replace(/[$,\s]/g, '')) || 0),
+                  expenses: Math.max(0, parseFloat(cols[2].replace(/[$,\s]/g, '')) || 0)
+                });
+              }
+            }
+            if (parsedMonths.length === 0) throw new Error('No valid Month,Revenue,Expenses rows found in CSV.');
+            if (!confirm(`Replace your ${data.months.length} months with ${parsedMonths.length} months from ${file.name}?`)) { event.target.value = ''; return; }
+            data.months = parsedMonths;
+          }
+          saveData();
+          recalculateAndRender();
+          showToast(`Imported ${file.name} successfully`);
+        } catch (err) {
+          alert('Import failed: ' + err.message);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportReport(format) {
+      if (format === 'json') {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'business-health-data.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast('Exported JSON snapshot');
+      } else {
+        const rows = [['Month', 'Revenue', 'Expenses', 'Net'], ...data.months.map(m => [m.label, m.revenue, m.expenses, m.revenue - m.expenses])];
+        const cell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+        const csv = rows.map(r => r.map(cell).join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'business-health-monthly.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast('Exported monthly CSV');
+      }
+    }
+
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'inputVarPct') {
+        const v = parseFloat(e.target.value);
+        document.getElementById('inputCM').value = Number.isFinite(v) ? (100 - v).toFixed(1) : '0.0';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', recalculateAndRender);
+  </script>
+</body>
+</html>
