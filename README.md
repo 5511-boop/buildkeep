@@ -164,6 +164,12 @@ Change `app/plantkeep.html` (the app) or the server files, then push to GitHub. 
 - With AI on, `vehiclePlanPrompt` asks for a plan an in-house engineer or owner can do, with shop work in `shop`; it is metered as a `plan` job. With AI off, or if the AI fails, `packs/vehicle-plans.json` is used. Shop work becomes recommended contractor items (`vendor: "Auto repair shop or dealer"`).
 - The Master Console counts vehicles apart from equipment. The `vehicles` system never matches a name, so equipment is never filed as a vehicle.
 
+## Download counts
+
+The Master Console's **Downloads** panel shows how many times `buildkeep.html` and each Toolbox app were downloaded today, in the last 7 and 30 days, and in all. The `downloads` table holds one number per file per day (US Central) and nothing about who. The same network fetching the same file again within an hour counts once, crawlers that say what they are go in a separate column, and page preloads don't count. The privacy page describes this; keep the two in step.
+
+`public/sitemap.xml` lists the pages for search engines: add new public pages there.
+
 ## Live demo
 
 The home page's **Try the live demo** buttons go to `/demo`, which opens a private copy of a sample office building (Riverside Office Center, Springfield MO) with no sign-up. Each visitor gets their own throwaway account (`server/demo.js`):

@@ -81,6 +81,14 @@ CREATE TABLE IF NOT EXISTS demo_starts(
   company_id TEXT NOT NULL,                       -- the demo's account (gone once the demo is deleted)
   used INTEGER NOT NULL DEFAULT 0                 -- 1 once the visitor changed something in it
 );
+-- How many times each file was downloaded each day (US Central), for the counts in your console. Nothing about who.
+CREATE TABLE IF NOT EXISTS downloads(
+  day TEXT NOT NULL,                              -- YYYY-MM-DD
+  file TEXT NOT NULL,                             -- buildkeep, or a Toolbox app's name
+  n INTEGER NOT NULL DEFAULT 0,                   -- by people, as far as the server can tell
+  bots INTEGER NOT NULL DEFAULT 0,                -- by crawlers and scripts that say so
+  PRIMARY KEY(day, file)
+);
 CREATE INDEX IF NOT EXISTS demo_starts_at ON demo_starts(at);
 CREATE INDEX IF NOT EXISTS ai_usage_company_at ON ai_usage(company_id, at);
 CREATE INDEX IF NOT EXISTS ai_usage_action_at ON ai_usage(action, at);
@@ -104,10 +112,12 @@ function openDb(dir){
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, "plantkeep.db");   // the file keeps its pre-rename name so existing data is found
   const db = new DatabaseSync(file);
-  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA synchronous = NORMAL;");
-  db.exec(SCHEMA);
-  migrate(db);
-  db.exec(INDEXES);
+  try{
+    db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA synchronous = NORMAL;");
+    db.exec(SCHEMA);
+    migrate(db);
+    db.exec(INDEXES);
+  }catch(e){ try{ db.close(); }catch(x){} throw e; }   // don't leave the file locked
   db.file = file;
   return db;
 }

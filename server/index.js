@@ -199,7 +199,7 @@ function storageOf(companyId){
 }
 const addStorage = (companyId, delta) => { const s = storageUsed.get(companyId); if(s) s.bytes += delta; };
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon", ".webp": "image/webp", ".pdf": "application/pdf", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8", ".ico": "image/x-icon", ".webp": "image/webp", ".pdf": "application/pdf", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2" };
 const fileCache = new Map();
 const zlib = require("node:zlib");
 const crypto = require("node:crypto");
@@ -208,10 +208,10 @@ function serveFile(req, res, file, status = 200, immutable = false){
   let f = fileCache.get(file);
   if(!f || process.env.NODE_ENV === "development"){
     let buf;
-    try{ buf = fs.readFileSync(path.join(PUBLIC, file)); }catch(e){ return U.fail(req, res, 404, "not_found"); }
+    try{ buf = fs.readFileSync(path.join(PUBLIC, file)); }catch(e){ return file === NOT_FOUND ? U.fail(req, res, 404, "not_found") : notFound(req, res); }
     const ext = path.extname(file);
     f = { buf, ext, etag: '"' + crypto.createHash("sha1").update(buf).digest("base64url").slice(0, 20) + '"',
-      gz: /^\.(html|js|css|webmanifest|txt|svg)$/.test(ext) ? zlib.gzipSync(buf, { level: 9 }) : null };
+      gz: /^\.(html|js|css|webmanifest|txt|xml|svg)$/.test(ext) ? zlib.gzipSync(buf, { level: 9 }) : null };
     fileCache.set(file, f);
   }
   const headers = {
@@ -221,11 +221,16 @@ function serveFile(req, res, file, status = 200, immutable = false){
     ...(f.ext === ".html" ? { "content-security-policy": file.startsWith("tools/") ? U.CSP_TOOLS : U.CSP } : {})
   };
   // the page hasn't changed since last time: tell the browser to use its copy (saves bandwidth on every visit)
-  if(req.headers["if-none-match"] === f.etag){ res.writeHead(304, U.securityHeaders(req, headers)); return res.end(); }
+  if(status === 200 && req.headers["if-none-match"] === f.etag){ res.writeHead(304, U.securityHeaders(req, headers)); return res.end(); }
   const gz = f.gz && U.acceptsGzip(req);
   if(gz) headers["content-encoding"] = "gzip";
   res.writeHead(status, U.securityHeaders(req, headers));
   res.end(req.method === "HEAD" ? undefined : gz ? f.gz : f.buf);
+}
+// a page for people who followed a bad link; anything else asking (scripts, images) gets the short JSON answer
+const NOT_FOUND = "404.html";
+function notFound(req, res){
+  return /\btext\/html\b/.test(String(req.headers.accept || "")) ? serveFile(req, res, NOT_FOUND, 404) : U.fail(req, res, 404, "not_found", "Page not found.");
 }
 const redirect = (req, res, to) => { res.writeHead(302, U.securityHeaders(req, { location: to, "cache-control": "no-store" })); res.end(); };
 
@@ -590,7 +595,7 @@ function overview(){
       (SELECT u.email FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = c.id AND m.role = 'admin' ORDER BY m.created_at LIMIT 1) AS admin_email,
       (SELECT u.pw_hash IS NULL FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = c.id AND m.role = 'admin' ORDER BY m.created_at LIMIT 1) AS admin_pending
     FROM companies c WHERE c.id NOT LIKE 'demo-%' ORDER BY c.created_at DESC`);
-  return { companies, warning: STORAGE_WARNING, demos: demoCounts() };
+  return { companies, warning: STORAGE_WARNING, demos: demoCounts(), downloads: downloadCounts() };
 }
 // Adds a customer with its Administrator (call inside Q.tx). An Administrator email that already has a BuildKeep sign-in
 // (for another customer) gets Administrator access to this one as well, and a plain sign-in link: they keep their one password.
@@ -742,6 +747,28 @@ async function startDemo(req, res, me){
   U.send(req, res, 200, { ok: true, next: "/" }, { "set-cookie": U.cookie(req, COOKIE, t, 86400) });
 }
 
+// ---------- download counts ----------
+// One number per file per day and nothing about the person. The same network fetching the same file again within an hour
+// counts once; its address is only kept in memory for that. Browsers loading a page ahead of a click don't count.
+const downloadSeen = U.limiter(1, 60 * 60 * 1000);
+const BOT = /(?<!cu)bot\b|bot\/|crawl|spider|slurp|curl|wget|python|httpclient|okhttp|go-http|headless|scanner|preview|facebookexternalhit|axios|undici|^node|^java\//i;
+function countDownload(req, file){
+  try{
+    if(req.method !== "GET" || /prefetch|prerender/i.test(`${req.headers["sec-purpose"] || ""} ${req.headers.purpose || ""}`)) return;
+    if(!downloadSeen(U.clientIp(req) + " " + file)) return;
+    const ua = String(req.headers["user-agent"] || ""), bot = !ua || BOT.test(ua) ? 1 : 0;
+    Q.run("INSERT INTO downloads(day, file, n, bots) VALUES (?, ?, ?, ?) ON CONFLICT(day, file) DO UPDATE SET n = n + excluded.n, bots = bots + excluded.bots", D.todayCentral(), file, 1 - bot, bot);
+  }catch(e){ console.error("[buildkeep] download count", e); }   // counting never gets in the way of the download
+}
+// for your console: each file's downloads today, in the last 7 and 30 days (today included), and since counting began
+function downloadCounts(){
+  const today = D.todayCentral(), from = d => new Date(Date.parse(today + "T00:00:00Z") - (d - 1) * 86400000).toISOString().slice(0, 10);
+  const files = Q.all(`SELECT file, SUM(CASE WHEN day = ? THEN n ELSE 0 END) AS today, SUM(CASE WHEN day >= ? THEN n ELSE 0 END) AS week,
+      SUM(CASE WHEN day >= ? THEN n ELSE 0 END) AS month, SUM(n) AS total, SUM(bots) AS bots FROM downloads GROUP BY file ORDER BY total DESC, file`, today, from(7), from(30));
+  const sum = k => files.reduce((a, f) => a + f[k], 0);
+  return { files, today: sum("today"), week: sum("week"), month: sum("month"), total: sum("total"), bots: sum("bots") };
+}
+
 // ---------- routing ----------
 async function api(req, res, url){
   const p = url.pathname, m = req.method;
@@ -805,7 +832,7 @@ async function api(req, res, url){
 }
 
 const PAGES = { "/manifest.webmanifest": "manifest.webmanifest", "/sw.js": "sw.js", "/icon-192.png": "icon-192.png", "/icon-512.png": "icon-512.png",
-  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/robots.txt": "robots.txt", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/tools": "tools.html", "/site.css": "site.css", "/home": "landing.html", "/demo": "demo.html", "/use": "use.html" };
+  "/apple-touch-icon.png": "apple-touch-icon.png", "/favicon.png": "icon-192.png", "/favicon.ico": "icon-192.png", "/robots.txt": "robots.txt", "/sitemap.xml": "sitemap.xml", "/privacy": "privacy.html", "/terms": "terms.html", "/custom": "custom.html", "/tools": "tools.html", "/site.css": "site.css", "/home": "landing.html", "/demo": "demo.html", "/use": "use.html" };
 
 async function handle(req, res){
   try{
@@ -823,13 +850,15 @@ async function handle(req, res){
     if(/^\/vendor\/([A-Za-z0-9-]+\/){0,2}[A-Za-z0-9._-]+\.(js|css|woff2|txt)$/.test(p) && !p.includes("..")) return serveFile(req, res, p.slice(1));
     const td = p.match(/^\/tools\/download\/([a-z-]{2,30})\.html$/);
     if(td){
-      let buf; try{ buf = fs.readFileSync(path.join(PUBLIC, "tools", "download", td[1] + ".html")); }catch(e){ return U.fail(req, res, 404, "not_found", "Page not found."); }
+      let buf; try{ buf = fs.readFileSync(path.join(PUBLIC, "tools", "download", td[1] + ".html")); }catch(e){ return notFound(req, res); }
+      countDownload(req, td[1]);
       res.writeHead(200, U.securityHeaders(req, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "content-disposition": `attachment; filename="${td[1]}.html"` }));
       return res.end(buf);
     }
     // the one-file copy of the app, for people to run on their own computer
     if(p === "/download/buildkeep.html"){
-      let buf; try{ buf = fs.readFileSync(path.join(__dirname, "..", "artifact", "buildkeep.html")); }catch(e){ return U.fail(req, res, 404, "not_found", "Page not found."); }
+      let buf; try{ buf = fs.readFileSync(path.join(__dirname, "..", "artifact", "buildkeep.html")); }catch(e){ return notFound(req, res); }
+      countDownload(req, "buildkeep");
       res.writeHead(200, U.securityHeaders(req, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "content-disposition": 'attachment; filename="buildkeep.html"' }));
       return res.end(buf);
     }
@@ -843,7 +872,7 @@ async function handle(req, res){
       if(!me.company_id) return redirect(req, res, "/admin");
       return serveFile(req, res, "app.html");
     }
-    return U.fail(req, res, 404, "not_found", "Page not found.");
+    return notFound(req, res);
   }catch(e){
     if(!(e && e.status)) console.error("[buildkeep]", e);
     if(res.headersSent){ try{ res.end(); }catch(x){} return; }

@@ -78,4 +78,5 @@ footer .fine{border-top:1px solid rgba(255,255,255,.1);margin-top:30px;padding-t
 .doc a{color:#8A5F06}
 .doc a.btn{color:var(--ink);margin-top:22px}
 .doc .steps li{margin-top:0}
-@media (max-width:700px){.top .wrap{flex-direction:column;align-items:flex-start;gap:0}.top nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:0 18px;white-space:nowrap;scrollbar-width:none}.top{position:static}}
+@media (max-width:700px){.top .wrap{flex-direction:column;align-items:flex-start;gap:0}.top nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:0 10px;font-size:13.5px;white-space:nowrap;scrollbar-width:none}.top{position:static}}
+.hint{margin-top:16px;font-size:14.5px;color:#B9C8C9}

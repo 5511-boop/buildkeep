@@ -3,11 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Use BuildKeep with your AI</title>
-<meta name="description" content="Use BuildKeep with Claude, ChatGPT, Gemini or a local AI. No sign-up.">
-<meta property="og:title" content="Use BuildKeep with your AI">
-<meta property="og:description" content="Use BuildKeep with Claude, ChatGPT, Gemini or a local AI. No sign-up.">
+<title>Download BuildKeep: free maintenance software</title>
+<meta name="description" content="Free building maintenance software in one file. Open it in your browser, or use it with Claude, ChatGPT, Gemini or a local AI. No sign-up.">
+<meta property="og:title" content="Download BuildKeep: free maintenance software">
+<meta property="og:description" content="Free building maintenance software in one file. Open it in your browser, or use it with Claude, ChatGPT, Gemini or a local AI. No sign-up.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="BuildKeep">
+<meta property="og:url" content="https://buildkeeppro.com/use">
+<meta property="og:image" content="https://buildkeeppro.com/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BuildKeep: building maintenance, on record. Free and open source.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://buildkeeppro.com/use">
 <meta name="theme-color" content="#0C1A20">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -18,15 +26,26 @@
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/home"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0C1A20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.2-.6-.6-2.2z"/></svg></i>BuildKeep</a>
-  <nav aria-label="Main"><a href="/home#software">Software</a><a href="/tools">Toolbox</a><a href="/use">Use your AI</a><a href="/demo">Live demo</a><a href="https://github.com/5511-boop/buildkeep">GitHub</a></nav>
+  <nav aria-label="Main"><a href="/home#software">Software</a><a href="/tools">Toolbox</a><a href="/use">Download</a><a href="/demo">Live demo</a><a href="https://github.com/5511-boop/buildkeep">GitHub</a></nav>
 </div></header>
 <main>
 <section class="dark"><div class="wrap" style="padding-top:80px;padding-bottom:80px;text-align:center">
-  <p class="eyebrow">No sign-up</p><h1 style="font-size:clamp(40px,6vw,68px)">Use it with your AI</h1>
-  <p class="lead" style="margin-left:auto;margin-right:auto">BuildKeep is one file. Share it with the AI you use, or open it yourself in a web browser.</p>
-  <div class="buttons" style="justify-content:center"><a class="btn gold" href="/download/buildkeep.html" download>Download buildkeep.html</a></div>
+  <p class="eyebrow">Free, no sign-up</p><h1 style="font-size:clamp(40px,6vw,68px)">Download BuildKeep</h1>
+  <p class="lead" style="margin-left:auto;margin-right:auto">BuildKeep is one file. Open it in your web browser and start. An AI is optional.</p>
+  <div class="buttons" style="justify-content:center"><a class="btn gold" href="/download/buildkeep.html" download>Download buildkeep.html</a><a class="btn" href="/demo">Try the live demo</a></div>
 </div></section>
-<section class="pad" style="padding-bottom:40px"><div class="wrap">
+<section class="pad" style="padding-bottom:40px"><div class="wrap narrow">
+  <h2>Open it yourself</h2>
+  <p class="lead">The simplest way. It works with any AI, or none.</p>
+  <ol class="steps">
+    <li><b>Download the file</b> with the button above, on a computer.</li>
+    <li><b>Double-click it</b>, or open it in Chrome, Edge or Safari.</li>
+    <li><b>Add your building</b>, then your equipment.</li>
+    <li><b>If you want AI help</b>, BuildKeep shows a request. Copy it into your AI chat, attach any photos it asks for, then paste the answer back.</li>
+    <li><b>Download a backup</b> now and then from Settings. Your records are saved only in that browser.</li>
+  </ol>
+</div></section>
+<section class="pad alt" id="ai"><div class="wrap">
   <h2>Which AI?</h2>
   <div class="cards">
     <div class="card"><span class="tag">With a subscription</span><h3>1. Claude</h3><p>Our first pick. It can turn the file into an artifact that runs inside Claude.</p></div>
@@ -35,26 +54,19 @@
   </div>
   <p style="margin-top:22px;color:var(--muted);font-size:14.5px">Claude's free plan also has artifacts, but its limits are tight and saving inside an artifact may need a paid plan. These are suggestions, not endorsements. We haven't tested the file in each service, and their limits change.</p>
 </div></section>
-<section class="pad" style="padding-top:40px"><div class="wrap narrow">
-  <h2>Option A: share the file with your AI</h2>
+<section class="pad"><div class="wrap narrow">
+  <h2>Or run it inside your AI</h2>
   <ol class="steps">
-    <li><b>Download the file</b> with the button above.</li>
-    <li><b>Open your AI account</b> and start a new chat.</li>
+    <li><b>Download the file</b> and open a new chat in your AI account.</li>
     <li><b>Attach buildkeep.html.</b></li>
     <li><b>Paste this message</b> and send it:
       <div class="box" id="prompt">This is BuildKeep, a building maintenance app in one HTML file. Run it for me as an app exactly as it is, without rewriting or shortening it. If you make it a Claude artifact, give it the db, sample (with images) and downloads capabilities. If you can't run it, tell me, and help me open it in my web browser instead.</div>
       <button type="button" class="btn" id="copy">Copy message</button></li>
     <li><b>Open the app it gives you</b>, add your building, then your equipment.</li>
   </ol>
-  <p class="note">The file is large, and not every AI can run it. If yours can't, use option B.</p>
-  <h2 style="margin-top:64px">Option B: open it yourself (works with any AI, free or local)</h2>
-  <ol class="steps">
-    <li><b>Open the file in Chrome, Edge or Safari</b> on a computer.</li>
-    <li><b>When BuildKeep needs AI</b>, it shows a request. Copy it into your AI chat, attach any photos it asks for, then paste the answer back.</li>
-    <li><b>Download a backup</b> now and then from Settings. Your records are saved only in that browser.</li>
-  </ol>
+  <p class="note">The file is large, and not every AI can run it. If yours can't, open it yourself as above.</p>
   <h2 style="margin-top:64px">A local AI</h2>
-  <p class="lead">Install <a href="https://ollama.com">Ollama</a> or <a href="https://lmstudio.ai">LM Studio</a>, download a model, and use it for option B. It's free and private. It needs a reasonably strong computer, small models write weaker plans, and reading photos needs a model that can see images.</p>
+  <p class="lead">Install <a href="https://ollama.com">Ollama</a> or <a href="https://lmstudio.ai">LM Studio</a>, download a model, and copy and paste as above. It's free and private. It needs a reasonably strong computer, small models write weaker plans, and reading photos needs a model that can see images.</p>
   <p class="note" style="margin-top:36px"><b>Review everything an AI gives you.</b> It can invent model numbers, intervals and code requirements. Check against the manufacturer and your local rules before acting. What you share with an online AI goes to that company, under its terms.</p>
 </div></section>
 <script>
@@ -66,7 +78,7 @@ document.getElementById("copy").addEventListener("click", function(){
 <footer><div class="wrap">
   <div class="cols">
     <div><a class="brand" href="/home" style="margin:0">BuildKeep</a><p style="margin-top:8px">Free, open-source maintenance software.</p></div>
-    <div><a href="/tools">Toolbox</a><a href="/use">Use your AI</a><a href="/demo">Demo</a><a href="/privacy">Privacy</a><a href="/terms">Terms &amp; disclaimers</a></div>
+    <div><a href="/tools">Toolbox</a><a href="/use">Download</a><a href="/demo">Demo</a><a href="/privacy">Privacy</a><a href="/terms">Terms &amp; disclaimers</a></div>
   </div>
   <p style="margin-top:22px">Need software built for your business? <a href="/custom" style="margin:0">Talk to us</a></p>
   <div class="fine"><p>BuildKeep is a set of planning aids, provided "as is" with no warranty. It is not engineering, legal, safety or financial advice. AI-generated answers can be wrong: check model numbers, intervals, codes and costs against the manufacturer, your local rules and a licensed professional before acting. You are responsible for your own inspections, records and compliance. Back up your data.</p><p style="margin-top:10px">© 2026 BuildKeep</p></div>

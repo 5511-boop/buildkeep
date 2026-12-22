@@ -60,6 +60,9 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
 .msg{font-size:13px;color:var(--muted)}
 .linkish{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 .err{color:var(--crit)}
+.dl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.dl th,.dl td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+.dl th:first-child{text-align:left}
 [hidden]{display:none!important}
 @media (max-width:980px){ .strip{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:760px){ .strip{grid-template-columns:1fr} .cols{grid-template-columns:1fr} .fields{grid-template-columns:1fr} }
@@ -77,6 +80,13 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
   <section class="strip" aria-label="Summary">
     <div class="tile"><span class="label">Customers</span><span class="big" id="tHotels">–</span><span class="muted" id="tHotelsSub" style="font-size:13px"></span></div>
     <div class="tile"><span class="label">Demos this week</span><span class="big" id="tDemo">–</span><span class="muted" id="tDemoSub" style="font-size:13px"></span></div>
+    <div class="tile"><span class="label">Downloads this week</span><span class="big" id="tDl">–</span><span class="muted" id="tDlSub" style="font-size:13px"></span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="dlH">
+    <h2 id="dlH">Downloads</h2>
+    <div id="dl" style="overflow-x:auto"></div>
+    <p class="muted" style="font-size:14px">Counting started when this was added; earlier downloads weren't recorded. The same network downloading the same file again within an hour counts once. Known bots are listed apart, but some pretend to be people.</p>
   </section>
 
   <section style="display:flex;flex-direction:column;gap:12px" aria-labelledby="hotelsH">
@@ -151,6 +161,13 @@ input,select{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var
     if(dm){
       $("#tDemo").textContent = dm.week.n;
       $("#tDemoSub").textContent = `${dm.week.used} clicked around · ${dm.today.n} today · ${dm.month.n} in 30 days`;
+    }
+    const dl = data.downloads;
+    if(dl){
+      $("#tDl").textContent = dl.week;
+      $("#tDlSub").textContent = `${dl.today} today · ${dl.month} in 30 days · ${dl.total} in all`;
+      $("#dl").innerHTML = dl.files.length ? `<table class="dl"><thead><tr><th scope="col">File</th><th scope="col">Today</th><th scope="col">7 days</th><th scope="col">30 days</th><th scope="col">All</th><th scope="col">Bots</th></tr></thead><tbody>${
+        dl.files.map(f => `<tr><th scope="row">${esc({buildkeep: "BuildKeep", jobledger: "JobLedger", manualmind: "ManualMind"}[f.file] || f.file.replace(/-/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase()))}</th><td>${f.today}</td><td>${f.week}</td><td>${f.month}</td><td>${f.total}</td><td>${f.bots}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No downloads yet.</p>`;
     }
     const when = iso => new Date(iso).toLocaleString(undefined, {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
     if(!cs.length){ $("#hotels").innerHTML = `<p class="muted">No customers yet. Add your first one above.</p>`; return; }

@@ -1,6 +1,8 @@
 User-agent: *
-Allow: /$
-Allow: /home
-Allow: /privacy
-Allow: /terms
-Disallow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /login
+Disallow: /download/
+Disallow: /tools/download/
+
+Sitemap: https://buildkeeppro.com/sitemap.xml
